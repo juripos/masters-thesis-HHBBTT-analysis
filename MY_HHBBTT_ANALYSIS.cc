@@ -86,11 +86,11 @@ namespace Rivet {
 
       // Book two cutflows, one for the Taus, one for the Bjets.
       // Then define the columns for each cutflow.
-      book(_cutflows, {"Taus","Bjets"});
-      const strings cfnames_T = {"Found2", "discard(taus, bjets, " + std::to_string(_deltaR_TausBjets) + ")", "m_tautau <= 125 GeV", "m_tautau > 125 GeV"};  // , "is jet"
-      const strings cfnames_B = {"Btag", "Cuts", "m_bb <= 125 GeV", "m_bb > 125 GeV"};
-      book(_cutflows->bin(1), "Taus", cfnames_T);
-      book(_cutflows->bin(2), "Bjets", cfnames_B);
+      book(_cutflows, {"cuts_2taus","cuts_2bjets"});
+      const strings cfnames_2T = {"retreived taus", "discard taus intersectig with bjets if taus.size() > 2", "m_tautau <= 125 GeV", "m_tautau > 125 GeV"};  // , "is jet"
+      const strings cfnames_2B = {"has Btag", "m_bb <= 125 GeV", "m_bb > 125 GeV"};
+      book(_cutflows->bin(1), "cuts_2taus", cfnames_2T);
+      book(_cutflows->bin(2), "cuts_2bjets", cfnames_2B);
 
       // Book histograms
       book(_h["jets_excl"],        "jets_excl",  10, -0.5,  9.5);
@@ -122,6 +122,7 @@ namespace Rivet {
 
       // Retrieve taus, sorted by pT
       Particles taus = apply<TauFinder>(event, "Taus").particlesByPt();
+      _cutflows->fillnext("cuts_2taus",(taus.size()==2));
       
       // // Retrieve all dressed leptons to remove the jets within dR < 0.2 of a dressed lepton -> there are no prompt leptos in PhPy8EG_PDF4LHC15_HHbbttHadHad_HEFT_BM1
       // Particles leptons = apply<LeptonFinder>(event, "leptons").particlesByPt();
@@ -134,6 +135,7 @@ namespace Rivet {
       // Find bjets:
       // Select jets ghost-associated to B-hadrons with a certain fiducial selection
       Jets bjets = select(jets, hasBTag(Cuts::pT > 5*GeV));  // hasBTag(Cuts::pT > 5*GeV && Cuts::abseta < 2.5)
+      _cutflows->fillnext("cuts_2bjets",(bjets.size()==2));
 
       if (taus.size() == 1 && outputFile1tau.is_open()){
         outputFile1tau << _rawEventCount << std::endl;
@@ -157,10 +159,10 @@ namespace Rivet {
         outputFile4bjet << _rawEventCount << std::endl;
       }
 
-      _cutflows->fillnext("Taus",(taus.size()>=2));
-      idiscardIfAnyDeltaRLess(taus, bjets, _deltaR_TausBjets);  // remove all taus that come from a bjet
-      _cutflows->fillnext("Taus",(taus.size()>=2));
-      _cutflows->fillnext("Bjets",(bjets.size()>=2));
+      if ( taus.size() > 2 ) {
+        idiscardIfAnyDeltaRLess(taus, bjets, _deltaR_TausBjets);  // remove all taus that come from a bjet
+      }
+      _cutflows->fillnext("cuts_2taus",(taus.size()==2));
 
       // Check how many jets, taus and bjets we found
       _h["taus_excl"]->fill(taus.size());
@@ -179,30 +181,32 @@ namespace Rivet {
       // }
       // outputFileGeneral << "Best Mass: " << best_mass(bjets) << std::endl;
 
-      // take the first two taus (sorted by pt):
-      FourMomentum mom_2taus = taus[0].mom() + taus[1].mom();  
-      FourMomentum mom_2bjets = bjets[0].mom() + bjets[1].mom();
-      const double m_2bjets = (mom_2bjets).mass();
-      const double m_2taus = (mom_2taus).mass();
+      // // take the first two taus (sorted by pt):
+      // FourMomentum mom_2taus = taus[0].mom() + taus[1].mom();  
+      // FourMomentum mom_2bjets = bjets[0].mom() + bjets[1].mom();
+      // const double m_2bjets = (mom_2bjets).mass();
+      // const double m_2taus = (mom_2taus).mass();
 
-      // // take the pairs of taus and bjets closets to the higgs mass:
-      // FourMomentum mom_2bjets;
-      // FourMomentum mom_2taus;
-      // double m_2bjets = 0.;
-      // double m_2taus = 0.; 
-      // set_best_mass(bjets,mom_2bjets,m_2bjets);
-      // set_best_mass(taus,mom_2taus,m_2taus);
-      // // outputFileGeneral << "check:" << (m_2bjets == 0.) << (m_2taus == 0.) << (0. == best_mass(bjets)) << (m_2taus == best_mass(taus)) << std::endl;
+      // take the pairs of taus and bjets closets to the higgs mass:
+      FourMomentum mom_2bjets;
+      FourMomentum mom_2taus;
+      double m_2bjets = 0.;
+      double m_2taus = 0.; 
+      set_best_mass(bjets,mom_2bjets,m_2bjets);
+      set_best_mass(taus,mom_2taus,m_2taus);
+      // outputFileGeneral << "check:" << (m_2bjets == 0.) << (m_2taus == 0.)
+      //                               << (0. == best_mass(bjets)) << (0. == best_mass(taus))
+      //                               << (m_2bjets == best_mass(bjets)) << (m_2taus == best_mass(taus)) << std::endl;
 
       _h["m_2bjets"]->fill(m_2bjets/GeV);
       _h["m_2taus"]->fill(m_2taus/GeV);
       const double m_HH = (mom_2bjets + mom_2taus).mass();
       _h["m_HH"]->fill(m_HH/GeV);
 
-      _cutflows->fillnext("Taus",(m_2taus<=125*GeV));
-      _cutflows->fillnext("Bjets",(m_2bjets<=125*GeV));
-      _cutflows->fillnext("Taus",(m_2taus>125*GeV));
-      _cutflows->fillnext("Bjets",(m_2bjets>125*GeV));
+      _cutflows->fillnext("cuts_2taus",(m_2taus<=125*GeV));
+      _cutflows->fillnext("cuts_2bjets",(m_2bjets<=125*GeV));
+      _cutflows->fillnext("cuts_2taus",(m_2taus>125*GeV));
+      _cutflows->fillnext("cuts_2bjets",(m_2bjets>125*GeV));
 
       // Apply a missing-momentum cut
       // if (apply<MissingMomentum>(event, "MET").missingPt() < 30*GeV)  vetoEvent;
@@ -215,8 +219,8 @@ namespace Rivet {
       // scale(_h, crossSection()/sumW());  // check this and the corresponding in local_jO.py
       scale(_h, crossSection() / femtobarn  / sumOfWeights());
 
-      _cutflows->binAt("Taus")->normalizeFirst(1);
-      _cutflows->binAt("Bjets")->normalizeFirst(1);
+      _cutflows->binAt("cuts_2taus")->normalizeFirst(1);
+      _cutflows->binAt("cuts_2bjets")->normalizeFirst(1);
       // MSG_INFO("CUTFLOWS:\n\n" << _cutflows);
       _cutflows->print(outputCutflow);
 
@@ -262,36 +266,36 @@ namespace Rivet {
         }
       }
     }
-    // double best_mass(const Particles& taus) {
-    //   double m_higgs = 125*GeV;
-    //   double delta_m = 20*TeV;  // starting with very high difference
-    //   double best_mass = 0.;
-    //   for (size_t i = 0; i < taus.size(); i++) {
-    //     for (size_t j = 0; j < i; j++) {
-    //       FourMomentum _mom = taus[i].mom() + taus[j].mom();
-    //       if (delta_m > std::abs(_mom.mass()-m_higgs)) {
-    //         best_mass = _mom.mass();
-    //         delta_m = std::abs(best_mass-m_higgs);
-    //       }
-    //     }
-    //   }
-    //   return best_mass;
-    // }
-    // double best_mass(const Jets& bjets) {
-    //   double m_higgs = 125*GeV;
-    //   double delta_m = 20*TeV;  // starting with very high difference
-    //   double best_mass = 0.;
-    //   for (size_t i = 0; i < bjets.size(); i++) {
-    //     for (size_t j = 0; j < i; j++) {
-    //       FourMomentum _mom = bjets[i].mom() + bjets[j].mom();
-    //       if (delta_m > std::abs(_mom.mass()-m_higgs)) {
-    //         best_mass = _mom.mass();
-    //         delta_m = std::abs(best_mass-m_higgs);
-    //       }
-    //     }
-    //   }
-    //   return best_mass;
-    // }
+    double best_mass(const Particles& taus) {
+      double m_higgs = 125*GeV;
+      double delta_m = 20*TeV;  // starting with very high difference
+      double best_mass = 0.;
+      for (size_t i = 0; i < taus.size(); i++) {
+        for (size_t j = 0; j < i; j++) {
+          FourMomentum _mom = taus[i].mom() + taus[j].mom();
+          if (delta_m > std::abs(_mom.mass()-m_higgs)) {
+            best_mass = _mom.mass();
+            delta_m = std::abs(best_mass-m_higgs);
+          }
+        }
+      }
+      return best_mass;
+    }
+    double best_mass(const Jets& bjets) {
+      double m_higgs = 125*GeV;
+      double delta_m = 20*TeV;  // starting with very high difference
+      double best_mass = 0.;
+      for (size_t i = 0; i < bjets.size(); i++) {
+        for (size_t j = 0; j < i; j++) {
+          FourMomentum _mom = bjets[i].mom() + bjets[j].mom();
+          if (delta_m > std::abs(_mom.mass()-m_higgs)) {
+            best_mass = _mom.mass();
+            delta_m = std::abs(best_mass-m_higgs);
+          }
+        }
+      }
+      return best_mass;
+    }
 
     /// @}
 
