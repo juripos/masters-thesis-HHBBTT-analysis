@@ -4,6 +4,7 @@ eventLoopHeartBeat.txt
 *.yoda.gz
 outputGeneral*
 outputCutflow.txt
+!rivet-plots-saved/MY*ANALYSIS*/outputCutflow.txt
 *.so
 trashbin/
 rivet-plots/
@@ -11,4 +12,3 @@ rivet-plots-saved/MY*ANALYSIS*/*.pdf
 # rivet-plots-saved/MY*ANALYSIS*/*.py
 # rivet-plots-saved/MY*ANALYSIS*/*.png
 # rivet-plots-saved/MY*ANALYSIS*/*.txt
-!rivet-plots-saved/MY*ANALYSIS*/outputCutflow.txt

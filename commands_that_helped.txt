@@ -1,2 +1,5 @@
 less /cvmfs/atlas.cern.ch/repo/sw/software/23.6/AthGeneration/23.6.40/InstallArea/x86_64-el9-gcc13-opt/bin/setupRivet
 ls ${RIVET_PATH}
+
+just test if this is tracked by git, even without initializing anything :)
+LG
