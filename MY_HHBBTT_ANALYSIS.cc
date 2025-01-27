@@ -181,22 +181,22 @@ namespace Rivet {
       // }
       // outputFileGeneral << "Best Mass: " << best_mass(bjets) << std::endl;
 
-      // // take the first two taus (sorted by pt):
-      // FourMomentum mom_2taus = taus[0].mom() + taus[1].mom();  
-      // FourMomentum mom_2bjets = bjets[0].mom() + bjets[1].mom();
-      // const double m_2bjets = (mom_2bjets).mass();
-      // const double m_2taus = (mom_2taus).mass();
+      // take the first two taus (sorted by pt):
+      FourMomentum mom_2taus = taus[0].mom() + taus[1].mom();  
+      FourMomentum mom_2bjets = bjets[0].mom() + bjets[1].mom();
+      const double m_2bjets = (mom_2bjets).mass();
+      const double m_2taus = (mom_2taus).mass();
 
-      // take the pairs of taus and bjets closets to the higgs mass:
-      FourMomentum mom_2bjets;
-      FourMomentum mom_2taus;
-      double m_2bjets = 0.;
-      double m_2taus = 0.; 
-      set_best_mass(bjets,mom_2bjets,m_2bjets);
-      set_best_mass(taus,mom_2taus,m_2taus);
-      // outputFileGeneral << "check:" << (m_2bjets == 0.) << (m_2taus == 0.)
-      //                               << (0. == best_mass(bjets)) << (0. == best_mass(taus))
-      //                               << (m_2bjets == best_mass(bjets)) << (m_2taus == best_mass(taus)) << std::endl;
+      // // take the pairs of taus and bjets closets to the higgs mass:
+      // FourMomentum mom_2bjets;
+      // FourMomentum mom_2taus;
+      // double m_2bjets = 0.;
+      // double m_2taus = 0.; 
+      // set_best_mass(bjets,mom_2bjets,m_2bjets);
+      // set_best_mass(taus,mom_2taus,m_2taus);
+      // // outputFileGeneral << "check:" << (m_2bjets == 0.) << (m_2taus == 0.)
+      // //                               << (0. == best_mass(bjets)) << (0. == best_mass(taus))
+      // //                               << (m_2bjets == best_mass(bjets)) << (m_2taus == best_mass(taus)) << std::endl;
 
       _h["m_2bjets"]->fill(m_2bjets/GeV);
       _h["m_2taus"]->fill(m_2taus/GeV);

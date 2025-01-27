@@ -3,3 +3,4 @@ ls ${RIVET_PATH}
 
 just test if this is tracked by git, even without initializing anything :)
 LG
+It worked!! No need to be worried
