@@ -1,0 +1,3 @@
+rivet-build RivetMY_HHBBTT_ANALYSIS.so MY_HHBBTT_ANALYSIS.cc
+rivet --pwd -a MY_HHBBTT_ANALYSIS:WMODE=FALSE ~/private/particle_graph/events1_1000.hepmc
+rivet-mkhtml --with-variations Rivet.yoda

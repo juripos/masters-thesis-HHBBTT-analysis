@@ -1,0 +1,24 @@
+setupATLAS
+
+asetup Athena,main,latest  # entspricht eigentlich prerelease..
+python -m AthExHelloWorld.HelloWorldConfig
+
+asetup 23.6.20,AthGeneration  # 23.6.13 for centos7, corresponds to rivet 3.1.8, 23.6.20 is first with cl9
+                              # AthGeneration reaches up to 23.6.40 (cl9), slightly higher with centos7.
+source setupRivet
+athena local_jO.py
+
+checkFile EVNT.root
+
+### 26.11.24 full run: use athena 23.6.40 with rivet4.0.2 from now on ###
+# created local_jO.py and MY_ANALYSIS.cc (in the rivet 3 format)
+# new shell
+cd private/athena_rivet_tutorial/
+setupATLAS
+asetup 23.6.40,AthGeneration
+source setupRivet
+rivet --version
+rivet-build RivetMY_ANALYSIS.so MY_ANALYSIS.cc
+rivet --pwd --list-analyses | grep MY_ANALYSIS
+athena local_jO.py
+rivet-mkhtml MyOutput.yoda.gz
