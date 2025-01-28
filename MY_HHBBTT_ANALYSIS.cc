@@ -56,7 +56,7 @@ namespace Rivet {
 
       // The basic final-state projection:
       // all final-state particles within the given eta acceptance
-      const FinalState fs(Cuts::abseta < 4.9);
+      const FinalState fs;  // Cuts::abseta < 4.9
 
       // The final-state particles declared above are clustered using FastJet with
       // the anti-kT algorithm and a jet-radius parameter 0.4
@@ -64,17 +64,7 @@ namespace Rivet {
       FastJets jetfs(fs, JetAlg::ANTIKT, 0.4, JetMuons::NONE, JetInvisibles::NONE);  // , Cuts::abseta < 4.5 && Cuts::pT > 10*GeV # after the 0.4
       declare(jetfs, "jets");
 
-      // // FinalState of direct photons and bare muons and electrons in the event
-      // DirectFinalState photons(Cuts::abspid == PID::PHOTON);
-      // DirectFinalState bare_leps(Cuts::abspid == PID::MUON || Cuts::abspid == PID::ELECTRON);
-
-      // // Dress the bare direct leptons with direct photons within dR < 0.1,
-      // // and apply some fiducial cuts on the dressed leptons
-      // Cut lepton_cuts = Cuts::abseta < 2.5 && Cuts::pT > 20*GeV;
-      // LeptonFinder dressed_leps(bare_leps, photons, 0.1, lepton_cuts);
-      // declare(dressed_leps, "leptons");
-
-      TauFinder taus(TauDecay::ANY, Cuts::abseta < 4.9);  // , Cuts::abseta < 4.9
+      TauFinder taus(TauDecay::ANY);  // , Cuts::abseta < 4.9
       declare(taus, "Taus");
       _deltaR_TausBjets = 0.2;
 
@@ -117,8 +107,11 @@ namespace Rivet {
 
       // Find bjets:
       // Select jets ghost-associated to B-hadrons with a certain fiducial selection
-      Jets bjets = select(jets, hasBTag(Cuts::abseta < 4.5 && Cuts::pT > 10*GeV));  // hasBTag(Cuts::pT > 5*GeV && Cuts::abseta < 2.5)
-      // Jets bjets = select(jets, hasBTag(Cuts::pT > 5*GeV));  // hasBTag(Cuts::pT > 5*GeV && Cuts::abseta < 2.5)
+      Jets bjets = select(jets, hasBTag());  // hasBTag(Cuts::pT > 5*GeV && Cuts::abseta < 2.5)
+
+      // apply basic Cuts on taus and bjets:
+      bjets = select(bjets, Cuts::abseta < 4.5 && Cuts::pT > 10*GeV);
+      taus = select(taus, Cuts::abseta < 4.9);
       _cutflows->fillnext("cuts_2bjets",(bjets.size()==2));
 
       if (taus.size() == 1 && outputFile1tau.is_open()){
@@ -143,9 +136,21 @@ namespace Rivet {
         outputFile4bjet << _rawEventCount << std::endl;
       }
 
-      if ( taus.size() > 2 ) {
-        idiscardIfAnyDeltaRLess(taus, bjets, _deltaR_TausBjets);  // remove all taus that come from a bjet
+      /// find the correct taus
+      Particles filtered_taus;
+      for (const Particle& tau : taus) {
+        if (hasHiggsParent(tau)) {
+          filtered_taus.push_back(tau);
+        }
       }
+      outputFileGeneral << "taus from higgs" << filtered_taus.size() << std::endl;
+      // hasParentWith(taus[0], Particles::ancestors(PID::HIGGS));
+      // Particles filtered_taus = {taus[0], taus[0]};
+      // if (taus.size() < 2) {
+      //   filtered_taus =  taus};
+      // }
+      // select(taus, Particle::parents(PID::HIGGS));
+      // outputFileGeneral << "parents" << (taus[0].parents()[0].pid() == PID::HIGGS) << std::endl;
       _cutflows->fillnext("cuts_2taus",(taus.size()==2));
 
       // Check how many jets, taus and bjets we found
@@ -153,17 +158,6 @@ namespace Rivet {
       _h["bjets_excl"]->fill(bjets.size());
 
       if (!((taus.size() >= 2) && (bjets.size() >= 2))) vetoEvent;
-
-      // outputFileGeneral << "# bjets = " << bjets.size() << std::endl;
-      // double _m_higgs = 125*GeV;
-      // for (size_t i = 0; i < bjets.size(); i++) {
-      //   for (size_t j = 0; j < i; j++) {
-      //     FourMomentum _mom = bjets[i].mom() + bjets[j].mom();
-      //     const double _mass = _mom.mass();
-      //     outputFileGeneral << "m_"<<i<<j<<" = " << _mass/GeV << " (delta_m = "<<std::abs(_mom.mass()-_m_higgs)/GeV<<")" << std::endl;
-      //   }
-      // }
-      // outputFileGeneral << "Best Mass: " << best_mass(bjets) << std::endl;
 
       // take the first two taus (sorted by pt):
       FourMomentum mom_2taus = taus[0].mom() + taus[1].mom();  
@@ -178,9 +172,6 @@ namespace Rivet {
       // double m_2taus = 0.; 
       // set_best_mass(bjets,mom_2bjets,m_2bjets);
       // set_best_mass(taus,mom_2taus,m_2taus);
-      // // outputFileGeneral << "check:" << (m_2bjets == 0.) << (m_2taus == 0.)
-      // //                               << (0. == best_mass(bjets)) << (0. == best_mass(taus))
-      // //                               << (m_2bjets == best_mass(bjets)) << (m_2taus == best_mass(taus)) << std::endl;
 
       _h["m_2bjets"]->fill(m_2bjets/GeV);
       _h["m_2taus"]->fill(m_2taus/GeV);
@@ -200,7 +191,6 @@ namespace Rivet {
 
     /// Normalise histograms etc., after the run
     void finalize() {
-      // scale(_h, crossSection()/sumW());  // check this and the corresponding in local_jO.py
       scale(_h, crossSection() / femtobarn  / sumOfWeights());
 
       _cutflows->binAt("cuts_2taus")->normalizeFirst(1);
@@ -279,6 +269,16 @@ namespace Rivet {
         }
       }
       return best_mass;
+    }
+    bool hasHiggsParent(const Particle& particle) {
+      for (const Particle& parent : particle.parents()) {
+        if (parent.pid() == PID::HIGGS) {
+          return true;
+        } else if (parent.abspid() == PID::TAU) {
+          return hasHiggsParent(parent);
+        }
+      }
+      return false;
     }
 
     /// @}
