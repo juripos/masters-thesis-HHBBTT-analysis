@@ -4,3 +4,11 @@ ls ${RIVET_PATH}
 just test if this is tracked by git, even without initializing anything :)
 LG
 It worked!! No need to be worried
+
+git:
+setupATLAS
+lsetup git
+git init
+git add .
+git commit -m "Todays commit"
+git push

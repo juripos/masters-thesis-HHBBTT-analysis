@@ -1,0 +1,15 @@
+/MY_HHBBTT_ANALYSIS/cuts_2taus cut-flow:
+                                                              Weight        Count    A_cumu    A_incr
+                                                              1.0       19251.1      100%        - 
+Pass retreived taus                                           1.0       19078.1       99%       99%
+Pass discard taus intersectig with bjets if taus.size() > 2   0.9       17038.5       89%       89%
+Pass m_tautau <= 125 GeV                                      0.8       15610.4       81%       92%
+Pass m_tautau > 125 GeV                                       0.0           0.0        0%        0%
+
+/MY_HHBBTT_ANALYSIS/cuts_2bjets cut-flow:
+                       Weight        Count    A_cumu    A_incr
+                       1.0       19251.1      100%        - 
+Pass has Btag          0.9       17659.1       92%       92%
+Pass m_bb <= 125 GeV   0.9       16551.0       86%       94%
+Pass m_bb > 125 GeV    0.0           0.0        0%        0%
+

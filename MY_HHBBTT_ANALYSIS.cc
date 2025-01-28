@@ -55,16 +55,13 @@ namespace Rivet {
       // Initialise and register projections
 
       // The basic final-state projection:
-      // all final-state particles within
-      // the given eta acceptance
+      // all final-state particles within the given eta acceptance
       const FinalState fs(Cuts::abseta < 4.9);
-      // const FinalState positrons(Cuts::pid == PID::POSITRON);
-      // declare(positrons, "positrons");
 
       // The final-state particles declared above are clustered using FastJet with
       // the anti-kT algorithm and a jet-radius parameter 0.4
       // muons and neutrinos are excluded from the clustering
-      FastJets jetfs(fs, JetAlg::ANTIKT, 0.4, Cuts::abseta < 4.5 && Cuts::pT > 10*GeV, JetMuons::NONE, JetInvisibles::NONE);  // , Cuts::abseta < 4.5 && Cuts::pT > 10*GeV # after the 0.4
+      FastJets jetfs(fs, JetAlg::ANTIKT, 0.4, JetMuons::NONE, JetInvisibles::NONE);  // , Cuts::abseta < 4.5 && Cuts::pT > 10*GeV # after the 0.4
       declare(jetfs, "jets");
 
       // // FinalState of direct photons and bare muons and electrons in the event
@@ -110,12 +107,6 @@ namespace Rivet {
       _rawEventCount ++;
       outputFileGeneral << "Event: " << _rawEventCount << std::endl;
 
-      // // find all eplus in the final state of event #13
-      // if (_rawEventCount == 13){
-      //   Particles eplus = apply<FinalState>(event, "positrons").particles();
-      //   outputFileGeneral << "event " << _rawEventCount << " contains " << eplus.size() << " positrons" << std::endl;
-      // }
-
       // Retrieve clustered jets, sorted by pT, with a minimum pT cut
       Jets jets = apply<FastJets>(event, "jets").jetsByPt();
       _h["jets_excl"]->fill(jets.size());
@@ -123,18 +114,11 @@ namespace Rivet {
       // Retrieve taus, sorted by pT
       Particles taus = apply<TauFinder>(event, "Taus").particlesByPt();
       _cutflows->fillnext("cuts_2taus",(taus.size()==2));
-      
-      // // Retrieve all dressed leptons to remove the jets within dR < 0.2 of a dressed lepton -> there are no prompt leptos in PhPy8EG_PDF4LHC15_HHbbttHadHad_HEFT_BM1
-      // Particles leptons = apply<LeptonFinder>(event, "leptons").particlesByPt();
-      // idiscardIfAnyDeltaRLess(jets, leptons, 0.2);
-
-      // A measure for the amount of hadronic activity in the event
-      // const double HT_jets = sum(jets, Kin::pT, 0.0);
-      // _h["HT_jets"]->fill(HT_jets/GeV);
 
       // Find bjets:
       // Select jets ghost-associated to B-hadrons with a certain fiducial selection
-      Jets bjets = select(jets, hasBTag(Cuts::pT > 5*GeV));  // hasBTag(Cuts::pT > 5*GeV && Cuts::abseta < 2.5)
+      Jets bjets = select(jets, hasBTag(Cuts::abseta < 4.5 && Cuts::pT > 10*GeV));  // hasBTag(Cuts::pT > 5*GeV && Cuts::abseta < 2.5)
+      // Jets bjets = select(jets, hasBTag(Cuts::pT > 5*GeV));  // hasBTag(Cuts::pT > 5*GeV && Cuts::abseta < 2.5)
       _cutflows->fillnext("cuts_2bjets",(bjets.size()==2));
 
       if (taus.size() == 1 && outputFile1tau.is_open()){
