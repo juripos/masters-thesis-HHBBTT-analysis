@@ -6,6 +6,7 @@ LG
 It worked!! No need to be worried
 
 git:
+cd private/athena_rivet_analyses/
 setupATLAS
 lsetup git
 git init
