@@ -18,16 +18,14 @@ namespace Rivet {
 
     /// Constructor
     RIVET_DEFAULT_ANALYSIS_CTOR(MY_HHBBTT_ANALYSIS);
-    bool _writemode = false;
-    std::ofstream outputFile1tau;
-    std::ofstream outputFile3tau;
-    std::ofstream outputFile4tau;
-    std::ofstream outputFile0bjet;
-    std::ofstream outputFile1bjet;
-    std::ofstream outputFile3bjet;
-    std::ofstream outputFile4bjet;
+
     std::ofstream outputFileGeneral;
     std::ofstream outputCutflow;
+
+    strings cfheaders_taus;
+    strings cfheaders_bjets;
+    std::vector<strings> cfnames_taus;
+    std::vector<strings> cfnames_bjets;
 
     int _rawEventCount = 0;
     bool _include_invisibles = false;
@@ -40,14 +38,6 @@ namespace Rivet {
 
       if ( getOption("INVISIBLES") == "TRUE" ) _include_invisibles = true;  // default: false  // MY_HHBBTT_ANALYSIS:INVISIBLES=TRUE
 
-      if ( getOption("WMODE") == "TRUE" )  _writemode = true;  // MY_HHBBTT_ANALYSIS:WMODE=TRUE
-      if (_writemode && !outputFile1tau.is_open()) outputFile1tau.open("eventsWith1tau.txt");
-      if (_writemode && !outputFile3tau.is_open()) outputFile3tau.open("eventsWith3tau.txt");
-      if (_writemode && !outputFile4tau.is_open()) outputFile4tau.open("eventsWith4tau.txt");
-      if (_writemode && !outputFile0bjet.is_open()) outputFile0bjet.open("eventsWith0bjet.txt");
-      if (_writemode && !outputFile1bjet.is_open()) outputFile1bjet.open("eventsWith1bjet.txt");
-      if (_writemode && !outputFile3bjet.is_open()) outputFile3bjet.open("eventsWith3bjet.txt");
-      if (_writemode && !outputFile4bjet.is_open()) outputFile4bjet.open("eventsWith4bjet.txt");
       if (!outputFileGeneral.is_open()) outputFileGeneral.open("outputGeneral.txt");
       if (!outputCutflow.is_open()) outputCutflow.open("outputCutflow.txt");
       
@@ -75,11 +65,29 @@ namespace Rivet {
 
       // Book two cutflows, one for the Taus, one for the Bjets.
       // Then define the columns for each cutflow.
-      book(_cutflows, {"cuts_2taus","cuts_2bjets"});
-      const strings cfnames_2T = {"retreived taus", "discard taus intersectig with bjets if taus.size() > 2", "m_tautau <= 125 GeV", "m_tautau > 125 GeV"};  // , "is jet"
-      const strings cfnames_2B = {"has Btag", "m_bb <= 125 GeV", "m_bb > 125 GeV"};
-      book(_cutflows->bin(1), "cuts_2taus", cfnames_2T);
-      book(_cutflows->bin(2), "cuts_2bjets", cfnames_2B);
+      cfheaders_taus = {"0 Taus", "1 Tau", "2 Taus", "3 Taus", "4 Taus"};
+      cfheaders_bjets = {"0 Bjets", "1 Bjet", "2 Bjets", "3 Bjets", "4 Bjets"};
+      book(_cutflow_taus, cfheaders_taus);
+      book(_cutflow_bjets, cfheaders_bjets);
+      const strings cfnames_0T = {"initial", "basic cuts", "has higgs as parent"};
+      const strings cfnames_1T = {"initial", "basic cuts", "has higgs as parent"};
+      const strings cfnames_2T = {"initial", "basic cuts", "has higgs as parent", "m_tautau <= 125 GeV", "m_tautau > 125 GeV"};  // 2 extra lines in the cutflow
+      const strings cfnames_3T = {"initial", "basic cuts", "has higgs as parent"};
+      const strings cfnames_4T = {"initial", "basic cuts", "has higgs as parent"};
+      cfnames_taus = {cfnames_0T, cfnames_1T, cfnames_2T, cfnames_3T, cfnames_4T};
+      const strings cfnames_0B = {"initial", "basic cuts"};
+      const strings cfnames_1B = {"initial", "basic cuts"};
+      const strings cfnames_2B = {"initial", "basic cuts", "m_bb <= 125 GeV", "m_bb > 125 GeV"};
+      const strings cfnames_3B = {"initial", "basic cuts"};
+      const strings cfnames_4B = {"initial", "basic cuts"};
+      cfnames_bjets = {cfnames_0B, cfnames_1B, cfnames_2B, cfnames_3B, cfnames_4B};
+      for (size_t i = 0; i < cfheaders_taus.size(); i++) {
+        book(_cutflow_taus->bin(i+1), cfheaders_taus[i], cfnames_taus[i]);
+      }
+      for (size_t i = 0; i < cfheaders_bjets.size(); i++) {
+        book(_cutflow_bjets->bin(i+1), cfheaders_bjets[i], cfnames_bjets[i]);
+      }
+      // book(_cutflows->bin(2), "cuts_2bjets", cfnames_2B);
 
       // Book histograms
       book(_h["jets_excl"],        "jets_excl",  10, -0.5,  9.5);
@@ -95,54 +103,41 @@ namespace Rivet {
 
     /// Perform the per-event analysis
     void analyze(const Event& event) {
-      _cutflows->groupfillinit();
+      _cutflow_bjets->groupfillinit();
+      _cutflow_taus->groupfillinit();
       _rawEventCount ++;
       outputFileGeneral << "Event: " << _rawEventCount << std::endl;
 
       // Retrieve clustered jets, sorted by pT, with a minimum pT cut
       Jets jets = apply<FastJets>(event, "jets").jetsByPt();
-      _h["jets_excl"]->fill(jets.size());
 
       // Retrieve taus, sorted by pT
       Particles taus = apply<TauFinder>(event, "Taus").particlesByPt();
-      _cutflows->fillnext("cuts_2taus",(taus.size()==2));
+      for (size_t i = 0; i < cfheaders_taus.size(); i++) {
+        _cutflow_taus->fillnext(cfheaders_taus[i],(taus.size()==i));  // "initial"
+      }
 
       // Find bjets:
       // Select jets ghost-associated to B-hadrons with a certain fiducial selection
       Jets bjets = select(jets, hasBTag());  // hasBTag(Cuts::pT > 5*GeV && Cuts::abseta < 2.5)
+      for (size_t i = 0; i < cfheaders_bjets.size(); i++) {
+        _cutflow_bjets->fillnext(cfheaders_bjets[i],(bjets.size()==i));  // "initial"
+      }
 
       // apply basic Cuts on taus and bjets:
-      bjets = select(bjets, Cuts::abseta < 4.5 && Cuts::pT > 10*GeV);
-      taus = select(taus, Cuts::abseta < 4.9);
-      _cutflows->fillnext("cuts_2bjets",(bjets.size()==2));
-
-      if (taus.size() == 1 && outputFile1tau.is_open()){
-        outputFile1tau << _rawEventCount << std::endl;
+      bjets = select(bjets, Cuts::abseta < 4.5 && Cuts::pT > 10*GeV);  // @todo insert correct cuts according to paper
+      taus = select(taus, Cuts::abseta < 4.9);  // @todo insert correct cuts according to paper
+      for (size_t i = 0; i < cfheaders_taus.size(); i++) {
+        _cutflow_taus->fillnext(cfheaders_taus[i],(taus.size()==i));  // "basic cuts"
       }
-      if (taus.size() == 3 && outputFile3tau.is_open()){
-        outputFile3tau << _rawEventCount << std::endl;
+      for (size_t i = 0; i < cfheaders_bjets.size(); i++) {
+        _cutflow_bjets->fillnext(cfheaders_bjets[i],(bjets.size()==i));  // "basic cuts"
       }
-      if (taus.size() == 4 && outputFile4tau.is_open()){
-        outputFile4tau << _rawEventCount << std::endl;
-      }
-      if (bjets.size() == 0 && outputFile0bjet.is_open()){
-        outputFile0bjet << _rawEventCount << std::endl;
-      }
-      if (bjets.size() == 1 && outputFile1bjet.is_open()){
-        outputFile1bjet << _rawEventCount << std::endl;
-      }
-      if (bjets.size() == 3 && outputFile3bjet.is_open()){
-        outputFile3bjet << _rawEventCount << std::endl;
-      }
-      if (bjets.size() == 4 && outputFile4bjet.is_open()){
-        outputFile4bjet << _rawEventCount << std::endl;
-      }
-
-      _cutflows->fillnext("cuts_2taus",(taus.size()==2));
 
       // Check how many jets, taus and bjets we found
       _h["taus_excl"]->fill(taus.size());
       _h["bjets_excl"]->fill(bjets.size());
+      _h["jets_excl"]->fill(jets.size());
 
       /// find the correct taus
       Particles taus_filtered;
@@ -151,7 +146,9 @@ namespace Rivet {
           taus_filtered.push_back(tau);
         }
       }
-      outputFileGeneral << "taus from higgs" << taus_filtered.size() << std::endl;
+      for (size_t i = 0; i < cfheaders_taus.size(); i++) {
+        _cutflow_taus->fillnext(cfheaders_taus[i],(taus_filtered.size()==i));  // "has higgs as parent"
+      }
 
       // discard all events with too little bjets or #taus != 2
       if (!((taus_filtered.size() == 2) && (bjets.size() >= 2))) vetoEvent;
@@ -159,36 +156,6 @@ namespace Rivet {
       /// calculate visible mass from taus:
       // tau momentum
       FourMomentum mom_2taus;
-      // for (const Particle& tau : taus_filtered) {
-      //   // for (const Particle& child : tau.children(Cuts::abspid != PID::NU_TAU &&
-      //   //                                           Cuts::abspid != PID::NU_E   && 
-      //   //                                           Cuts::abspid != PID::NU_MU     )) {
-      //   //   // if the child does not have further descendants, add its mom to the total_vis_mom
-      //   //   // if the descendant is not final, add the momentum of its visible children to the total_vis_mom
-      //   //   if (child.children().empty()) {
-      //   //     continue;
-      //   //   } else {
-      //   //     for (const Particle& child2 : child.children()) {
-      //   //       // if the child does not have further descendants, add its mom to the total_vis_mom
-      //   //       // if the descendant is not final, add the momentum of its visible children to the total_vis_mom
-      //   //       if (child2.children().empty()) {
-      //   //         if (child2.pid() == PID::NU_MU || child2.pid() == PID::NU_E) {
-      //   //           outputFileGeneral << "foud a neutrino in second generation: " << child2.pid() << std::endl;
-      //   //         }
-      //   //         continue;
-      //   //       } else {
-      //   //         outputFileGeneral << "found a tau that decays with at least tree generations comming after" << std::endl;
-      //   //       }
-      //   //     }
-      //   //   }
-      //   // }
-      //   for (const Particle& child : tau.children()) {
-      //     outputFileGeneral << "kids: " << child.pid() << std::endl;
-      //   }
-      // }
-
-      // not woking anymore: totalDescendatnsMomentum is no static function anymore.
-      // mom_2taus = sum(taus_filtered, totalDescendantsMomentum, FourMomentum());  // the initial value is an empty FourMomentum object
       for (const Particle& tau : taus_filtered) {  // allways exactly 2 taus in taus_filtered
         mom_2taus += totalDescendantsMomentum(tau);
       }
@@ -213,10 +180,10 @@ namespace Rivet {
       const double m_HH = (mom_2bjets + mom_2taus).mass();
       _h["m_HH"]->fill(m_HH/GeV);
 
-      _cutflows->fillnext("cuts_2taus",(m_2taus<=125*GeV));
-      _cutflows->fillnext("cuts_2bjets",(m_2bjets<=125*GeV));
-      _cutflows->fillnext("cuts_2taus",(m_2taus>125*GeV));
-      _cutflows->fillnext("cuts_2bjets",(m_2bjets>125*GeV));
+      _cutflow_taus->fillnext("2 Taus",(m_2taus<=125*GeV));  // "m_tautau <= 125 GeV"
+      _cutflow_taus->fillnext("2 Taus",(m_2taus>125*GeV));  // "m_tautau > 125 GeV"
+      _cutflow_bjets->fillnext("2 Bjets",(m_2bjets<=125*GeV));  // "m_bb <= 125 GeV"
+      _cutflow_bjets->fillnext("2 Bjets",(m_2bjets>125*GeV));  // "m_bb > 125 GeV"
 
       // Apply a missing-momentum cut
       // if (apply<MissingMomentum>(event, "MET").missingPt() < 30*GeV)  vetoEvent;
@@ -228,18 +195,17 @@ namespace Rivet {
     void finalize() {
       scale(_h, crossSection() / femtobarn  / sumOfWeights());
 
-      _cutflows->binAt("cuts_2taus")->normalizeFirst(1);
-      _cutflows->binAt("cuts_2bjets")->normalizeFirst(1);
-      // MSG_INFO("CUTFLOWS:\n\n" << _cutflows);
-      _cutflows->print(outputCutflow);
+      for (size_t i = 0; i < cfheaders_taus.size(); i++) {
+        _cutflow_taus->binAt(cfheaders_taus[i])->normalizeFirst(_rawEventCount);  // normalize to #events
+      }
+      for (size_t i = 0; i < cfheaders_bjets.size(); i++) {
+        _cutflow_bjets->binAt(cfheaders_bjets[i])->normalizeFirst(_rawEventCount);  // normalize to #events
+      }
+      // MSG_INFO("CUTFLOWS:\n\n" << _cutflow_taus);
+      // MSG_INFO("CUTFLOWS:\n\n" << _cutflow_bjets);
+      _cutflow_taus->print(outputCutflow);
+      _cutflow_bjets->print(outputCutflow);
 
-      if (outputFile1tau.is_open()) outputFile1tau.close();
-      if (outputFile3tau.is_open()) outputFile3tau.close();
-      if (outputFile4tau.is_open()) outputFile4tau.close();
-      if (outputFile0bjet.is_open()) outputFile0bjet.close();
-      if (outputFile1bjet.is_open()) outputFile1bjet.close();
-      if (outputFile3bjet.is_open()) outputFile3bjet.close();
-      if (outputFile4bjet.is_open()) outputFile4bjet.close();
       if (outputFileGeneral.is_open()) outputFileGeneral.close();
       if (outputCutflow.is_open()) outputCutflow.close();
 
@@ -351,7 +317,8 @@ namespace Rivet {
     /// @name Histograms
     /// @{
     map<string, Histo1DPtr> _h;
-    CutflowsPtr _cutflows;
+    CutflowsPtr _cutflow_taus;
+    CutflowsPtr _cutflow_bjets;
     /// @}
 
 
