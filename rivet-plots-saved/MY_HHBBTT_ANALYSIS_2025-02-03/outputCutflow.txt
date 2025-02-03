@@ -1,0 +1,69 @@
+/MY_HHBBTT_ANALYSIS:INVISIBLES=TRUE/0 Taus cut-flow:
+                            Weight           Count    A_cumu    A_incr
+                           10000.0           9710.4      100%        - 
+Pass initial                 158.3            146.2        2%        2%
+Pass basic cuts              142.6            131.4        1%       90%
+Pass has higgs as parent       0.0              0.0        0%        0%
+
+/MY_HHBBTT_ANALYSIS:INVISIBLES=TRUE/1 Tau cut-flow:
+                            Weight           Count    A_cumu    A_incr
+                           10000.0           9710.4      100%        - 
+Pass initial                1699.3           1631.5       17%       17%
+Pass basic cuts             1549.1           1485.7       15%       91%
+Pass has higgs as parent       0.0              0.0        0%        0%
+
+/MY_HHBBTT_ANALYSIS:INVISIBLES=TRUE/2 Taus cut-flow:
+                            Weight           Count    A_cumu    A_incr
+                           10000.0           9710.4      100%        - 
+Pass initial                9900.4           9617.0       99%       99%
+Pass basic cuts             8058.9           7850.2       81%       81%
+Pass has higgs as parent    7528.7           7328.3       75%       93%
+Pass m_tautau <= 125 GeV    5431.3           5292.3       54%       72%
+Pass m_tautau > 125 GeV        0.0              0.0        0%        0%
+
+/MY_HHBBTT_ANALYSIS:INVISIBLES=TRUE/3 Taus cut-flow:
+                            Weight           Count    A_cumu    A_incr
+                           10000.0           9710.4      100%        - 
+Pass initial                1123.8           1099.3       11%       11%
+Pass basic cuts              492.8            485.0        5%       44%
+Pass has higgs as parent       0.0              0.0        0%        0%
+
+/MY_HHBBTT_ANALYSIS:INVISIBLES=TRUE/4 Taus cut-flow:
+                            Weight           Count    A_cumu    A_incr
+                           10000.0           9710.4      100%        - 
+Pass initial                  48.6             48.0        0%        0%
+Pass basic cuts               15.2             15.0        0%       31%
+Pass has higgs as parent       0.0              0.0        0%        0%
+
+/MY_HHBBTT_ANALYSIS:INVISIBLES=TRUE/0 Bjets cut-flow:
+                   Weight           Count    A_cumu    A_incr
+                  10000.0           9710.4      100%        - 
+Pass initial         40.1             33.1        0%        0%
+Pass basic cuts       0.0              0.0        0%        0%
+
+/MY_HHBBTT_ANALYSIS:INVISIBLES=TRUE/1 Bjet cut-flow:
+                   Weight           Count    A_cumu    A_incr
+                  10000.0           9710.4      100%        - 
+Pass initial       2388.2           2306.4       24%       24%
+Pass basic cuts     629.3            590.7        6%       26%
+
+/MY_HHBBTT_ANALYSIS:INVISIBLES=TRUE/2 Bjets cut-flow:
+                        Weight           Count    A_cumu    A_incr
+                       10000.0           9710.4      100%        - 
+Pass initial            9159.3           8913.4       92%       92%
+Pass basic cuts         7079.9           6890.0       71%       77%
+Pass m_bb <= 125 GeV    5407.5           5278.7       54%       76%
+Pass m_bb > 125 GeV        0.0              0.0        0%        0%
+
+/MY_HHBBTT_ANALYSIS:INVISIBLES=TRUE/3 Bjets cut-flow:
+                   Weight           Count    A_cumu    A_incr
+                  10000.0           9710.4      100%        - 
+Pass initial        449.1            431.7        4%        4%
+Pass basic cuts     101.2            100.0        1%       23%
+
+/MY_HHBBTT_ANALYSIS:INVISIBLES=TRUE/4 Bjets cut-flow:
+                   Weight           Count    A_cumu    A_incr
+                  10000.0           9710.4      100%        - 
+Pass initial        763.9            747.1        8%        8%
+Pass basic cuts      76.9             76.0        1%       10%
+

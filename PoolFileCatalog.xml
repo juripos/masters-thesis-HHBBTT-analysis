@@ -23,4 +23,18 @@
     <logical/>
   </File>
 
+  <File ID="D1D8A33D-84E9-FB4C-896F-71DC3ED28AFF">
+    <physical>
+      <pfn filetype="ROOT_All" name="/eos/user/j/jpospiec/events/mc15_13TeV.602744.PhPy8EG_PDF4LHC15_HHbbttHadHad_HEFT_cgghh0p5.evgen.EVNT.e8276/EVNT.35433682._000001.pool.root.1"/>
+    </physical>
+    <logical/>
+  </File>
+
+  <File ID="755A4C72-F542-5448-BE83-2AD251CA851C">
+    <physical>
+      <pfn filetype="ROOT_All" name="/eos/user/j/jpospiec/events/mc15_13TeV.602746.PhPy8EG_PDF4LHC15_HHbbttHadHad_HEFT_cgghhm0p5.evgen.EVNT.e8276/EVNT.35433712._000001.pool.root.1"/>
+    </physical>
+    <logical/>
+  </File>
+
 </POOLFILECATALOG>

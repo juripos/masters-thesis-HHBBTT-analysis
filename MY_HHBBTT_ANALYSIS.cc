@@ -50,7 +50,7 @@ namespace Rivet {
       // The final-state particles declared above are clustered using FastJet with
       // the anti-kT algorithm and a jet-radius parameter 0.4
       // muons and neutrinos are excluded from the clustering
-      FastJets jetfs(fs, JetAlg::ANTIKT, 0.4, JetMuons::NONE, JetInvisibles::NONE);  // , Cuts::abseta < 4.5 && Cuts::pT > 10*GeV # after the 0.4
+      FastJets jetfs(fs, JetAlg::ANTIKT, 0.4, JetMuons::NONE, _include_invisibles ? JetInvisibles::ALL : JetInvisibles::NONE);  // @todo ALL or DECAY?
       declare(jetfs, "jets");
 
       // The taus are not part of the final state, but Rivet can find them automatically
@@ -69,11 +69,11 @@ namespace Rivet {
       cfheaders_bjets = {"0 Bjets", "1 Bjet", "2 Bjets", "3 Bjets", "4 Bjets"};
       book(_cutflow_taus, cfheaders_taus);
       book(_cutflow_bjets, cfheaders_bjets);
-      const strings cfnames_0T = {"initial", "basic cuts", "has higgs as parent"};
-      const strings cfnames_1T = {"initial", "basic cuts", "has higgs as parent"};
-      const strings cfnames_2T = {"initial", "basic cuts", "has higgs as parent", "m_tautau <= 125 GeV", "m_tautau > 125 GeV"};  // 2 extra lines in the cutflow
-      const strings cfnames_3T = {"initial", "basic cuts", "has higgs as parent"};
-      const strings cfnames_4T = {"initial", "basic cuts", "has higgs as parent"};
+      const strings cfnames_0T = {"initial", "has higgs as parent", "basic cuts"};
+      const strings cfnames_1T = {"initial", "has higgs as parent", "basic cuts"};
+      const strings cfnames_2T = {"initial", "has higgs as parent", "basic cuts", "m_tautau <= 125 GeV", "m_tautau > 125 GeV"};  // 2 extra lines in the cutflow
+      const strings cfnames_3T = {"initial", "has higgs as parent", "basic cuts"};
+      const strings cfnames_4T = {"initial", "has higgs as parent", "basic cuts"};
       cfnames_taus = {cfnames_0T, cfnames_1T, cfnames_2T, cfnames_3T, cfnames_4T};
       const strings cfnames_0B = {"initial", "basic cuts"};
       const strings cfnames_1B = {"initial", "basic cuts"};
@@ -96,7 +96,7 @@ namespace Rivet {
       // book(_h["HT_jets"],            "HT_jets", 100,   0., 1000.);
       book(_h["m_2taus"],            "m_2taus",  60,   0., 600.);
       book(_h["m_2bjets"],          "m_2bjets",  60,   0., 600.);
-      book(_h["m_HH"],                  "m_HH",  60,   0., 600.);
+      book(_h["m_HH"],                  "m_HH",  60,   0., 1200.);
 
     }
 
@@ -117,29 +117,7 @@ namespace Rivet {
         _cutflow_taus->fillnext(cfheaders_taus[i],(taus.size()==i));  // "initial"
       }
 
-      // Find bjets:
-      // Select jets ghost-associated to B-hadrons with a certain fiducial selection
-      Jets bjets = select(jets, hasBTag());  // hasBTag(Cuts::pT > 5*GeV && Cuts::abseta < 2.5)
-      for (size_t i = 0; i < cfheaders_bjets.size(); i++) {
-        _cutflow_bjets->fillnext(cfheaders_bjets[i],(bjets.size()==i));  // "initial"
-      }
-
-      // apply basic Cuts on taus and bjets:
-      bjets = select(bjets, Cuts::abseta < 4.5 && Cuts::pT > 10*GeV);  // @todo insert correct cuts according to paper
-      taus = select(taus, Cuts::abseta < 4.9);  // @todo insert correct cuts according to paper
-      for (size_t i = 0; i < cfheaders_taus.size(); i++) {
-        _cutflow_taus->fillnext(cfheaders_taus[i],(taus.size()==i));  // "basic cuts"
-      }
-      for (size_t i = 0; i < cfheaders_bjets.size(); i++) {
-        _cutflow_bjets->fillnext(cfheaders_bjets[i],(bjets.size()==i));  // "basic cuts"
-      }
-
-      // Check how many jets, taus and bjets we found
-      _h["taus_excl"]->fill(taus.size());
-      _h["bjets_excl"]->fill(bjets.size());
-      _h["jets_excl"]->fill(jets.size());
-
-      /// find the correct taus
+      /// filter for the the correct taus
       Particles taus_filtered;
       for (const Particle& tau : taus) {
         if (hasHiggsParent(tau)) {
@@ -149,6 +127,28 @@ namespace Rivet {
       for (size_t i = 0; i < cfheaders_taus.size(); i++) {
         _cutflow_taus->fillnext(cfheaders_taus[i],(taus_filtered.size()==i));  // "has higgs as parent"
       }
+
+      // Find bjets:
+      // Select jets ghost-associated to B-hadrons with a certain fiducial selection
+      Jets bjets = select(jets, hasBTag());  // hasBTag(Cuts::pT > 5*GeV && Cuts::abseta < 2.5)
+      for (size_t i = 0; i < cfheaders_bjets.size(); i++) {
+        _cutflow_bjets->fillnext(cfheaders_bjets[i],(bjets.size()==i));  // "initial"
+      }
+
+      // apply basic Cuts on taus and bjets:
+      bjets = select(bjets, (Cuts::pT > 20*GeV && Cuts::abseta < 2.5) || (Cuts::pT > 30*GeV && Cuts::abseta > 2.5 && Cuts::abseta < 4.5));  // @todo insert correct cuts according to paper
+      taus_filtered = select(taus_filtered, Cuts::pT > 20*GeV && Cuts::abseta < 2.5 && !(Cuts::abseta > 1.37 && Cuts::abseta < 1.52));  // @todo insert correct cuts according to paper
+      for (size_t i = 0; i < cfheaders_taus.size(); i++) {
+        _cutflow_taus->fillnext(cfheaders_taus[i],(taus_filtered.size()==i));  // "basic cuts"
+      }
+      for (size_t i = 0; i < cfheaders_bjets.size(); i++) {
+        _cutflow_bjets->fillnext(cfheaders_bjets[i],(bjets.size()==i));  // "basic cuts"
+      }
+
+      // Check how many jets, taus and bjets we found
+      _h["taus_excl"]->fill(taus_filtered.size());
+      _h["bjets_excl"]->fill(bjets.size());
+      _h["jets_excl"]->fill(jets.size());
 
       // discard all events with too little bjets or #taus != 2
       if (!((taus_filtered.size() == 2) && (bjets.size() >= 2))) vetoEvent;
