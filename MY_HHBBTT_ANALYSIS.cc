@@ -65,13 +65,13 @@ namespace Rivet {
 
       // Book two cutflows, one for the Taus, one for the Bjets.
       // Then define the columns for each cutflow.
-      cfheaders_taus = {"0 Taus", "1 Tau", "2 Taus", "3 Taus", "4 Taus"};
-      cfheaders_bjets = {"0 Bjets", "1 Bjet", "2 Bjets", "3 Bjets", "4 Bjets"};
+      cfheaders_taus = {"nTaus=0", "nTaus=1", "nTaus=2", "nTaus=3", "nTaus=4"};
+      cfheaders_bjets = {"nbjets=0", "nbjets=1", "nbjets=2", "nbjets=3", "nbjets=4"};
       book(_cutflow_taus, cfheaders_taus);
       book(_cutflow_bjets, cfheaders_bjets);
       const strings cfnames_0T = {"initial", "has higgs as parent", "basic cuts"};
       const strings cfnames_1T = {"initial", "has higgs as parent", "basic cuts"};
-      const strings cfnames_2T = {"initial", "has higgs as parent", "basic cuts", "m_tautau <= 125 GeV", "m_tautau > 125 GeV"};  // 2 extra lines in the cutflow
+      const strings cfnames_2T = {"initial", "has higgs as parent", "basic cuts", "$m_{\\tau\\tau} \\leq 125 GeV$", "m_tautau > 125 GeV"};  // 2 extra lines in the cutflow
       const strings cfnames_3T = {"initial", "has higgs as parent", "basic cuts"};
       const strings cfnames_4T = {"initial", "has higgs as parent", "basic cuts"};
       cfnames_taus = {cfnames_0T, cfnames_1T, cfnames_2T, cfnames_3T, cfnames_4T};
@@ -180,10 +180,10 @@ namespace Rivet {
       const double m_HH = (mom_2bjets + mom_2taus).mass();
       _h["m_HH"]->fill(m_HH/GeV);
 
-      _cutflow_taus->fillnext("2 Taus",(m_2taus<=125*GeV));  // "m_tautau <= 125 GeV"
-      _cutflow_taus->fillnext("2 Taus",(m_2taus>125*GeV));  // "m_tautau > 125 GeV"
-      _cutflow_bjets->fillnext("2 Bjets",(m_2bjets<=125*GeV));  // "m_bb <= 125 GeV"
-      _cutflow_bjets->fillnext("2 Bjets",(m_2bjets>125*GeV));  // "m_bb > 125 GeV"
+      _cutflow_taus->fillnext("nTaus=2",(m_2taus<=140*GeV && m_2taus>=110*GeV));  // "m_tautau <= 125 GeV"
+      _cutflow_taus->fillnext("nTaus=2",(m_2taus>125*GeV));  // "m_tautau > 125 GeV"
+      _cutflow_bjets->fillnext("nbjets=2",(m_2bjets<=125*GeV));  // "m_bb <= 125 GeV"
+      _cutflow_bjets->fillnext("nbjets=2",(m_2bjets>125*GeV));  // "m_bb > 125 GeV"
 
       // Apply a missing-momentum cut
       // if (apply<MissingMomentum>(event, "MET").missingPt() < 30*GeV)  vetoEvent;

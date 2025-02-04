@@ -14,6 +14,12 @@ LogY=0
 YLabel=$\text{d}\sigma / \text{d} N_{b\text{-jets}}$ [fb]
 END PLOT
 
+BEGIN PLOT /MY_HHBBTT_ANALYSIS/nTaus=2
+XMajorTicksAngle=45
+LogY=0
+BottomMargin=2
+END PLOT
+
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/taus_excl
 Title=Exclusive $\tau$ multiplicity
 XMinorTickMarks=0
