@@ -37,4 +37,60 @@
     <logical/>
   </File>
 
+  <File ID="994F9CDE-7B49-B047-8EE5-E312034502BE">
+    <physical>
+      <pfn filetype="ROOT_All" name="/eos/user/j/jpospiec/events/mc15_13TeV.602746.PhPy8EG_PDF4LHC15_HHbbttHadHad_HEFT_cgghhm0p5.evgen.EVNT.e8276/EVNT.35433712._000002.pool.root.1"/>
+    </physical>
+    <logical/>
+  </File>
+
+  <File ID="79607E01-BA1E-144E-B526-A774D8F82650">
+    <physical>
+      <pfn filetype="ROOT_All" name="/eos/user/j/jpospiec/events/mc15_13TeV.602744.PhPy8EG_PDF4LHC15_HHbbttHadHad_HEFT_cgghh0p5.evgen.EVNT.e8276/EVNT.35433682._000002.pool.root.1"/>
+    </physical>
+    <logical/>
+  </File>
+
+  <File ID="3549C89E-B693-974C-B0BF-8ED3BEA01BFE">
+    <physical>
+      <pfn filetype="ROOT_All" name="/eos/user/j/jpospiec/events/mc15_13TeV.602747.PhPy8EG_PDF4LHC15_HHbbttHadHad_HEFT_ctthh0p5.evgen.EVNT.e8276/EVNT.35433726._000001.pool.root.1"/>
+    </physical>
+    <logical/>
+  </File>
+
+  <File ID="F10C275D-132E-B845-9399-0E663D62F424">
+    <physical>
+      <pfn filetype="ROOT_All" name="/eos/user/j/jpospiec/events/mc15_13TeV.602747.PhPy8EG_PDF4LHC15_HHbbttHadHad_HEFT_ctthh0p5.evgen.EVNT.e8276/EVNT.35433726._000002.pool.root.1"/>
+    </physical>
+    <logical/>
+  </File>
+
+  <File ID="15D5AA27-C0E7-D440-A19E-CCFD7A4BEF80">
+    <physical>
+      <pfn filetype="ROOT_All" name="/eos/user/j/jpospiec/events/mc15_13TeV.602748.PhPy8EG_PDF4LHC15_HHbbttHadHad_HEFT_ctthh1p0.evgen.EVNT.e8276/EVNT.35433742._000001.pool.root.1"/>
+    </physical>
+    <logical/>
+  </File>
+
+  <File ID="BF3CEC07-FE4F-B043-A698-EDB2279D6243">
+    <physical>
+      <pfn filetype="ROOT_All" name="/eos/user/j/jpospiec/events/mc15_13TeV.602748.PhPy8EG_PDF4LHC15_HHbbttHadHad_HEFT_ctthh1p0.evgen.EVNT.e8276/EVNT.35433742._000002.pool.root.1"/>
+    </physical>
+    <logical/>
+  </File>
+
+  <File ID="34DA5CFE-DED8-2D46-A1A2-8046EBB99F76">
+    <physical>
+      <pfn filetype="ROOT_All" name="/eos/user/j/jpospiec/events/mc15_13TeV.600459.PhPy8EG_PDF4LHC15_HHbbttHadHad_cHHH01d0.evgen.EVNT.e8273/EVNT.23441139._000042.pool.root.1"/>
+    </physical>
+    <logical/>
+  </File>
+
+  <File ID="AE073DEC-CF6F-054D-80D0-14B26421E09E">
+    <physical>
+      <pfn filetype="ROOT_All" name="/eos/user/j/jpospiec/events/mc15_13TeV.600459.PhPy8EG_PDF4LHC15_HHbbttHadHad_cHHH01d0.evgen.EVNT.e8273/EVNT.23441521._000070.pool.root.1"/>
+    </physical>
+    <logical/>
+  </File>
+
 </POOLFILECATALOG>

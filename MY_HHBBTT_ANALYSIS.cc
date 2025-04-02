@@ -68,8 +68,8 @@ namespace Rivet {
       
       // Book histograms
       // book(_h["HT_jets"],       "HT_jets", 100,   0., 1000.);
-      book(_h["m_tautau"],      "m_tautau",  60,   0., 600.);
-      book(_h["m_bb"],              "m_bb",  60,   0., 600.);
+      book(_h["m_tautau"],      "m_tautau",  60,   0., 250.);
+      book(_h["m_bb"],              "m_bb",  60,   0., 250.);
       book(_h["m_HH"],             "m_HH",  60,   0., 1200.);
 
     }
@@ -112,6 +112,11 @@ namespace Rivet {
       taus_filtered = select(taus_filtered, Cuts::pT > 20*GeV && Cuts::abseta < 2.5 && !(Cuts::abseta > 1.37 && Cuts::abseta < 1.52));  // @todo insert correct cuts according to paper
       _cutflows->fillnext("Taus", taus_filtered.size()>0);  // "Basic cuts"
       _cutflows->fillnext("Bjets", bjets.size()>0);  // "Basic cuts"
+
+      if (taus_filtered.size()!=2 && bjets.size()<2)
+      {
+        _outputFileGeneral << "Found " << taus_filtered.size() << " taus and " << bjets.size() << "bjets" << std::endl;
+      }
 
       // discard all events with too little bjets or #taus != 2
       if (!_cutflows->groupfillnext((taus_filtered.size() == 2) && (bjets.size() >= 2))) vetoEvent;  // "bb$\\tau\\tau$"
