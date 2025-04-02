@@ -8,6 +8,7 @@
 #include "Rivet/Projections/TauFinder.hh"
 #include "Rivet/Projections/ParticleFinder.hh"
 #include "Rivet/Tools/Cutflow.hh"
+// #include <cstdlib>
 
 namespace Rivet {
 
@@ -21,8 +22,6 @@ namespace Rivet {
 
     std::ofstream _outputFileGeneral;
     std::ofstream _outputCutflow;
-
-    strings _cfheaders;
 
     int _rawEventCount = 0;
     bool _includeInvisibles = false;
@@ -62,20 +61,16 @@ namespace Rivet {
 
       // Book two cutflows, one for the Taus, one for the Bjets.
       // Then define the columns for each cutflow.
-      _cfheaders = {"Taus", "Bjets"};
-      // book(_cutflow, _cfheaders);
+      const strings cfheaders = {"Taus", "Bjets"};
       const strings cfnames_Taus = {"Taus and Jets", "Higgs as parent", "Basic cuts", "bb$\\tau\\tau$", "110 GeV $\\leq m_{\\tau\\tau} \\leq 140$ GeV"};
       const strings cfnames_Bjets = {"Taus and Jets", "Bjets", "Basic cuts", "bb$\\tau\\tau$", "110 GeV $\\leq m_\\text{bb} \\leq 140$ GeV"};
-      book(_cutflows, _cfheaders, {cfnames_Taus, cfnames_Bjets});
+      book(_cutflows, cfheaders, {cfnames_Taus, cfnames_Bjets});
       
       // Book histograms
-      book(_h["jets_excl"],        "jets_excl",  10, -0.5,  9.5);
-      book(_h["bjets_excl"],      "bjets_excl",   5, -0.5,  4.5);
-      book(_h["taus_excl"],        "taus_excl",   7, -0.5,  6.5);
-      // book(_h["HT_jets"],            "HT_jets", 100,   0., 1000.);
-      book(_h["m_2taus"],            "m_2taus",  60,   0., 600.);
-      book(_h["m_2bjets"],          "m_2bjets",  60,   0., 600.);
-      book(_h["m_HH"],                  "m_HH",  60,   0., 1200.);
+      // book(_h["HT_jets"],       "HT_jets", 100,   0., 1000.);
+      book(_h["m_tautau"],      "m_tautau",  60,   0., 600.);
+      book(_h["m_bb"],              "m_bb",  60,   0., 600.);
+      book(_h["m_HH"],             "m_HH",  60,   0., 1200.);
 
     }
 
@@ -92,7 +87,11 @@ namespace Rivet {
       // Retrieve taus, sorted by pT
       Particles taus = apply<TauFinder>(event, "Taus").particlesByPt();
       
-      if(!_cutflows->groupfillnext((taus.size()>0 && jets.size()>0))) vetoEvent;  // "Taus and Jets"
+      if(_cutflows->groupfillnext((taus.size()>0 && jets.size()>0))) vetoEvent;  // "Taus and Jets",
+                                                                                 // I'm a bit unsure about the
+                                                                                 // logic of the if statement
+                                                                                 // here, but it seems to be
+                                                                                 // correct.. (see EXAMPLE_CUTFLOW.cc)
 
       /// filter for the the correct taus
       Particles taus_filtered;
@@ -114,44 +113,38 @@ namespace Rivet {
       _cutflows->fillnext("Taus", taus_filtered.size()>0);  // "Basic cuts"
       _cutflows->fillnext("Bjets", bjets.size()>0);  // "Basic cuts"
 
-      // Check how many jets, taus and bjets we found
-      _h["taus_excl"]->fill(taus_filtered.size());
-      _h["bjets_excl"]->fill(bjets.size());
-      _h["jets_excl"]->fill(jets.size());
-
       // discard all events with too little bjets or #taus != 2
-      if (!((taus_filtered.size() == 2) && (bjets.size() >= 2))) vetoEvent;
-      _cutflows->groupfillnext();  // "bb$\\tau\\tau$"
+      if (!_cutflows->groupfillnext((taus_filtered.size() == 2) && (bjets.size() >= 2))) vetoEvent;  // "bb$\\tau\\tau$"
 
       /// calculate visible mass from taus:
       // tau momentum
-      FourMomentum mom_2taus;
+      FourMomentum mom_tautau;
       for (const Particle& tau : taus_filtered) {  // allways exactly 2 taus in taus_filtered
-        mom_2taus += totalDescendantsMomentum(tau);
+        mom_tautau += totalDescendantsMomentum(tau);
       }
       // tau mass
-      const double m_2taus = (mom_2taus).mass();
+      const double m_tautau = (mom_tautau).mass();
 
       /// two options for calculating the bjet mass:
       // // 1. take the first two bjets (sorted by pt):
-      // FourMomentum mom_2bjets = bjets[0].mom() + bjets[1].mom();
-      // const double m_2bjets = (mom_2bjets).mass();
+      // FourMomentum mom_bb = bjets[0].mom() + bjets[1].mom();
+      // const double m_bb = (mom_bb).mass();
 
       // 2. take the pairs of bjets closets to the higgs mass:
       // bjet momentum
-      FourMomentum mom_2bjets;
+      FourMomentum mom_bb;
       // bjet mass
-      double m_2bjets = 0.;
-      set_best_mass(bjets,mom_2bjets,m_2bjets);
+      double m_bb = 0.;
+      set_best_mass(bjets,mom_bb,m_bb);
 
       // fill the histograms with the two single higgs masses and the mass of the dihiggs system
-      _h["m_2bjets"]->fill(m_2bjets/GeV);
-      _h["m_2taus"]->fill(m_2taus/GeV);
-      const double m_HH = (mom_2bjets + mom_2taus).mass();
+      _h["m_bb"]->fill(m_bb/GeV);
+      _h["m_tautau"]->fill(m_tautau/GeV);
+      const double m_HH = (mom_bb + mom_tautau).mass();
       _h["m_HH"]->fill(m_HH/GeV);
 
-      _cutflows->fillnext("Taus",(m_2taus<=140*GeV && m_2taus>=110*GeV));  // ""
-      _cutflows->fillnext("Bjets",(m_2bjets<=140*GeV && m_2bjets>=110*GeV));  // ""
+      _cutflows->fillnext("Taus",(m_tautau<=140*GeV && m_tautau>=110*GeV));  // "110 GeV <= m_tautau <= 140 GeV"
+      _cutflows->fillnext("Bjets",(m_bb<=140*GeV && m_bb>=110*GeV));  // "110 GeV <= m_bb <= 140 GeV"
 
       // Apply a missing-momentum cut
       // if (apply<MissingMomentum>(event, "MET").missingPt() < 30*GeV)  vetoEvent;
@@ -175,7 +168,10 @@ namespace Rivet {
     }
 
     void set_best_mass(const Jets& jets, FourMomentum& best_mom, double& best_mass) {
-      if (jets.size() < 2) return;
+      if (jets.size() < 2) {
+        std::cerr << "Error: Not enough jets for set_best_mass." << std::endl;
+        std::exit(EXIT_FAILURE);
+      };
       double m_higgs = 125*GeV;
       double delta_m = 20*TeV;  // starting with very high difference
       for (size_t i = 0; i < jets.size(); i++) {
@@ -190,7 +186,10 @@ namespace Rivet {
       }
     }
     void set_best_mass(const Particles& taus, FourMomentum& best_mom, double& best_mass) {
-      if (taus.size() < 2) return;
+      if (taus.size() < 2) {
+        std::cerr << "Error: Not enough partilces for set_best_mass." << std::endl;
+        std::exit(EXIT_FAILURE);
+      };
       double m_higgs = 125*GeV;
       double delta_m = 20*TeV;  // starting with very high difference
       for (size_t i = 0; i < taus.size(); i++) {
@@ -252,8 +251,7 @@ namespace Rivet {
       if (_includeInvisibles){
         children_cuts = Cuts::NOCUT;
       } else {
-        children_cuts =  Cuts::abspid != PID::NU_TAU && Cuts::abspid != PID::NU_E && Cuts::abspid != PID::NU_MU;
-        // the latter two are actually not necessary, since pi+/- don't decay within the detectors range
+        children_cuts = Cuts::abspid != PID::NU_TAU && Cuts::abspid != PID::NU_E && Cuts::abspid != PID::NU_MU;
       }
 
       // @note taus not dressed with photons so far. 
