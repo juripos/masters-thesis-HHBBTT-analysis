@@ -8,7 +8,7 @@
 #include "Rivet/Projections/TauFinder.hh"
 #include "Rivet/Projections/ParticleFinder.hh"
 #include "Rivet/Tools/Cutflow.hh"
-// #include <cstdlib>
+
 
 namespace Rivet {
 
@@ -93,7 +93,7 @@ namespace Rivet {
                                                                                  // here, but it seems to be
                                                                                  // correct.. (see EXAMPLE_CUTFLOW.cc)
 
-      /// filter for the the correct taus
+      /// filter for the the correct taus descending from a Higgs
       Particles taus_filtered;
       for (const Particle& tau : taus) {
         if (hasHiggsParent(tau)) {
@@ -121,11 +121,19 @@ namespace Rivet {
       // discard all events with too little bjets or #taus != 2
       if (!_cutflows->groupfillnext((taus_filtered.size() == 2) && (bjets.size() >= 2))) vetoEvent;  // "bb$\\tau\\tau$"
 
-      /// calculate visible mass from taus:
       // tau momentum
       FourMomentum mom_tautau;
+      /// calculate (visible) mass from taus:
+      // add the (visible) momentum of all descendants from both taus to mom_tautau
+      // and add the momentum of all radiated photons from both taus to mom_tautau
       for (const Particle& tau : taus_filtered) {  // allways exactly 2 taus in taus_filtered
-        mom_tautau += totalDescendantsMomentum(tau);
+        if(tau.children().empty()) {
+          mom_tautau += tau.momentum();
+          std::cerr << "No children descending from the first tau" << std::endl;
+        } else {
+          mom_tautau += totalDescendantsMomentum(tau);
+        }
+        mom_tautau += totalRadiatedPhotonMomentum(tau);
       }
       // tau mass
       const double m_tautau = (mom_tautau).mass();
@@ -159,6 +167,7 @@ namespace Rivet {
 
     /// Normalise histograms etc., after the run
     void finalize() {
+      // scale(_h, _rawEventCount);
       scale(_h, crossSection() / femtobarn  / sumOfWeights());
 
       _cutflows->binAt("Taus")->normalizeFirst(_rawEventCount);
@@ -190,6 +199,7 @@ namespace Rivet {
         }
       }
     }
+
     void set_best_mass(const Particles& taus, FourMomentum& best_mom, double& best_mass) {
       if (taus.size() < 2) {
         std::cerr << "Error: Not enough partilces for set_best_mass." << std::endl;
@@ -208,6 +218,7 @@ namespace Rivet {
         }
       }
     }
+
     double best_mass(const Particles& taus) {
       double m_higgs = 125*GeV;
       double delta_m = 20*TeV;  // starting with very high difference
@@ -223,6 +234,7 @@ namespace Rivet {
       }
       return best_mass;
     }
+
     double best_mass(const Jets& bjets) {
       double m_higgs = 125*GeV;
       double delta_m = 20*TeV;  // starting with very high difference
@@ -238,6 +250,7 @@ namespace Rivet {
       }
       return best_mass;
     }
+
     bool hasHiggsParent(const Particle& particle) {
       for (const Particle& parent : particle.parents()) {
         if (parent.pid() == PID::HIGGS) { // @todo wieso steht hier nur .pid() und nicht .abspid()?
@@ -248,7 +261,9 @@ namespace Rivet {
       }
       return false;
     }
+
     FourMomentum totalDescendantsMomentum(const Particle& particle) {
+      // It is expected that particle has children when calling the function for the first time
       FourMomentum total_mom;
 
       // Deciding whether to include neutrinos or not
@@ -259,10 +274,6 @@ namespace Rivet {
         children_cuts = Cuts::abspid != PID::NU_TAU && Cuts::abspid != PID::NU_E && Cuts::abspid != PID::NU_MU;
       }
 
-      // @note taus not dressed with photons so far. 
-      // Could at this point go up to the taus whos parent is a higgs
-      // i.e. the stage at which it is decided whether photons are radiated off (see event 8113 in BM1_had_had file 1)
-      
       // iterate over (visible) children
       for (const Particle& child : particle.children(children_cuts)) {
         // if the child does not have further descendants, add its mom to the total_mom
@@ -273,8 +284,25 @@ namespace Rivet {
           total_mom += totalDescendantsMomentum(child);
         }
       }
-
       return total_mom;
+    }
+
+    FourMomentum totalRadiatedPhotonMomentum(const Particle& particle) {
+      FourMomentum photon_mom;
+      for (const Particle& parent : particle.parents()) {
+        // If the particle has a TAU parent, look for all siblings that are PHOTON and add their momentum to photon_mom
+        if (parent.abspid() == PID::TAU) {
+          for (const Particle& sibling : parent.children(Cuts::abspid == PID::PHOTON)) {
+            photon_mom += sibling.momentum();
+          }
+          photon_mom += totalRadiatedPhotonMomentum(parent);
+        } 
+        // Else if particle does not have HIGGS or TAU as parent, it is a problem
+        else if (parent.abspid() != PID::HIGGS) {
+          std::cerr << "Warning: Unexpected parent found in tau decay chain!" << std::endl;
+        }
+      }
+      return photon_mom;
     }
 
     /// @}
