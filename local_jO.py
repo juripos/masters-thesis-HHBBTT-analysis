@@ -1,8 +1,7 @@
-theApp.EvtMax = -1
+theApp.EvtMax = 1000
 
 import AthenaPoolCnvSvc.ReadAthenaPool
-svcMgr.EventSelector.InputCollections = ['',
-                                         '']
+svcMgr.EventSelector.InputCollections = ['/eos/user/j/jpospiec/events/mc15_13TeV.602744.PhPy8EG_PDF4LHC15_HHbbttHadHad_HEFT_cgghh0p5.evgen.EVNT.e8276/EVNT.35433682._000001.pool.root.1']
 
 from AthenaCommon.AlgSequence import AlgSequence
 job = AlgSequence()
@@ -21,9 +20,9 @@ rivet.AnalysisPath = os.environ['PWD']
 # # Format the date as a string
 # date_string = today.strftime("%Y-%m-%d")  # Format: 'YYYY-MM-DD'
 
-rivet.Analyses += [ 'MY_HHBBTT_ANALYSIS:INVISIBLES=TRUE' ]
+rivet.Analyses += [ 'MY_TRUEHH_ANALYSIS:INVISIBLES=TRUE:MUONS=TRUE' ]
 rivet.RunName = ''
-rivet.HistoFile = 'rivet-output/MyOutput_HHBBTT_6027_c.yoda.gz'  # could include: 'rivet-output/' and '+date_string+'
+rivet.HistoFile = 'rivet-output/MyOutput_TRUEHH.yoda.gz'  # could include: 'rivet-output/' and '+date_string+'
 # rivet.CrossSection = 1.0  # braucht es irgendwie damit das richtige raus kommt
 # rivet.IgnoreBeamCheck = True
 # rivet.SkipWeights = True
