@@ -1,18 +1,18 @@
 /MY_TRUEHH_ANALYSIS:INVISIBLES=TRUE:MUONS=TRUE/Taus cut-flow:
-                                                Weight         Count    A_cumu    A_incr
-                                                1000.0          946.8      100%        - 
-Pass Taus and Jets                              1000.0          946.8      100%      100%
-Pass Higgs as parent                            1000.0          946.8      100%      100%
-Pass Basic cuts                                  987.8          934.8       99%       99%
-Pass bb$\tau\tau$                                572.1          551.1       57%       58%
-Pass 110 GeV $\leq m_{\tau\tau} \leq 140$ GeV    572.1          551.1       57%      100%
+                                                 Weight            Count    A_cumu    A_incr
+                                                20000.0           15581.1      100%        - 
+Pass Taus and Jets                              20000.0           15581.1      100%      100%
+Pass Higgs as parent                            20000.0           15581.1      100%      100%
+Pass Basic cuts                                 19659.0           15321.7       98%       98%
+Pass bb$\tau\tau$                               12952.2           10080.2       65%       66%
+Pass 110 GeV $\leq m_{\tau\tau} \leq 140$ GeV   12792.2            9963.3       64%       99%
 
 /MY_TRUEHH_ANALYSIS:INVISIBLES=TRUE:MUONS=TRUE/Bjets cut-flow:
-                                               Weight         Count    A_cumu    A_incr
-                                               1000.0          946.8      100%        - 
-Pass Taus and Jets                             1000.0          946.8      100%      100%
-Pass Bjets                                     1000.0          946.8      100%      100%
-Pass Basic cuts                                 999.0          945.8      100%      100%
-Pass bb$\tau\tau$                               572.1          551.1       57%       57%
-Pass 110 GeV $\leq m_\text{bb} \leq 140$ GeV    387.4          374.1       39%       68%
+                                                Weight            Count    A_cumu    A_incr
+                                               20000.0           15581.1      100%        - 
+Pass Taus and Jets                             20000.0           15581.1      100%      100%
+Pass Bjets                                     20000.0           15581.1      100%      100%
+Pass Basic cuts                                19946.9           15537.9      100%      100%
+Pass bb$\tau\tau$                              12952.2           10080.2       65%       65%
+Pass 110 GeV $\leq m_\text{bb} \leq 140$ GeV   12792.2            9963.3       64%       99%
 

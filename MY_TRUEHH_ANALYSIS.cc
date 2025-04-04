@@ -75,7 +75,7 @@ namespace Rivet {
       // Book histograms
       // book(_h["HT_jets"],       "HT_jets", 100,   0., 1000.);
       book(_h["m_tautau"],      "m_tautau",  60,  _includeInvisibles ? 115. : 0., _includeInvisibles ? 135. : 250);
-      book(_h["m_bb"],              "m_bb",  60,   0., 250.);
+      book(_h["m_bb"],              "m_bb",  60,   115., 135.);
       book(_h["m_HH"],             "m_HH",  60,   0., 1200.);
 
     }
@@ -102,7 +102,6 @@ namespace Rivet {
       /// filter for the the correct taus descending from a Higgs
       Particles taus_filtered;
       for (const Particle& tau : taus) {
-        _outputFileGeneral << "check: " << hasHiggsParent(tau) << tau.hasAncestorWith(Cuts::pid == PID::HIGGS) << std::endl;
         if (hasHiggsParent(tau)) {
           taus_filtered.push_back(tau);
         }
@@ -128,23 +127,37 @@ namespace Rivet {
       // discard all events with too little bjets or #taus != 2
       if (!_cutflows->groupfillnext((taus_filtered.size() == 2) && (bjets.size() >= 2))) vetoEvent;  // "bb$\\tau\\tau$"
 
-      // find the bjets with higgs as ancestor
+      
+      // higgs from bjets
+      Particle higgs_from_bjets;
       for (const Jet& bjet : bjets) {
         Particles bjet_constituents = bjet.particles();
         std::vector<bool> ancestor_values;
         bool higgs_is_ancestor = false;
+
+        // find the bjets with higgs as ancestors
         for (const Particle& constituent : bjet_constituents) {
           ancestor_values.push_back(hasHiggsParent(constituent, true));
-          // _outputFileGeneral << "hasHiggsParent: " << hasHiggsParent(constituent, true) << "; the constituents pid is: " << constituent.pid() << std::endl;
-          // _outputFileGeneral << "And the constituants 1st parent pid is: " << constituent.parents()[0].pid() << std::endl;
         }
         higgs_is_ancestor = majorityIsTrue(ancestor_values);
+
+        // extract the higgs
         if (higgs_is_ancestor) {
-          _outputFileGeneral << "Higgs was ancestor: y" << std::endl;
-        } else {
-          _outputFileGeneral << "Higgs was ancestor: n" << std::endl;
+          higgs_from_bjets = retreiveHiggsFromBjet(bjet);
+        }
+
+        // if it was found, there is no need to proceed with searching
+        if (higgs_from_bjets.abspid() == PID::HIGGS) {
+          break;
         }
       }
+      
+      // validate the higgses
+      if (higgs_from_bjets.abspid() != PID::HIGGS) {
+        std::cerr << YELLOW "Warning: " RESET "Higgs was not found, event " << _rawEventCount << " is vetoed!" << std::endl;
+        vetoEvent;
+      }
+
 
       // tau momentum
       FourMomentum mom_tautau;
@@ -154,7 +167,7 @@ namespace Rivet {
       for (const Particle& tau : taus_filtered) {  // allways exactly 2 taus in taus_filtered
         if(tau.children().empty()) {
           mom_tautau += tau.momentum();
-          std::cerr << YELLOW "Warning: " RESET "No children descending from the first tau" << std::endl;
+          std::cerr << YELLOW "Warning: " RESET "No child descending from the tau lepton. Its momentum was added directly." << std::endl;
         } else {
           mom_tautau += totalDescendantsMomentum(tau);
         }
@@ -174,6 +187,10 @@ namespace Rivet {
       // bjet mass
       double m_bb = 0.;
       set_best_mass(bjets,mom_bb,m_bb);
+
+      // overwrite mom_bb and m_bb with the higgs mass
+      mom_bb = higgs_from_bjets.momentum();
+      m_bb = mom_bb.mass();
 
       // fill the histograms with the two single higgs masses and the mass of the dihiggs system
       _h["m_bb"]->fill(m_bb/GeV);
@@ -291,23 +308,39 @@ namespace Rivet {
       // returns false if the list was empty (i.e. the particle did not have any parents)
       return outcome;
     }
-
+    
     bool majorityIsTrue(const std::vector<bool>& values) {
       size_t trueCount = std::accumulate(values.begin(), values.end(), 0);
       _outputFileGeneral << "Compare length and trueCount: length: " << values.size() << " count: " << trueCount << std::endl; 
       return trueCount > values.size() / 2;
     }
 
-    // Particle findHiggs(const Particle& particle) {
-    //   for (const Particle& parent : particle.parents()) {
-    //     if (parent.pid() == PID::HIGGS) { // @todo wieso steht hier nur .pid() und nicht .abspid()?
-    //       return true;
-    //     } else if (parent.abspid() == PID::TAU) {
-    //       return hasHiggsParent(parent);
-    //     }
-    //   }
-    //   return higgs;
-    // }
+    Particle retreiveHiggsFromBjet(const Jet& bjet) {
+      Particle higgs;
+      for (const Particle& constituent : bjet.particles()) {
+        // I assume the higgs it self is not part of the bjet particles.
+        higgs = findHiggsInAncestors(constituent);
+        if (higgs.abspid() == PID::HIGGS) {
+          break;
+        }
+      }
+      return higgs;
+    } 
+    
+    Particle findHiggsInAncestors(const Particle& constituent) {
+      Particle higgs;
+      for (const Particle& parent : constituent.parents()) {
+        if (parent.abspid() == PID::HIGGS) {
+          return parent;
+        } else {
+          higgs = findHiggsInAncestors(parent);
+        }
+        if (higgs.abspid() == PID::HIGGS) {
+          return higgs;
+        }
+      }
+      return higgs;
+    }
 
     FourMomentum totalDescendantsMomentum(const Particle& particle) {
       // It is expected that particle has children when calling the function for the first time
@@ -346,7 +379,7 @@ namespace Rivet {
         } 
         // Else if particle does not have HIGGS or TAU as parent, it is a problem
         else if (parent.abspid() != PID::HIGGS) {
-          std::cerr << YELLOW "Warning" RESET ": Unexpected parent found in tau decay chain!" << std::endl;
+          std::cerr << YELLOW "Warning: " RESET " Unexpected parent found in tau decay chain!" << std::endl;
         }
       }
       return photon_mom;
