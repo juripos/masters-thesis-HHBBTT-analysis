@@ -21,7 +21,7 @@ rivet.AnalysisPath = os.environ['PWD']
 # # Format the date as a string
 # date_string = today.strftime("%Y-%m-%d")  # Format: 'YYYY-MM-DD'
 
-rivet.Analyses += [ 'MY_HHBBTT_ANALYSIS:INVISIBLES=TRUE' ]
+rivet.Analyses += [ 'MY_HHBBTT_ANALYSIS:INVISIBLES=TRUE:MUONS=TRUE' ]
 rivet.RunName = ''
 rivet.HistoFile = 'MyOutput_HHBBTT_600459_cHHH01d0.yoda.gz'
 # rivet.CrossSection = 1.0  # braucht es irgendwie damit das richtige raus kommt

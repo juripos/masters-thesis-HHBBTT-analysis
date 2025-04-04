@@ -25,6 +25,7 @@ namespace Rivet {
 
     int _rawEventCount = 0;
     bool _includeInvisibles = false;
+    bool _includeMuonsInJets = false;
 
     /// @name Analysis methods 
     /// @{
@@ -33,6 +34,7 @@ namespace Rivet {
     void init() {
 
       if ( getOption("INVISIBLES") == "TRUE" ) _includeInvisibles = true;  // default: false  // MY_HHBBTT_ANALYSIS:INVISIBLES=TRUE
+      if ( getOption("MUONS") == "TRUE" ) _includeMuonsInJets = true;  // default: false  // MY_HHBBTT_ANALYSIS:MUONS=TRUE
 
       if (!_outputFileGeneral.is_open()) _outputFileGeneral.open("outputGeneral.txt");
       if (!_outputCutflow.is_open()) _outputCutflow.open("_outputCutflow.txt");
@@ -46,7 +48,7 @@ namespace Rivet {
       // The final-state particles declared above are clustered using FastJet with
       // the anti-kT algorithm and a jet-radius parameter 0.4
       // muons and neutrinos are excluded from the clustering
-      FastJets jetfs(fs, JetAlg::ANTIKT, 0.4, JetMuons::NONE, _includeInvisibles ? JetInvisibles::ALL : JetInvisibles::NONE);  // @todo ALL or DECAY?
+      FastJets jetfs(fs, JetAlg::ANTIKT, 0.6, _includeMuonsInJets ? JetMuons::ALL : JetMuons::NONE, _includeInvisibles ? JetInvisibles::ALL : JetInvisibles::NONE);  // @todo ALL or DECAY?
       declare(jetfs, "jets");
 
       // The taus are not part of the final state, but Rivet can find them automatically
@@ -68,7 +70,7 @@ namespace Rivet {
       
       // Book histograms
       // book(_h["HT_jets"],       "HT_jets", 100,   0., 1000.);
-      book(_h["m_tautau"],      "m_tautau",  60,   0., 250.);
+      book(_h["m_tautau"],      "m_tautau",  60,  _includeInvisibles ? 115. : 0., _includeInvisibles ? 135. : 250);
       book(_h["m_bb"],              "m_bb",  60,   0., 250.);
       book(_h["m_HH"],             "m_HH",  60,   0., 1200.);
 

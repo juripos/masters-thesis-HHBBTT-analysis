@@ -1,18 +1,18 @@
-/MY_HHBBTT_ANALYSIS:INVISIBLES=TRUE/Taus cut-flow:
-                                                 Weight            Count    A_cumu    A_incr
-                                                20000.0           15581.1      100%        - 
-Pass Taus and Jets                              20000.0           15581.1      100%      100%
-Pass Higgs as parent                            20000.0           15581.1      100%      100%
-Pass Basic cuts                                 19659.0           15321.7       98%       98%
-Pass bb$\tau\tau$                               11919.4            9234.2       60%       61%
-Pass 110 GeV $\leq m_{\tau\tau} \leq 140$ GeV   11638.5            9018.6       58%       98%
+/MY_HHBBTT_ANALYSIS:INVISIBLES=TRUE:MUONS=TRUE/Taus cut-flow:
+                                                Weight        Count    A_cumu    A_incr
+                                                500.0         412.0      100%        - 
+Pass Taus and Jets                              500.0         412.0      100%      100%
+Pass Higgs as parent                            500.0         412.0      100%      100%
+Pass Basic cuts                                 493.9         408.8       99%       99%
+Pass bb$\tau\tau$                               321.2         264.7       64%       65%
+Pass 110 GeV $\leq m_{\tau\tau} \leq 140$ GeV   321.2         264.7       64%      100%
 
-/MY_HHBBTT_ANALYSIS:INVISIBLES=TRUE/Bjets cut-flow:
-                                                Weight            Count    A_cumu    A_incr
-                                               20000.0           15581.1      100%        - 
-Pass Taus and Jets                             20000.0           15581.1      100%      100%
-Pass Bjets                                     20000.0           15581.1      100%      100%
-Pass Basic cuts                                19871.2           15473.4       99%       99%
-Pass bb$\tau\tau$                              11919.4            9234.2       60%       60%
-Pass 110 GeV $\leq m_\text{bb} \leq 140$ GeV    7221.6            5553.9       36%       61%
+/MY_HHBBTT_ANALYSIS:INVISIBLES=TRUE:MUONS=TRUE/Bjets cut-flow:
+                                               Weight        Count    A_cumu    A_incr
+                                               500.0         412.0      100%        - 
+Pass Taus and Jets                             500.0         412.0      100%      100%
+Pass Bjets                                     500.0         412.0      100%      100%
+Pass Basic cuts                                497.8         410.0      100%      100%
+Pass bb$\tau\tau$                              321.2         264.7       64%       65%
+Pass 110 GeV $\leq m_\text{bb} \leq 140$ GeV   226.6         191.2       45%       71%
 
