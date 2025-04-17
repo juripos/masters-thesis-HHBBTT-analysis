@@ -38,6 +38,7 @@ namespace Rivet {
     /// Book histograms and initialise projections before the run
     void init() {
 
+      // standard order of the options: INVISIBLES MUONS TRUEBH
       if ( getOption("INVISIBLES") == "TRUE" ) _includeInvisibles = true;  // default: false  // MY_HHBBTT_ANALYSIS:INVISIBLES=TRUE
       if ( getOption("MUONS") == "TRUE" ) _includeMuonsInJets = true;  // default: false  // MY_HHBBTT_ANALYSIS:MUONS=TRUE
       if ( getOption("TRUEBH") == "TRUE" ) _trueHFromBjet = true;  // default: false  // MY_HHBBTT_ANALYSIS:TRUEBH=TRUE
@@ -129,9 +130,9 @@ namespace Rivet {
       // discard all events with too little bjets or #taus != 2
       if (!_cutflows->groupfillnext((taus_filtered.size() == 2) && (bjets.size() >= 2))) vetoEvent;  // "bb$\\tau\\tau$"
 
+      // retreive higgs from bjets, if _trueHFromBjet is true
+      Particle higgs_from_bjets;
       if (_trueHFromBjet) {
-        // retreive higgs from bjets
-        Particle higgs_from_bjets;
         for (const Jet& bjet : bjets) {
           Particles bjet_constituents = bjet.particles();
           std::vector<bool> ancestor_values;

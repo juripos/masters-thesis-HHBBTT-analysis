@@ -1,8 +1,8 @@
 theApp.EvtMax = -1
 
 import AthenaPoolCnvSvc.ReadAthenaPool
-svcMgr.EventSelector.InputCollections = ['/eos/user/j/jpospiec/events/mc15_13TeV.602744.PhPy8EG_PDF4LHC15_HHbbttHadHad_HEFT_cgghh0p5.evgen.EVNT.e8276/EVNT.35433682._000001.pool.root.1',
-                                         '/eos/user/j/jpospiec/events/mc15_13TeV.602744.PhPy8EG_PDF4LHC15_HHbbttHadHad_HEFT_cgghh0p5.evgen.EVNT.e8276/EVNT.35433682._000002.pool.root.1']
+svcMgr.EventSelector.InputCollections = ['/eos/user/j/jpospiec/events/mc15_13TeV.600459.PhPy8EG_PDF4LHC15_HHbbttHadHad_cHHH01d0.evgen.EVNT.e8273/EVNT.23441139._000042.pool.root.1',
+                                         '/eos/user/j/jpospiec/events/mc15_13TeV.600459.PhPy8EG_PDF4LHC15_HHbbttHadHad_cHHH01d0.evgen.EVNT.e8273/EVNT.23441521._000070.pool.root.1']
 
 from AthenaCommon.AlgSequence import AlgSequence
 job = AlgSequence()
@@ -15,16 +15,16 @@ rivet = Rivet_i()
 import os
 rivet.AnalysisPath = os.environ['PWD']
 
-# # Get today's date
-# from datetime import datetime
-# today = datetime.today()
-# # Format the date as a string
-# date_string = today.strftime("%Y-%m-%d")  # Format: 'YYYY-MM-DD'
-
-rivet.Analyses += [ 'MY_TRUEHH_ANALYSIS:INVISIBLES=TRUE:MUONS=TRUE' ]
+analysis_name = 'MY_HHBBTT_ANALYSIS:INVISIBLES=TRUE:MUONS=TRUE:TRUEBH=TRUE'
+rivet.Analyses += [ analysis_name ]
 rivet.RunName = ''
-rivet.HistoFile = 'MyOutput_TRUEHH_602744.yoda.gz'  # could include: 'rivet-output/' and '+date_string+'
-# rivet.CrossSection = 1.0  # braucht es irgendwie damit das richtige raus kommt
+output_name = 'MyOutput_HHBBTT_600459_test_'
+output_name += "T" if  (analysis_name.find("INVISIBLES=TRUE") != -1) else "F"  # .find() returns -1 if the pattern was not found
+output_name += "T" if  (analysis_name.find("MUONS=TRUE") != -1) else "F"  # .find() returns -1 if the pattern was not found
+output_name += "T" if  (analysis_name.find("TRUEBH=TRUE") != -1) else "F"  # .find() returns -1 if the pattern was not found
+output_name += ".yoda.gz"
+rivet.HistoFile = output_name
+# rivet.CrossSection = 1.0  # ?
 # rivet.IgnoreBeamCheck = True
 # rivet.SkipWeights = True
 job += rivet

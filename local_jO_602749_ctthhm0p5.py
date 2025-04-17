@@ -15,16 +15,16 @@ rivet = Rivet_i()
 import os
 rivet.AnalysisPath = os.environ['PWD']
 
-# # Get today's date
-# from datetime import datetime
-# today = datetime.today()
-# # Format the date as a string
-# date_string = today.strftime("%Y-%m-%d")  # Format: 'YYYY-MM-DD'
-
-rivet.Analyses += [ 'MY_HHBBTT_ANALYSIS:INVISIBLES=TRUE:MUONS=TRUE' ]
+analysis_name = 'MY_HHBBTT_ANALYSIS:INVISIBLES=TRUE:MUONS=TRUE:TRUEBH=TRUE'
+rivet.Analyses += [ analysis_name ]
 rivet.RunName = ''
-rivet.HistoFile = 'MyOutput_HHBBTT_602749_ctthhm0p5.yoda.gz'
-# rivet.CrossSection = 1.0  # braucht es irgendwie damit das richtige raus kommt
+output_name = 'MyOutput_HHBBTT_602749_ctthhm0p5_'
+output_name += "T" if  (analysis_name.find("INVISIBLES=TRUE") != -1) else "F"  # .find() returns -1 if the pattern was not found
+output_name += "T" if  (analysis_name.find("MUONS=TRUE") != -1) else "F"  # .find() returns -1 if the pattern was not found
+output_name += "T" if  (analysis_name.find("TRUEBH=TRUE") != -1) else "F"  # .find() returns -1 if the pattern was not found
+output_name += ".yoda.gz"
+rivet.HistoFile = output_name
+# rivet.CrossSection = 1.0  # ?
 # rivet.IgnoreBeamCheck = True
 # rivet.SkipWeights = True
 job += rivet
