@@ -127,8 +127,7 @@ namespace Rivet {
       // discard all events with too little bjets or #taus != 2
       if (!_cutflows->groupfillnext((taus_filtered.size() == 2) && (bjets.size() >= 2))) vetoEvent;  // "bb$\\tau\\tau$"
 
-      
-      // higgs from bjets
+      // retreive higgs from bjets
       Particle higgs_from_bjets;
       for (const Jet& bjet : bjets) {
         Particles bjet_constituents = bjet.particles();
@@ -157,7 +156,6 @@ namespace Rivet {
         std::cerr << YELLOW "Warning: " RESET "Higgs was not found, event " << _rawEventCount << " is vetoed!" << std::endl;
         vetoEvent;
       }
-
 
       // tau momentum
       FourMomentum mom_tautau;
