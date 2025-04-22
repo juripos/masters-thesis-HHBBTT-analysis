@@ -5,10 +5,10 @@
 #########################
 
 # Define file names (can be .yoda or .yoda.gz)
-FILES=("MyOutput_TRUEHH_600459.yoda.gz" "MyOutput_TRUEHH_602744.yoda.gz")
+FILES=("MyOutput_HHBBTT_600459_cHHH01d0_TTT.yoda.gz" "MyOutput_HHBBTT_602744_cgghh0p5_TTT.yoda.gz" "MyOutput_HHBBTT_602745_cgghh1p0_TTT.yoda.gz" "MyOutput_HHBBTT_602746_cgghhm0p5_TTT.yoda.gz")
 
 # Define corresponding titles
-TITLES=("SM" "cgghh0p5")
+TITLES=("SM" "cgghh0p5" "cgghh1p0" "cgghhm0p5")
 
 # Check that the number of files matches the number of titles
 if [ "${#FILES[@]}" -ne "${#TITLES[@]}" ]; then
@@ -18,7 +18,7 @@ else
     # Construct rivet-mkhtml command arguments
     ARGS=()
     for i in "${!FILES[@]}"; do
-        ARGS+=(${FILES[$i]}:'"Title='${TITLES[$i]}'"')
+        ARGS+=(${FILES[$i]}:"Title=${TITLES[$i]}")
     done
 
     # Run the command
