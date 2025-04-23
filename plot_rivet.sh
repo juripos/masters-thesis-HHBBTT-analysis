@@ -5,7 +5,7 @@
 #########################
 
 # Define file names (can be .yoda or .yoda.gz)
-FILES=("MyOutput_HHBBTT_600459_cHHH01d0_TTT.yoda.gz" "MyOutput_HHBBTT_602747_ctthh0p5_TTT.yoda.gz" "MyOutput_HHBBTT_602748_ctthh1p0_TTT.yoda.gz" "MyOutput_HHBBTT_602749_ctthhm0p5_TTT.yoda.gz")
+FILES=("MyOutput_HHBBTT_600459_cHHH01d0_TTT_test.yoda.gz" "MyOutput_HHBBTT_602747_ctthh0p5_TTT_test.yoda.gz" "MyOutput_HHBBTT_602748_ctthh1p0_TTT_test.yoda.gz" "MyOutput_HHBBTT_602749_ctthhm0p5_TTT_test.yoda.gz")
 
 # Define corresponding titles
 TITLES=("SM" "ctthh0p5" "ctthh1p0" "ctthhm0p5")

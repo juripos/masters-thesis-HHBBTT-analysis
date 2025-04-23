@@ -10,6 +10,7 @@ _outputCutflow.txt
 *.so
 trashbin/
 rivet-plots/
+rivet-plots-saved/index.html.bak
 rivet-plots-saved/MY*ANALYSIS*/*.pdf
 # rivet-plots-saved/MY*ANALYSIS*/*.py
 # rivet-plots-saved/MY*ANALYSIS*/*.png
