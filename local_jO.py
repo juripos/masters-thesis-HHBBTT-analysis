@@ -1,8 +1,8 @@
 theApp.EvtMax = -1
 
 import AthenaPoolCnvSvc.ReadAthenaPool
-svcMgr.EventSelector.InputCollections = ['/eos/user/j/jpospiec/events/mc15_13TeV.600459.PhPy8EG_PDF4LHC15_HHbbttHadHad_cHHH01d0.evgen.EVNT.e8273/EVNT.23441139._000042.pool.root.1',
-                                         '/eos/user/j/jpospiec/events/mc15_13TeV.600459.PhPy8EG_PDF4LHC15_HHbbttHadHad_cHHH01d0.evgen.EVNT.e8273/EVNT.23441521._000070.pool.root.1']
+svcMgr.EventSelector.InputCollections = ['/eos/user/j/jpospiec/events/mc15_13TeV.602745.PhPy8EG_PDF4LHC15_HHbbttHadHad_HEFT_cgghh1p0.evgen.EVNT.e8276/EVNT.35433697._000001.pool.root.1',
+                                         '/eos/user/j/jpospiec/events/mc15_13TeV.602745.PhPy8EG_PDF4LHC15_HHbbttHadHad_HEFT_cgghh1p0.evgen.EVNT.e8276/EVNT.35433697._000002.pool.root.1']
 
 from AthenaCommon.AlgSequence import AlgSequence
 job = AlgSequence()
@@ -18,7 +18,7 @@ rivet.AnalysisPath = os.environ['PWD']
 analysis_name = 'MY_HHBBTT_ANALYSIS:INVISIBLES=TRUE:MUONS=TRUE:TRUEBH=TRUE'
 rivet.Analyses += [ analysis_name ]
 rivet.RunName = ''
-output_name = 'MyOutput_HHBBTT_600459_test_'
+output_name = 'MyOutput_HHBBTT_602745_test_'
 output_name += "T" if  (analysis_name.find("INVISIBLES=TRUE") != -1) else "F"  # .find() returns -1 if the pattern was not found
 output_name += "T" if  (analysis_name.find("MUONS=TRUE") != -1) else "F"  # .find() returns -1 if the pattern was not found
 output_name += "T" if  (analysis_name.find("TRUEBH=TRUE") != -1) else "F"  # .find() returns -1 if the pattern was not found

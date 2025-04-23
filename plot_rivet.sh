@@ -5,10 +5,10 @@
 #########################
 
 # Define file names (can be .yoda or .yoda.gz)
-FILES=("MyOutput_HHBBTT_600459_cHHH01d0_TTT.yoda.gz" "MyOutput_HHBBTT_602744_cgghh0p5_TTT.yoda.gz" "MyOutput_HHBBTT_602745_cgghh1p0_TTT.yoda.gz" "MyOutput_HHBBTT_602746_cgghhm0p5_TTT.yoda.gz")
+FILES=("MyOutput_HHBBTT_600459_cHHH01d0_TTT.yoda.gz" "MyOutput_HHBBTT_602747_ctthh0p5_TTT.yoda.gz" "MyOutput_HHBBTT_602748_ctthh1p0_TTT.yoda.gz" "MyOutput_HHBBTT_602749_ctthhm0p5_TTT.yoda.gz")
 
 # Define corresponding titles
-TITLES=("SM" "cgghh0p5" "cgghh1p0" "cgghhm0p5")
+TITLES=("SM" "ctthh0p5" "ctthh1p0" "ctthhm0p5")
 
 # Check that the number of files matches the number of titles
 if [ "${#FILES[@]}" -ne "${#TITLES[@]}" ]; then
