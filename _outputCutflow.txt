@@ -1,18 +1,19 @@
 /MY_HHBBTT_ANALYSIS:INVISIBLES=TRUE:MUONS=TRUE:TRUEBH=TRUE/Taus cut-flow:
-                                                 Weight            Count    A_cumu    A_incr
-                                                20000.0           15581.1      100%        - 
-Pass Taus and Jets                              20000.0           15581.1      100%      100%
-Pass Higgs as parent                            20000.0           15581.1      100%      100%
-Pass Basic cuts                                 19659.0           15321.7       98%       98%
-Pass bb$\tau\tau$                               12137.1            9402.1       61%       62%
-Pass 110 GeV $\leq m_{\tau\tau} \leq 140$ GeV   12128.1            9394.2       61%      100%
+                                                Weight         Count    A_cumu    A_incr
+                                                1000.0          953.7      100%        - 
+Pass Taus and Jets                              1000.0          953.7      100%      100%
+Pass Higgs as parent                            1000.0          953.7      100%      100%
+Pass Basic cuts (JHEP07(2023)040)               1000.0          953.7      100%      100%
+Pass bb$\tau\tau$                                932.1          891.4       93%       93%
+Pass 110 GeV $\leq m_{\tau\tau} \leq 140$ GeV    898.3          858.4       90%       96%
 
 /MY_HHBBTT_ANALYSIS:INVISIBLES=TRUE:MUONS=TRUE:TRUEBH=TRUE/Bjets cut-flow:
-                                                Weight            Count    A_cumu    A_incr
-                                               20000.0           15581.1      100%        - 
-Pass Taus and Jets                             20000.0           15581.1      100%      100%
-Pass Bjets                                     20000.0           15581.1      100%      100%
-Pass Basic cuts                                19887.0           15485.7       99%       99%
-Pass bb$\tau\tau$                              12137.1            9402.1       61%       61%
-Pass 110 GeV $\leq m_\text{bb} \leq 140$ GeV   12128.1            9394.2       61%      100%
+                                               Weight         Count    A_cumu    A_incr
+                                               1000.0          953.7      100%        - 
+Pass Taus and Jets                             1000.0          953.7      100%      100%
+Pass Bjets                                      932.1          891.4       93%       93%
+Pass Basic cuts (JHEP07(2023)040)               932.1          891.4       93%      100%
+Pass Higgs Boson from Bjet                      932.1          891.4       93%      100%
+Pass bb$\tau\tau$                               929.0          888.4       93%      100%
+Pass 110 GeV $\leq m_\text{bb} \leq 140$ GeV    929.0          888.4       93%      100%
 

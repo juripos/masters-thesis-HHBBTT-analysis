@@ -1,4 +1,4 @@
-theApp.EvtMax = -1
+theApp.EvtMax = 1000
 
 import AthenaPoolCnvSvc.ReadAthenaPool
 svcMgr.EventSelector.InputCollections = ['/eos/user/j/jpospiec/events/mc15_13TeV.602745.PhPy8EG_PDF4LHC15_HHbbttHadHad_HEFT_cgghh1p0.evgen.EVNT.e8276/EVNT.35433697._000001.pool.root.1',

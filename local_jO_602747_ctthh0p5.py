@@ -22,7 +22,8 @@ output_name = 'MyOutput_HHBBTT_602747_ctthh0p5_'
 output_name += "T" if  (analysis_name.find("INVISIBLES=TRUE") != -1) else "F"  # .find() returns -1 if the pattern was not found
 output_name += "T" if  (analysis_name.find("MUONS=TRUE") != -1) else "F"  # .find() returns -1 if the pattern was not found
 output_name += "T" if  (analysis_name.find("TRUEBH=TRUE") != -1) else "F"  # .find() returns -1 if the pattern was not found
-output_name += ".yoda.gz"
+output_name += "_test.yoda.gz"
+# output_name += ".yoda.gz"
 rivet.HistoFile = output_name
 # rivet.CrossSection = 1.0  # ?
 # rivet.IgnoreBeamCheck = True

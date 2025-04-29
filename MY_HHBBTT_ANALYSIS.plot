@@ -27,7 +27,7 @@ YLabel=$\text{d}\sigma/\text{d}m_{\tau\tau}$ [fb / GeV]
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/m_bb
-Title=Dib-jet invariant mass spectrum ($\rightarrow m_H$)
+Title=Dibjet invariant mass spectrum ($\rightarrow m_H$)
 XLabel=$m_{bb}$ [GeV]
 LogY=0
 YLabel=$\text{d}\sigma/\text{d}m_{\tau\tau}$ [fb / GeV]

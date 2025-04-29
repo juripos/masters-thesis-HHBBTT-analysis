@@ -26,7 +26,12 @@ namespace Rivet {
 
     // Output file for debugging
     std::ofstream _outputFileGeneral;
-    // Output file for the cutflow, could be removed later on; Cutflow is better observed in the histograms
+    // Output file for storing information relevant for plotting. 
+    // Layout:
+    // name1 value value value ... [newline]
+    // name2 value value value ... [newline]
+    std::ofstream _outputCSV;
+    // Output file for the cutflow, could be removed later on; The Cutflow is better observed in the histograms
     std::ofstream _outputCutflow;
 
     int _rawEventCount = 0;
@@ -79,17 +84,33 @@ namespace Rivet {
       // Book two cutflows, one for the Taus, one for the Bjets.
       const strings cfheaders = {"Taus", "Bjets"};
       // Define the columns for each cutflow.
-      const strings cfnames_Taus = {"Taus and Jets", "Higgs as parent", "Basic cuts", "bb$\\tau\\tau$", "110 GeV $\\leq m_{\\tau\\tau} \\leq 140$ GeV"};
-      const strings cfnames_Bjets = {"Taus and Jets", "Bjets", "Basic cuts", "bb$\\tau\\tau$", "110 GeV $\\leq m_\\text{bb} \\leq 140$ GeV"};
-      book(_cutflows, cfheaders, {cfnames_Taus, cfnames_Bjets});
+      /// @bug There was a problem when adding a new line in the label e.g.
+      /// input: "Basic cuts\n(\\texttt{JHEP07(2023)040})"
+      /// error: before creating the Histogram.py files
+      ///        terminate called after throwing an instance of 'std::out_of_range'; what():  vector::_M_range_check: __n (which is 4) >= this->size() (which is 4)
+      /// input: "Basic cuts\\newline(\\texttt{JHEP07(2023)040})"
+      /// error: when running the Histogrum.py files
+      ///        RuntimeError: latex was not able to process the following string: b'Basic cuts\\\\n(\\\\mathrmtt{JHEP07(2023)040})'
+      /// @remark all '\text[...]' entries get changed to '\mathrm[...]' from the YODA plotting engine 
+      /// see also: YODA Repository (release-2-0-x) /data/texmf/tex/latex/SIunits/SIunits.sty
+      ///       or: YODA Repository (release-2-0-x) /data/texmf/tex/latex/sfmath/sfmath.sty
+      /// possible solution: replace all '\mathrm' in the Histogram.py files by '\text'
+      const strings cfnames_Taus = {"Taus and Jets", "Higgs as parent", "Basic cuts (JHEP07(2023)040)", "bb$\\tau\\tau$", "110 GeV $\\leq m_{\\tau\\tau} \\leq 140$ GeV"};
+      const strings cfnames_Bjets_trueH = {"Taus and Jets", "Bjets", "Basic cuts (JHEP07(2023)040)", "Higgs Boson from Bjet", "bb$\\tau\\tau$", "110 GeV $\\leq m_\\text{bb} \\leq 140$ GeV"};
+      const strings cfnames_Bjets = {"Taus and Jets", "Bjets", "Basic cuts (JHEP07(2023)040)", "bb$\\tau\\tau$", "110 GeV $\\leq m_\\text{bb} \\leq 140$ GeV"};
+      book(_cutflows, cfheaders, {cfnames_Taus, _trueHFromBjet ? cfnames_Bjets_trueH : cfnames_Bjets});
       
       // Book histograms
       /// @todo book more histograms
       // book(_h["HT_jets"],       "HT_jets", 100,   0., 1000.);
-      book(_h["m_tautau"],      "m_tautau",  60,  _includeInvisibles ? 115. : 0., _includeInvisibles ? 135. : 250);
-      book(_h["m_bb"],              "m_bb",  60,   _trueHFromBjet ? 115. : 0., _trueHFromBjet ? 135. : 250);
-      book(_h["m_HH"],             "m_HH",  60,   0., 1200.);
-
+      book(_h["m_tautau"],         "m_tautau",  60,  _includeInvisibles ? 115. : 0., _includeInvisibles ? 135. : 250);
+      book(_h["m_bb"],                 "m_bb",  60,   _trueHFromBjet ? 115. : 0., _trueHFromBjet ? 135. : 250);
+      book(_h["m_HH"],                 "m_HH",  60,   0., 1200.);
+      // book(_h["pT_HH"],               "pT_HH",  60,   0., 200.);
+      // book(_h["pT_H_lead"],       "pT_H_lead",  60,   0., 500.);
+      // book(_h["pT_H_sublead"], "pT_H_sublead",  60,   0., 500.);
+      // book(_h["n_Jet"],               "n_Jet",  50, -0.5, 49.5);
+      
     }
 
 
@@ -124,34 +145,34 @@ namespace Rivet {
       taus = taus_filtered;
 
       // Retreive visible or invisible taus based on the analysis option INVISIBLES
-      for (Particle& tau : taus) {
-        FourMomentum correct_tau_momentum;
-        // Sum up the momentum of all descendants
-        if(tau.children().empty()) {
-          correct_tau_momentum += tau.momentum();
-          std::cerr << YELLOW "Warning: " RESET "No child descending from the tau lepton. Its momentum was added directly." << std::endl;
-        } else {
-          correct_tau_momentum += totalDescendantsMomentum(tau, _includeInvisibles);
-        }
-        // Add the momentum of all radiated photons
-        correct_tau_momentum += totalRadiatedPhotonMomentum(tau);
-        tau.setMomentum(correct_tau_momentum);
-      }
+      // for (Particle& tau : taus) {
+      //   FourMomentum correct_tau_momentum;
+      //   // Sum up the momentum of all descendants
+      //   if(tau.children().empty()) {
+      //     correct_tau_momentum += tau.momentum();
+      //     std::cerr << YELLOW "Warning: " RESET "No child descending from the tau lepton. Its momentum was added directly." << std::endl;
+      //   } else {
+      //     correct_tau_momentum += totalDescendantsMomentum(tau, _includeInvisibles);
+      //   }
+      //   // Add the momentum of all radiated photons
+      //   correct_tau_momentum += totalRadiatedPhotonMomentum(tau);
+      //   tau.setMomentum(correct_tau_momentum);
+      // }
 
-      _cutflows->fillnext("Taus",taus.size()>0);  // "Higgs as parent"
+      _cutflows->fillnext("Taus",taus.size()>1);  // "Higgs as parent"
       
       // Find bjets:
       // Select jets ghost-associated to B-hadrons with a certain fiducial selection
       /// @note other analyses often apply cuts here (e.g. Cuts::abseta < 2.5)
       Jets bjets = select(jets, hasBTag());
-      _cutflows->fillnext("Bjets", bjets.size()>0);  // "Bjets"
+      _cutflows->fillnext("Bjets", bjets.size()>1);  // "Bjets"
 
       // Apply basic cuts on taus and bjets:
       /// @todo Double check the cuts w.r.t. to the paper JHEP07(2023)040. Should I even use them? Also when analyzing only truth data?
-      bjets = select(bjets, (Cuts::pT > 20*GeV && Cuts::abseta < 2.5) || (Cuts::pT > 30*GeV && Cuts::abseta > 2.5 && Cuts::abseta < 4.5));
-      taus = select(taus, Cuts::pT > 20*GeV && Cuts::abseta < 2.5 && !(Cuts::abseta > 1.37 && Cuts::abseta < 1.52));
-      _cutflows->fillnext("Taus", taus.size()>0);  // "Basic cuts"
-      _cutflows->fillnext("Bjets", bjets.size()>0);  // "Basic cuts"
+      // bjets = select(bjets, (Cuts::pT > 20*GeV && Cuts::abseta < 2.5) || (Cuts::pT > 30*GeV && Cuts::abseta > 2.5 && Cuts::abseta < 4.5));
+      // taus = select(taus, Cuts::pT > 20*GeV && Cuts::abseta < 2.5 && !(Cuts::abseta > 1.37 && Cuts::abseta < 1.52));
+      _cutflows->fillnext("Taus", taus.size()>1);  // "Basic cuts"
+      _cutflows->fillnext("Bjets", bjets.size()>1);  // "Basic cuts"
 
       // Discard all events with too little bjets or #taus != 2
       if (!_cutflows->groupfillnext((taus.size() == 2) && (bjets.size() >= 2))) vetoEvent;  // "bb$\\tau\\tau$"
@@ -190,13 +211,15 @@ namespace Rivet {
           std::cerr << YELLOW "Warning: " RESET "Higgs was not found, event " << _rawEventCount << " is vetoed!" << std::endl;
           vetoEvent;
         }
+
+        _cutflows->fillnext("Bjets");  // "Higgs Boson from Bjet"
       }
 
       // Ditau momentum
       FourMomentum mom_tautau = taus[0].mom() + taus[1].mom();
       // Ditau invariant mass
       const double m_tautau = mom_tautau.mass();
-
+      
       /// @note Two options for calculating the bjet mass, toggle comment for switching between them
       // Dibjet momentum
       FourMomentum mom_bb;
@@ -221,8 +244,15 @@ namespace Rivet {
       // Fill the histograms with the two single Higgs boson masses and the mass of the dihiggs system; in GeV
       _h["m_bb"]->fill(m_bb/GeV);
       _h["m_tautau"]->fill(m_tautau/GeV);
-      const double m_HH = (mom_bb + mom_tautau).mass();
+      FourMomentum mom_HH = mom_bb + mom_tautau;
+      const double m_HH = mom_HH.mass();
       _h["m_HH"]->fill(m_HH/GeV);
+      // // pT_HH
+      // // pT_H_lead
+      // // pT_H_sublead
+      // // n_Jet > 30GeV (gegen soft divergenz)
+      // const double pT_HH = mom_HH.
+      // _h["pT_HH"]->fill(pT_HH/GeV)
 
       _cutflows->fillnext("Taus",(m_tautau<=140*GeV && m_tautau>=110*GeV));  // "110 GeV <= m_tautau <= 140 GeV"
       _cutflows->fillnext("Bjets",(m_bb<=140*GeV && m_bb>=110*GeV));  // "110 GeV <= m_bb <= 140 GeV"
