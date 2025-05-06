@@ -54,7 +54,7 @@ namespace Rivet {
       if ( getOption("TRUEBH") == "TRUE" ) _trueHFromBjet = true;
 
       if (!_outputFileGeneral.is_open()) _outputFileGeneral.open("outputGeneral.txt");
-      if (!_outputCutflow.is_open()) _outputCutflow.open("_outputCutflow.txt");
+      if (!_outputCutflow.is_open()) _outputCutflow.open("outputCutflow.txt");
       
       // Initialise and register projections
 
@@ -248,12 +248,17 @@ namespace Rivet {
       FourMomentum mom_HH = mom_bb + mom_tautau;
       const double m_HH = mom_HH.mass();
       _h["m_HH"]->fill(m_HH/GeV);
-      // // pT_HH
-      // // pT_H_lead
-      // // pT_H_sublead
-      // // n_Jet > 30GeV (gegen soft divergenz)
-      // const double pT_HH = mom_HH.
-      // _h["pT_HH"]->fill(pT_HH/GeV)
+      // pT_HH
+      // pT_H_lead
+      // pT_H_sublead
+      // n_Jet > 30GeV (gegen soft divergenz)
+      const double pT_HH = mom_HH.pt();
+      _h["pT_HH"]->fill(pT_HH/GeV);
+      FourMomenta both_higgses = {mom_bb,mom_tautau};
+      both_higgses = sortByPt(both_higgses);
+      _h["pT_H_lead"]->fill(both_higgses[0].pt()/GeV);
+      _h["pT_H_sublead"]->fill(both_higgses[1].pt()/GeV);
+      _h["n_Jet"]->fill(jets.size());
 
       _cutflows->fillnext("Taus",(m_tautau<=140*GeV && m_tautau>=110*GeV));  // "110 GeV <= m_tautau <= 140 GeV"
       _cutflows->fillnext("Bjets",(m_bb<=140*GeV && m_bb>=110*GeV));  // "110 GeV <= m_bb <= 140 GeV"
@@ -271,8 +276,7 @@ namespace Rivet {
 
       _cutflows->binAt("Taus")->normalizeFirst(_rawEventCount);
       _cutflows->binAt("Bjets")->normalizeFirst(_rawEventCount);
-      // MSG_INFO("CUTFLOWS:\n\n" << _cutflow_taus);
-      // MSG_INFO("CUTFLOWS:\n\n" << _cutflow_bjets);
+      // MSG_INFO("CUTFLOWS:\n\n" << _cutflows);
       _cutflows->print(_outputCutflow);
 
       if (_outputFileGeneral.is_open()) _outputFileGeneral.close();
