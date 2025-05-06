@@ -1,4 +1,5 @@
 theApp.EvtMax = -1
+_test = True
 
 import AthenaPoolCnvSvc.ReadAthenaPool
 svcMgr.EventSelector.InputCollections = ['/eos/user/j/jpospiec/events/mc15_13TeV.602744.PhPy8EG_PDF4LHC15_HHbbttHadHad_HEFT_cgghh0p5.evgen.EVNT.e8276/EVNT.35433682._000001.pool.root.1',
@@ -15,14 +16,19 @@ rivet = Rivet_i()
 import os
 rivet.AnalysisPath = os.environ['PWD']
 
-analysis_name = 'MY_HHBBTT_ANALYSIS:INVISIBLES=TRUE:MUONS=TRUE:TRUEBH=TRUE'
+analysis_name = 'MY_HHBBTT_ANALYSIS:INVISIBLES=TRUE:MUONS=TRUE:TRUEBH=TRUE:IDNR=602744'
+if _test:
+    analysis_name += '_test'
 rivet.Analyses += [ analysis_name ]
 rivet.RunName = ''
 output_name = 'MyOutput_HHBBTT_602744_cgghh0p5_'
 output_name += "T" if  (analysis_name.find("INVISIBLES=TRUE") != -1) else "F"  # .find() returns -1 if the pattern was not found
 output_name += "T" if  (analysis_name.find("MUONS=TRUE") != -1) else "F"  # .find() returns -1 if the pattern was not found
 output_name += "T" if  (analysis_name.find("TRUEBH=TRUE") != -1) else "F"  # .find() returns -1 if the pattern was not found
-output_name += ".yoda.gz"
+if _test:
+    output_name += "_test.yoda.gz"
+else:
+    output_name += ".yoda.gz"
 rivet.HistoFile = output_name
 # rivet.CrossSection = 1.0  # ?
 # rivet.IgnoreBeamCheck = True

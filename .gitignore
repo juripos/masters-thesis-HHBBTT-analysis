@@ -9,6 +9,7 @@ _outputCutflow.txt
 !rivet-plots-saved/MY*ANALYSIS*/outputCutflow.txt
 *.so
 trashbin/
+plotting-outputs/
 rivet-plots/
 rivet-plots-saved/index.html.bak
 rivet-plots-saved/MY*ANALYSIS*/*.pdf
