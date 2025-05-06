@@ -35,12 +35,14 @@ namespace Rivet {
     std::ofstream _outputCutflow;
 
     int _rawEventCount = 0;
-    // Analysis Option: whether to include invisible final state particles or not
+    // Analysis Option INVISIBLES: whether to include invisible final state particles or not
     bool _includeInvisibles = false;
-    // Analysis Option: whether to include Muons in jet reco or not; could be removed and instead included by default
+    // Analysis Option MUONS: whether to include Muons in jet reco or not; could be removed and instead included by default
     bool _includeMuonsInJets = false;
-    // Analysis Option: whether to calculate with the real Higgs momentum instead of the invariant dibjet momentum
+    // Analysis Option TRUEBH: whether to calculate with the real Higgs momentum instead of the invariant dibjet momentum
     bool _trueHFromBjet = false;
+    // Analysis Option IDNR: get the analyzed datasets identification number
+    std::string _dataIdNr;
 
     /// @name Analysis methods 
     /// @{
@@ -48,28 +50,38 @@ namespace Rivet {
     /// Book histograms and initialise projections before the run
     void init() {
 
-      // standard order of the options: INVISIBLES MUONS TRUEBH (MY_HHBBTT_ANALYSIS:INVISIBLES=TRUE:MUONS=TRUE:TRUEBH=TRUE)
+      // standard order of the options: INVISIBLES MUONS TRUEBH IDNR (MY_HHBBTT_ANALYSIS:INVISIBLES=TRUE:MUONS=TRUE:TRUEBH=TRUE:IDNR=xyz)
+      /// @note IDNR must be last, so that the _test option in local_jO.py works, which appends a '_test' flag to IDNR
       if ( getOption("INVISIBLES") == "TRUE" ) _includeInvisibles = true;
       if ( getOption("MUONS") == "TRUE" ) _includeMuonsInJets = true;
       if ( getOption("TRUEBH") == "TRUE" ) _trueHFromBjet = true;
+      _dataIdNr = getOption("IDNR");
+      if (_dataIdNr.empty()) {
+        std::cerr << YELLOW "Error: " RESET "The analysis identification number was not provided." << std::endl;
+        std::cerr << YELLOW "Error: " RESET "It is required and can be provided by the Analysis Option IDNR." << std::endl;
+        std::exit(EXIT_FAILURE);
+      }
 
       if (!_outputFileGeneral.is_open()) _outputFileGeneral.open("outputGeneral.txt");
       if (!_outputCutflow.is_open()) _outputCutflow.open("outputCutflow.txt");
-      
+      std::stringstream _fileName;
+      _fileName << "./plotting-outputs/plottingOutput_" << _dataIdNr << ".csv";
+      if (!_outputCSV.is_open()) _outputCSV.open(_fileName.str());
+
       // Initialise and register projections
 
       // The basic final-state projection:
       // all final-state particles
       /// @todo include overall eta acceptance? (Cuts::abseta < 4.9)
       const FinalState fs;
-      
+
       // The final-state particles declared above are clustered using FastJet with
       // the anti-kT algorithm and a jet-radius parameter 0.4 (from JHEP07(2023)040)
       // muons and neutrinos are included or excluded based on the respective Analysis Options INVISIBLES and MUONS
       /// @todo ALL or DECAY?
       FastJets jetfs(fs, JetAlg::ANTIKT, 0.4, _includeMuonsInJets ? JetMuons::ALL : JetMuons::NONE, _includeInvisibles ? JetInvisibles::ALL : JetInvisibles::NONE);  
       declare(jetfs, "jets");
-      
+
       // The taus are not part of the final state, but Rivet can find them automatically
       // The taus are not dressed with photons in this step.
       // Instead this is done later using the truth level information.
@@ -99,7 +111,7 @@ namespace Rivet {
       const strings cfnames_Bjets_trueH = {"Taus and Jets", "Bjets", "Basic cuts (JHEP07(2023)040)", "Higgs Boson from Bjet", "bb$\\tau\\tau$", "110 GeV $\\leq m_\\text{bb} \\leq 140$ GeV"};
       const strings cfnames_Bjets = {"Taus and Jets", "Bjets", "Basic cuts (JHEP07(2023)040)", "bb$\\tau\\tau$", "110 GeV $\\leq m_\\text{bb} \\leq 140$ GeV"};
       book(_cutflows, cfheaders, {cfnames_Taus, _trueHFromBjet ? cfnames_Bjets_trueH : cfnames_Bjets});
-      
+
       // Book histograms
       /// @todo book more histograms
       // book(_h["HT_jets"],       "HT_jets", 100,   0., 1000.);
@@ -109,8 +121,8 @@ namespace Rivet {
       book(_h["pT_HH"],               "pT_HH",  60,   0., 200.);
       book(_h["pT_H_lead"],       "pT_H_lead",  60,   0., 500.);
       book(_h["pT_H_sublead"], "pT_H_sublead",  60,   0., 500.);
-      book(_h["n_Jet"],               "n_Jet",  50, -0.5, 49.5);
-      
+      book(_h["n_Jet"],               "n_Jet",  200, 50.5, 250.5);
+
     }
 
 
@@ -127,7 +139,7 @@ namespace Rivet {
 
       // Retrieve taus, sorted by pT
       Particles taus = apply<TauFinder>(event, "Taus").particlesByPt();
-      
+
       if(_cutflows->groupfillnext((taus.size()>0 && jets.size()>0))) vetoEvent;  // "Taus and Jets",
                                                                                  // I'm a bit unsure about the
                                                                                  // logic of the if statement
@@ -160,10 +172,11 @@ namespace Rivet {
       }
 
       _cutflows->fillnext("Taus",taus.size()>1);  // "Higgs as parent"
-      
+
       // Find bjets:
       // Select jets ghost-associated to B-hadrons with a certain fiducial selection
       /// @note other analyses often apply cuts here (e.g. Cuts::abseta < 2.5)
+      Jets jets_copy = jets;
       Jets bjets = select(jets, hasBTag());
       _cutflows->fillnext("Bjets", bjets.size()>1);  // "Bjets"
 
@@ -181,14 +194,14 @@ namespace Rivet {
           Particles bjet_constituents = bjet.particles();
           std::vector<bool> ancestor_values;
           bool higgs_is_ancestor = false;
-          
+
           // Find the bjet with higgs as ancestor, so that only higgses from more or less correctly reconstructed jets are counted
           for (const Particle& constituent : bjet_constituents) {
             ancestor_values.push_back(hasHiggsParent(constituent, true));
           }
           // If at least half the constituants has a Higgs boson as ancestor, it be retreived
           higgs_is_ancestor = majorityIsTrue(ancestor_values);  
-          
+
           // Retreive the Higgs boson
           if (higgs_is_ancestor) {
             higgs_from_bjets = retreiveHiggsFromBjet(bjet);
@@ -196,13 +209,13 @@ namespace Rivet {
               std::cerr << YELLOW "Warning: " RESET "retreiving Higgs has failed" << std::endl;
             }
           }
-          
+
           // If it was found, there is no need to proceed with searching
           if (higgs_from_bjets.abspid() == PID::HIGGS) {
             break;
           }
         }
-        
+
         // Validate the Higgs boson
         if (!isHiggs(higgs_from_bjets)) {
           std::cerr << YELLOW "Warning: " RESET "Higgs was not found, event " << _rawEventCount << " is vetoed!" << std::endl;
@@ -210,22 +223,29 @@ namespace Rivet {
         }
         
         _cutflows->fillnext("Bjets");  // "Higgs Boson from Bjet"
+
+        /// @note cannot use groupfillnext() after filling only "Bjets" once
+        /// I'm unsure what happens, but might be undefined behavior
+        if (!_cutflows->fillnext("Taus",(taus.size() == 2) && (bjets.size() >= 2))) vetoEvent;  // "bb$\\tau\\tau$"
+        if (!_cutflows->fillnext("Bjets",(taus.size() == 2) && (bjets.size() >= 2))) vetoEvent;  // "bb$\\tau\\tau$"
+      }
+      else {
+        if (!_cutflows->groupfillnext((taus.size() == 2) && (bjets.size() >= 2))) vetoEvent;  // "bb$\\tau\\tau$"
       }
 
       // Discard all events with too little bjets or #taus != 2
       /// @todo When working with the Analysis Option TRUEBH I might only filter the taus
-      if (!_cutflows->groupfillnext((taus.size() == 2) && (bjets.size() >= 2))) vetoEvent;  // "bb$\\tau\\tau$"
-      
+
       // Ditau momentum
       FourMomentum mom_tautau = taus[0].mom() + taus[1].mom();
       // Ditau invariant mass
       const double m_tautau = mom_tautau.mass();
-      
+
       // Dibjet momentum
       FourMomentum mom_bb;
       // Dibjet invariant mass
       double m_bb = 0.; // Default value of 0. needed for set_best_mass() function
-      
+
       if (!_trueHFromBjet) {
         /// @note Two options for calculating the bjet mass, toggle comment for switching between them
 
@@ -258,7 +278,7 @@ namespace Rivet {
       both_higgses = sortByPt(both_higgses);
       _h["pT_H_lead"]->fill(both_higgses[0].pt()/GeV);
       _h["pT_H_sublead"]->fill(both_higgses[1].pt()/GeV);
-      _h["n_Jet"]->fill(jets.size());
+      _h["n_Jet"]->fill(jets_copy.size());
 
       _cutflows->fillnext("Taus",(m_tautau<=140*GeV && m_tautau>=110*GeV));  // "110 GeV <= m_tautau <= 140 GeV"
       _cutflows->fillnext("Bjets",(m_bb<=140*GeV && m_bb>=110*GeV));  // "110 GeV <= m_bb <= 140 GeV"
@@ -272,6 +292,7 @@ namespace Rivet {
     /// Normalise histograms etc., after the run
     void finalize() {
       // scale(_h, _rawEventCount);
+      _outputCSV << "crossSection() / femtobarn  / sumOfWeights() = " << crossSection() / femtobarn  / sumOfWeights() << std::endl;
       scale(_h, crossSection() / femtobarn  / sumOfWeights());
 
       _cutflows->binAt("Taus")->normalizeFirst(_rawEventCount);
@@ -281,6 +302,8 @@ namespace Rivet {
 
       if (_outputFileGeneral.is_open()) _outputFileGeneral.close();
       if (_outputCutflow.is_open()) _outputCutflow.close();
+      /// @note this also implies that things can only be written to _outputCSV in the first call of finalize()
+      if (_outputCSV.is_open()) _outputCSV.close();
 
     }
 
@@ -369,7 +392,7 @@ namespace Rivet {
       // returns false if the list was empty (i.e. the particle did not have any parents)
       return outcome;
     }
-    
+
     bool majorityIsTrue(const std::vector<bool>& values) {
       size_t trueCount = std::accumulate(values.begin(), values.end(), 0);
       _outputFileGeneral << "Compare length and trueCount: length: " << values.size() << " count: " << trueCount << std::endl; 
@@ -387,7 +410,7 @@ namespace Rivet {
       }
       return higgs;
     } 
-    
+
     Particle findHiggsInAncestors(const Particle& constituent) {
       Particle higgs;
       for (const Particle& parent : constituent.parents()) {
