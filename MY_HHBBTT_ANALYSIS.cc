@@ -237,8 +237,48 @@ namespace Rivet {
       }
       else {
         // Discard all events with too little bjets or #taus != 2
-        if (!_cutflows->groupfillnext((taus.size() == 2) && (bjets.size() >= 2))) vetoEvent;  // "bb$\\tau\\tau$"
+        if (!_cutflows->groupfillnext((taus.size() == 2) && (bjets.size() == 2))) vetoEvent;  // "bb$\\tau\\tau$"
       }
+
+
+
+      // Erase all particles that are not originating from a Higgs Boson from the bjets
+      // Check first that exactly two bjets are contained in the event at this point.
+      if (bjets.size()!=2){
+        std::cerr << YELLOW "Error: " RESET "There where not exactly two bjets, as it would have been expected. Instead: " << bjets.size() << std::endl;
+        std::exit(EXIT_FAILURE);
+      }
+      Jet new_bjet_one;
+      Jet new_bjet_two;
+      // For the first bjet
+      Particles new_bjet_constituents_one;
+      for (const Particle& constituent : bjets[0].particles()) {
+        if (hasHiggsParent(constituent, true)) {
+          new_bjet_constituents_one.push_back(constituent);
+        }
+      }
+      _outputFileGeneral << "size of new_bjet_constituents_one: " << new_bjet_constituents_one.size() << std::endl;
+      new_bjet_one.setParticles(new_bjet_constituents_one);
+      // For the second bjet
+      Particles new_bjet_constituents_two;
+      for (const Particle& constituent : bjets[1].particles()) {
+        if (hasHiggsParent(constituent, true)) {
+          new_bjet_constituents_two.push_back(constituent);
+        }
+      }
+      _outputFileGeneral << "size of new_bjet_constituents_two: " << new_bjet_constituents_two.size() << std::endl;
+      new_bjet_two.setParticles(new_bjet_constituents_two);
+      Jets new_bjets;
+      new_bjets.push_back(new_bjet_one);
+      new_bjets.push_back(new_bjet_two);
+      
+      bjets = new_bjets;
+      // Check again that exactly two bjets are contained in the event at this point.
+      if (bjets.size()!=2){
+        std::cerr << YELLOW "Error: " RESET "There where not exactly two bjets after assigning the new ones. Instead: " << bjets.size() << std::endl;
+        std::exit(EXIT_FAILURE);
+      }
+      
 
       // Ditau momentum
       FourMomentum mom_tautau = taus[0].mom() + taus[1].mom();
@@ -253,12 +293,12 @@ namespace Rivet {
       if (!_trueHFromBjet) {
         /// @note Two options for calculating the bjet mass, toggle comment for switching between them
 
-        // // 1st option: Take the first two bjets (sorted by pt):
-        // mom_bb = bjets[0].mom() + bjets[1].mom();
-        // m_bb = mom_bb.mass();
+        // 1st option: Take the first two bjets (sorted by pt):
+        mom_bb = bjets[0].mom() + bjets[1].mom();
+        m_bb = mom_bb.mass();
 
-        // 2nd option: Take the pair of bjets closets to the higgs mass:
-        set_best_mass(bjets,mom_bb,m_bb);
+        // // 2nd option: Take the pair of bjets closets to the higgs mass:
+        // set_best_mass(bjets,mom_bb,m_bb);
 
       } else {
         // Retreive mom_bb and m_bb from the Higgs boson momentum
