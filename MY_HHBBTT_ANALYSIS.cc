@@ -176,7 +176,7 @@ namespace Rivet {
       // Find bjets:
       // Select jets ghost-associated to B-hadrons with a certain fiducial selection
       /// @note other analyses often apply cuts here (e.g. Cuts::abseta < 2.5)
-      Jets jets_copy = jets;
+      // Jets jets_copy = jets;
       Jets bjets = select(jets, hasBTag());
       _cutflows->fillnext("Bjets", bjets.size()>1);  // "Bjets"
 
@@ -278,7 +278,7 @@ namespace Rivet {
       both_higgses = sortByPt(both_higgses);
       _h["pT_H_lead"]->fill(both_higgses[0].pt()/GeV);
       _h["pT_H_sublead"]->fill(both_higgses[1].pt()/GeV);
-      _h["n_Jet"]->fill(jets_copy.size());
+      _h["n_Jet"]->fill(jets.size());
 
       _cutflows->fillnext("Taus",(m_tautau<=140*GeV && m_tautau>=110*GeV));  // "110 GeV <= m_tautau <= 140 GeV"
       _cutflows->fillnext("Bjets",(m_bb<=140*GeV && m_bb>=110*GeV));  // "110 GeV <= m_bb <= 140 GeV"

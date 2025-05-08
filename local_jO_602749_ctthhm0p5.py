@@ -2,8 +2,10 @@ theApp.EvtMax = -1
 _test = True
 
 import AthenaPoolCnvSvc.ReadAthenaPool
-svcMgr.EventSelector.InputCollections = ['/eos/user/j/jpospiec/events/mc15_13TeV.602749.PhPy8EG_PDF4LHC15_HHbbttHadHad_HEFT_ctthhm0p5.evgen.EVNT.e8276/EVNT.35433757._000001.pool.root.1',
-                                         '/eos/user/j/jpospiec/events/mc15_13TeV.602749.PhPy8EG_PDF4LHC15_HHbbttHadHad_HEFT_ctthhm0p5.evgen.EVNT.e8276/EVNT.35433757._000002.pool.root.1']
+# LxPlus: '/home/fr/fr_jp342'
+# NEMO2: '/eos/user/j/jpospiec'
+svcMgr.EventSelector.InputCollections = ['/home/fr/fr_jp342/events/mc15_13TeV.602749.PhPy8EG_PDF4LHC15_HHbbttHadHad_HEFT_ctthhm0p5.evgen.EVNT.e8276/EVNT.35433757._000001.pool.root.1',
+                                         '/home/fr/fr_jp342/events/mc15_13TeV.602749.PhPy8EG_PDF4LHC15_HHbbttHadHad_HEFT_ctthhm0p5.evgen.EVNT.e8276/EVNT.35433757._000002.pool.root.1']
 
 from AthenaCommon.AlgSequence import AlgSequence
 job = AlgSequence()

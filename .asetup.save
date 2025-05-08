@@ -7,24 +7,24 @@ export ASETUP_PRINTLEVEL="0"
 export BINARY_TAG="x86_64-el9-gcc13-opt"
 export CMTCONFIG="x86_64-el9-gcc13-opt"
 if [ -z "${AtlasSetup:+x}" ]; then
-    export AtlasSetup="/cvmfs/atlas.cern.ch/repo/ATLASLocalRootBase/x86_64/AtlasSetup/V03-01-14/AtlasSetup"
-    export AtlasSetupVersion="AtlasSetup-03-01-14"
+    export AtlasSetup="/cvmfs/atlas.cern.ch/repo/ATLASLocalRootBase/x86_64/AtlasSetup/V03-01-15/AtlasSetup"
+    export AtlasSetupVersion="AtlasSetup-03-01-15"
 fi
 
-if [ -d /tmp/jpospiec ]; then
-   export ASETUP_SYSBIN=`mktemp -d /tmp/jpospiec/.asetup-sysbin-XXXXXX_$$`
+if [ -d /tmp/fr_jp342 ]; then
+   export ASETUP_SYSBIN=`mktemp -d /tmp/fr_jp342/.asetup-sysbin-XXXXXX_$$`
 else
-   export ASETUP_SYSBIN=`mktemp -d /afs/cern.ch/user/j/jpospiec/private/athena_rivet_analyses/.asetup-sysbin-XXXXXX_$$`
+   export ASETUP_SYSBIN=`mktemp -d /home/fr/fr_jp342/my-hhbbtt-analysis-project/.asetup-sysbin-XXXXXX_$$`
 fi
-source $AtlasSetup/scripts/sys_exe-alias.sh '/usr/bin'
+source $AtlasSetup/scripts/sys_exe-alias.sh ''
 export PATH="${ASETUP_SYSBIN}:${PATH}"
 if [ -n "${MAKEFLAGS:+x}" ]; then
     asetup_flags=`echo ${MAKEFLAGS} | \grep ' -l'`
     if [ -z "${asetup_flags}" ]; then
-        export MAKEFLAGS="${MAKEFLAGS} -l16"
+        export MAKEFLAGS="${MAKEFLAGS} -l64"
     fi
 else
-    export MAKEFLAGS="-j16 -l16"
+    export MAKEFLAGS="-j64 -l64"
 fi
 source /cvmfs/sft.cern.ch/lcg/releases/gcc/13.1.0-b3d18/x86_64-el9/setup.sh
 if [ -z "${CC:+x}" ]; then
@@ -45,7 +45,7 @@ if [ -z "${FC:+x}" ]; then
 fi
 export CMAKE_NO_VERBOSE="1"
 if [ -z "${CMAKE_BUILD_PARALLEL_LEVEL:+x}" ]; then
-    export CMAKE_BUILD_PARALLEL_LEVEL="16"
+    export CMAKE_BUILD_PARALLEL_LEVEL="64"
 fi
 type lsetup &>/dev/null
 if [ $? -ne 0 ]; then
@@ -58,7 +58,7 @@ if [ $? -ne 0 ]; then
    source ${ATLAS_LOCAL_ROOT_BASE}/user/atlasLocalSetup.sh --quiet
 fi
 source $ATLAS_LOCAL_ROOT_BASE/packageSetups/localSetup.sh --quiet "cmake 3.29.5"
-export FRONTIER_SERVER="(serverurl=http://atlasfrontier-local.cern.ch:8000/atlr)(serverurl=http://atlasfrontier-ai.cern.ch:8000/atlr)(proxyurl=http://ca-proxy-atlas.cern.ch:3128)(proxyurl=http://ca-proxy-meyrin.cern.ch:3128)(proxyurl=http://ca-proxy.cern.ch:3128)(proxyurl=http://atlasbpfrontier.cern.ch:3127)"
+export FRONTIER_LOG_LEVEL="warning"
 export ATLAS_POOLCOND_PATH="/cvmfs/atlas-condb.cern.ch/repo/conditions"
 export ATLAS_DB_AREA="/cvmfs/atlas.cern.ch/repo/sw/database"
 export DBRELEASE_OVERRIDE="current"
@@ -79,7 +79,7 @@ asetup_status=$?
 if [ ${asetup_status} -ne 0 ]; then
     \echo "AtlasSetup(ERROR): sourcing release setup script (/cvmfs/atlas.cern.ch/repo/sw/software/23.6/AthGeneration/23.6.40/InstallArea/x86_64-el9-gcc13-opt/setup.sh) failed"
 fi
-export TestArea="/afs/cern.ch/user/j/jpospiec/private/athena_rivet_analyses"
+export TestArea="/home/fr/fr_jp342/my-hhbbtt-analysis-project"
 alias_sys_exe emacs
 echo $LD_LIBRARY_PATH | egrep "LCG_[^/:]*/curl/" >/dev/null
 if [ $? -eq 0 ]; then

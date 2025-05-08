@@ -4,6 +4,8 @@ PoolFileCatalog.xml
 *.yoda
 *.yoda.gz
 outputGeneral*
+.asetup.save
+hostnamelookup.tmp
 outputCutflow.txt
 _outputCutflow.txt
 !rivet-plots-saved/MY*ANALYSIS*/outputCutflow.txt
