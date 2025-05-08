@@ -1,5 +1,5 @@
 theApp.EvtMax = -1
-_test = True
+_test = False
 
 import AthenaPoolCnvSvc.ReadAthenaPool
 # LxPlus: '/home/fr/fr_jp342'

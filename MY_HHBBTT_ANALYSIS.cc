@@ -35,13 +35,14 @@ namespace Rivet {
     std::ofstream _outputCutflow;
 
     int _rawEventCount = 0;
-    // Analysis Option INVISIBLES: whether to include invisible final state particles or not
+    // Analysis Option INVISIBLES: whether to include invisible final state particles (neutrinos) or not
     bool _includeInvisibles = false;
     // Analysis Option MUONS: whether to include Muons in jet reco or not; could be removed and instead included by default
     bool _includeMuonsInJets = false;
     // Analysis Option TRUEBH: whether to calculate with the real Higgs momentum instead of the invariant dibjet momentum
     bool _trueHFromBjet = false;
-    // Analysis Option IDNR: get the analyzed datasets identification number
+    // Analysis Option IDNR: get the analyzed datasets identification number. 
+    //                       Required for the output file naming: expect either "123456" or "123456_test"
     std::string _dataIdNr;
 
     /// @name Analysis methods 
@@ -52,6 +53,7 @@ namespace Rivet {
 
       // standard order of the options: INVISIBLES MUONS TRUEBH IDNR (MY_HHBBTT_ANALYSIS:INVISIBLES=TRUE:MUONS=TRUE:TRUEBH=TRUE:IDNR=xyz)
       /// @note IDNR must be last, so that the _test option in local_jO.py works, which appends a '_test' flag to IDNR
+      /// @todo make the following more error proof. Rivet::getOption() provides some options for that.
       if ( getOption("INVISIBLES") == "TRUE" ) _includeInvisibles = true;
       if ( getOption("MUONS") == "TRUE" ) _includeMuonsInJets = true;
       if ( getOption("TRUEBH") == "TRUE" ) _trueHFromBjet = true;
@@ -65,7 +67,7 @@ namespace Rivet {
       if (!_outputFileGeneral.is_open()) _outputFileGeneral.open("outputGeneral.txt");
       if (!_outputCutflow.is_open()) _outputCutflow.open("outputCutflow.txt");
       std::stringstream _fileName;
-      _fileName << "./plotting-outputs/plottingOutput_" << _dataIdNr << ".csv";
+      _fileName << "./plotting-outputs/plotting_output_" << _dataIdNr << ".csv";
       if (!_outputCSV.is_open()) _outputCSV.open(_fileName.str());
 
       // Initialise and register projections
@@ -79,8 +81,11 @@ namespace Rivet {
       // the anti-kT algorithm and a jet-radius parameter 0.4 (from JHEP07(2023)040)
       // muons and neutrinos are included or excluded based on the respective Analysis Options INVISIBLES and MUONS
       /// @todo ALL or DECAY?
-      FastJets jetfs(fs, JetAlg::ANTIKT, 0.4, _includeMuonsInJets ? JetMuons::ALL : JetMuons::NONE, _includeInvisibles ? JetInvisibles::ALL : JetInvisibles::NONE);  
+      const double jet_radius = 0.4;  // standard is 0.4
+      FastJets jetfs(fs, JetAlg::ANTIKT, jet_radius, _includeMuonsInJets ? JetMuons::ALL : JetMuons::NONE, _includeInvisibles ? JetInvisibles::ALL : JetInvisibles::NONE);  
       declare(jetfs, "jets");
+
+      _outputCSV << "Neutrinos: " << getOption("INVISIBLES") << ", Muons: " << getOption("MUONS") << ", R = " << jet_radius << std::endl;
 
       // The taus are not part of the final state, but Rivet can find them automatically
       // The taus are not dressed with photons in this step.
@@ -140,6 +145,7 @@ namespace Rivet {
       // Retrieve taus, sorted by pT
       Particles taus = apply<TauFinder>(event, "Taus").particlesByPt();
 
+      /// @todo why does the following always return false?
       if(_cutflows->groupfillnext((taus.size()>0 && jets.size()>0))) vetoEvent;  // "Taus and Jets",
                                                                                  // I'm a bit unsure about the
                                                                                  // logic of the if statement
@@ -176,7 +182,6 @@ namespace Rivet {
       // Find bjets:
       // Select jets ghost-associated to B-hadrons with a certain fiducial selection
       /// @note other analyses often apply cuts here (e.g. Cuts::abseta < 2.5)
-      // Jets jets_copy = jets;
       Jets bjets = select(jets, hasBTag());
       _cutflows->fillnext("Bjets", bjets.size()>1);  // "Bjets"
 
@@ -224,17 +229,16 @@ namespace Rivet {
         
         _cutflows->fillnext("Bjets");  // "Higgs Boson from Bjet"
 
+        // Discard all events with too little bjets or #taus != 2
         /// @note cannot use groupfillnext() after filling only "Bjets" once
         /// I'm unsure what happens, but might be undefined behavior
         if (!_cutflows->fillnext("Taus",(taus.size() == 2) && (bjets.size() >= 2))) vetoEvent;  // "bb$\\tau\\tau$"
         if (!_cutflows->fillnext("Bjets",(taus.size() == 2) && (bjets.size() >= 2))) vetoEvent;  // "bb$\\tau\\tau$"
       }
       else {
+        // Discard all events with too little bjets or #taus != 2
         if (!_cutflows->groupfillnext((taus.size() == 2) && (bjets.size() >= 2))) vetoEvent;  // "bb$\\tau\\tau$"
       }
-
-      // Discard all events with too little bjets or #taus != 2
-      /// @todo When working with the Analysis Option TRUEBH I might only filter the taus
 
       // Ditau momentum
       FourMomentum mom_tautau = taus[0].mom() + taus[1].mom();
@@ -302,7 +306,7 @@ namespace Rivet {
 
       if (_outputFileGeneral.is_open()) _outputFileGeneral.close();
       if (_outputCutflow.is_open()) _outputCutflow.close();
-      /// @note this also implies that things can only be written to _outputCSV in the first call of finalize()
+      /// @note closing _outputCSV here also implies that things can only be written to it in the first call of finalize()
       if (_outputCSV.is_open()) _outputCSV.close();
 
     }

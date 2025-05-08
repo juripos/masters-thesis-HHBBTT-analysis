@@ -27,7 +27,7 @@ YLabel=$\text{d}\sigma/\text{d}m_{\tau\tau}$ [fb / GeV]
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/m_bb
-Title=Dibjet invariant mass spectrum ($\rightarrow m_H$)
+Title=ARGUMENT1
 XLabel=$m_{bb}$ [GeV]
 LogY=0
 YLabel=$\text{d}\sigma/\text{d}m_{\tau\tau}$ [fb / GeV]
@@ -43,7 +43,7 @@ YLabel=$\text{d}\sigma/\text{d}m_{HH}$ [fb / GeV]
 END PLOT
 
 BEGIN TEXT /MY_HHBBTT_ANALYSIS/* logo
-PlotText=\\fontsize{14pt}{14pt}\\selectfont {\\bfseries \\itshape ATLAS} \\fontsize{12pt}{12pt}\\selectfont Preliminary \n \\fontsize{10pt}{10pt}\\selectfont $\sqrt{s}$ = 13 TeV, 139 fb$^{-1}$
+PlotText=\\fontsize{14pt}{14pt}\\selectfont {\\bfseries \\itshape ATLAS} \\fontsize{12pt}{12pt}\\selectfont Internal \n \\fontsize{10pt}{10pt}\\selectfont $\sqrt{s}$ = 13 TeV, 139 fb$^{-1}$
 XPos=0.57
 YPos=0.81
 # FontSize=14
