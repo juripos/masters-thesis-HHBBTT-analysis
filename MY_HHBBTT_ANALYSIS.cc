@@ -138,6 +138,12 @@ namespace Rivet {
       _rawEventCount ++;
       _outputFileGeneral << "Event: " << _rawEventCount << std::endl;
 
+      _outputFileGeneral << event.weights() << std::endl;
+      event.weights().apply([](double x) { return x + 2.0; });
+      _outputFileGeneral << event.weights() << std::endl;   // !! the same as above is printed, 
+                                                            // apply only applies the function to the std::valarray<double>
+                                                            // which is returned by Rivet::Event::weights().
+
       // Retrieve clustered jets, sorted by pT
       /// @note could already include minimum pT cut here
       Jets jets = apply<FastJets>(event, "jets").jetsByPt();

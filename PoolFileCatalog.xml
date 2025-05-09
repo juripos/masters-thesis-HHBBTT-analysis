@@ -16,4 +16,11 @@
     <logical/>
   </File>
 
+  <File ID="E9DD999A-D966-9947-BBAA-223C64D7A7BA">
+    <physical>
+      <pfn filetype="ROOT_All" name="/home/fr/fr_jp342/events/mc15_13TeV.602745.PhPy8EG_PDF4LHC15_HHbbttHadHad_HEFT_cgghh1p0.evgen.EVNT.e8276/EVNT.35433697._000001.pool.root.1"/>
+    </physical>
+    <logical/>
+  </File>
+
 </POOLFILECATALOG>
