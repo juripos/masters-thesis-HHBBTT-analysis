@@ -250,45 +250,25 @@ namespace Rivet {
       }
       // For the first bjet
       FourMomentum wrong_mom_bjet_one;
-      FourMomentum right_mom_bjet_one;
       Particles wrong_bjet_constituents_one;
-      Particles right_bjet_constituents_one;
       for (const Particle& constituent : bjets[0].particles()) {
         if (!hasHiggsParent(constituent, true)) {
           wrong_bjet_constituents_one.push_back(constituent);
-          // debug
-          _outputFileGeneral << constituent.mom() << std::endl;
-        } else {
-          right_bjet_constituents_one.push_back(constituent);
         }
       }
-      // debug
-      _outputFileGeneral << "size of new_bjet_constituents_one: " << wrong_bjet_constituents_one.size() << std::endl;
       for (const Particle& _p : wrong_bjet_constituents_one) {
         wrong_mom_bjet_one += _p.mom();
       }
-      for (const Particle& _p : right_bjet_constituents_one) {
-        right_mom_bjet_one += _p.mom();
-      }
       // For the second bjet
       FourMomentum wrong_mom_bjet_two;
-      FourMomentum right_mom_bjet_two;
       Particles wrong_bjet_constituents_two;
-      Particles right_bjet_constituents_two;
       for (const Particle& constituent : bjets[1].particles()) {
         if (!hasHiggsParent(constituent, true)) {
           wrong_bjet_constituents_two.push_back(constituent);
-        } else {
-          right_bjet_constituents_two.push_back(constituent);
         }
       }
-      // debug
-      _outputFileGeneral << "size of new_bjet_constituents_two: " << wrong_bjet_constituents_two.size() << std::endl;
       for (const Particle& _p : wrong_bjet_constituents_two) {
         wrong_mom_bjet_two += _p.mom();
-      }
-      for (const Particle& _p : right_bjet_constituents_two) {
-        right_mom_bjet_two += _p.mom();
       }
 
 
@@ -305,15 +285,12 @@ namespace Rivet {
 
       if (!_trueHFromBjet) {
         /// @note Two options for calculating the bjet mass, toggle comment for switching between them
-        
+
         // 1st option: Take the first two bjets (sorted by pt):
         FourMomentum mom_bjet_one = bjets[0].mom() - wrong_mom_bjet_one;
         FourMomentum mom_bjet_two = bjets[1].mom() - wrong_mom_bjet_two;
         mom_bb = mom_bjet_one + mom_bjet_two;
         m_bb = mom_bb.mass();
-        
-        // debug
-        _outputFileGeneral << "momentum check: " << mom_bjet_one - right_mom_bjet_one << mom_bjet_two - right_mom_bjet_two << std::endl;
 
         // // 2nd option: Take the pair of bjets closets to the higgs mass:
         // set_best_mass(bjets,mom_bb,m_bb);
