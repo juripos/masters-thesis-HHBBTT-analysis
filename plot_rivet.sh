@@ -14,36 +14,36 @@
 # local_jO_602749_ctthhm0p5
 #############################################
 
-if [ "$#" -ne 2 ]; then
-    echo "Error: Exactly two arguments required by plot_rivet! which are the title for the m_bb histogram and the code e.g. TTT or TFF"
+# if [ "$#" -ne 2 ]; then
+#     echo "Error: Exactly two arguments required by plot_rivet! which are the title for the m_bb histogram and the code e.g. TTT or TFF"
+# else
+# echo "perfect: $1"
+
+# python generate_plot_file.py "$1"
+
+# Define file names (can be .yoda or .yoda.gz)
+FILES=("MyOutput_HHBBTT_600459_cHHH01d0_TTT.yoda.gz" "MyOutput_HHBBTT_602745_cgghh1p0_TTT.yoda.gz")
+# FILES=("MyOutput_HHBBTT_600459_cHHH01d0_TTT.yoda.gz" "MyOutput_HHBBTT_602744_cgghh0p5_TTT.yoda.gz" "MyOutput_HHBBTT_602745_cgghh1p0_TTT.yoda.gz" "MyOutput_HHBBTT_602746_cgghhm0p5_TTT.yoda.gz")
+
+# Define corresponding titles
+TITLES=("SM" "cgghh1p0")
+
+# Check that the number of files matches the number of titles
+if [ "${#FILES[@]}" -ne "${#TITLES[@]}" ]; then
+    echo "Error: The number of files and titles does not match."
+    echo "Skipping rivet-mkhtml..."
 else
-    echo "perfect: $1"
+    # Construct rivet-mkhtml command arguments
+    ARGS=()
+    for i in "${!FILES[@]}"; do
+        ARGS+=(${FILES[$i]}:"Title=${TITLES[$i]}")
+    done
 
-    python generate_plot_file.py "$1"
-
-    # Define file names (can be .yoda or .yoda.gz)
-    FILES=("MyOutput_HHBBTT_600459_cHHH01d0_$2.yoda.gz")
-    # FILES=("MyOutput_HHBBTT_600459_cHHH01d0_TTT.yoda.gz" "MyOutput_HHBBTT_602744_cgghh0p5_TTT.yoda.gz" "MyOutput_HHBBTT_602745_cgghh1p0_TTT.yoda.gz" "MyOutput_HHBBTT_602746_cgghhm0p5_TTT.yoda.gz")
-
-    # Define corresponding titles
-    TITLES=("SM")
-
-    # Check that the number of files matches the number of titles
-    if [ "${#FILES[@]}" -ne "${#TITLES[@]}" ]; then
-        echo "Error: The number of files and titles does not match."
-        echo "Skipping rivet-mkhtml..."
-    else
-        # Construct rivet-mkhtml command arguments
-        ARGS=()
-        for i in "${!FILES[@]}"; do
-            ARGS+=(${FILES[$i]}:"Title=${TITLES[$i]}")
-        done
-
-        # Run the command
-        rivet-mkhtml ${ARGS[@]}
-    fi
-
-    rm MY_HHBBTT_ANALYSIS.plot
-    echo Done.
-
+    # Run the command
+    rivet-mkhtml ${ARGS[@]}
 fi
+
+# rm MY_HHBBTT_ANALYSIS.plot
+echo Done.
+
+# fi

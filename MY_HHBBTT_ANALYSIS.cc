@@ -138,26 +138,21 @@ namespace Rivet {
       _rawEventCount ++;
       _outputFileGeneral << "Event: " << _rawEventCount << std::endl;
 
-      _outputFileGeneral << event.weights() << std::endl;
-      event.weights().apply([](double x) { return x + 2.0; });
-      _outputFileGeneral << event.weights() << std::endl;   // !! the same as above is printed, 
-                                                            // apply only applies the function to the std::valarray<double>
-                                                            // which is returned by Rivet::Event::weights().
-
+      
       // Retrieve clustered jets, sorted by pT
       /// @note could already include minimum pT cut here
       Jets jets = apply<FastJets>(event, "jets").jetsByPt();
-
+      
       // Retrieve taus, sorted by pT
       Particles taus = apply<TauFinder>(event, "Taus").particlesByPt();
-
+      
       /// @todo why does the following always return false?
       if(_cutflows->groupfillnext((taus.size()>0 && jets.size()>0))) vetoEvent;  // "Taus and Jets",
-                                                                                 // I'm a bit unsure about the
-                                                                                 // logic of the if statement
-                                                                                 // here, but it seems to be
-                                                                                 // correct.. (see EXAMPLE_CUTFLOW.cc)
-
+      // I'm a bit unsure about the
+      // logic of the if statement
+      // here, but it seems to be
+      // correct.. (see EXAMPLE_CUTFLOW.cc)
+      
       // Filter for the the correct taus descending from a Higgs
       Particles taus_filtered;
       for (const Particle& tau : taus) {
@@ -184,13 +179,13 @@ namespace Rivet {
       }
 
       _cutflows->fillnext("Taus",taus.size()>1);  // "Higgs as parent"
-
+      
       // Find bjets:
       // Select jets ghost-associated to B-hadrons with a certain fiducial selection
       /// @note other analyses often apply cuts here (e.g. Cuts::abseta < 2.5)
       Jets bjets = select(jets, hasBTag());
       _cutflows->fillnext("Bjets", bjets.size()>1);  // "Bjets"
-
+      
       // Apply basic cuts on taus and bjets:
       /// @todo Double check the cuts w.r.t. to the paper JHEP07(2023)040. Make it an Analysis Option
       // bjets = select(bjets, (Cuts::pT > 20*GeV && Cuts::abseta < 2.5) || (Cuts::pT > 30*GeV && Cuts::abseta > 2.5 && Cuts::abseta < 4.5));
@@ -205,14 +200,14 @@ namespace Rivet {
           Particles bjet_constituents = bjet.particles();
           std::vector<bool> ancestor_values;
           bool higgs_is_ancestor = false;
-
+          
           // Find the bjet with higgs as ancestor, so that only higgses from more or less correctly reconstructed jets are counted
           for (const Particle& constituent : bjet_constituents) {
             ancestor_values.push_back(hasHiggsParent(constituent, true));
           }
           // If at least half the constituants has a Higgs boson as ancestor, it be retreived
           higgs_is_ancestor = majorityIsTrue(ancestor_values);  
-
+          
           // Retreive the Higgs boson
           if (higgs_is_ancestor) {
             higgs_from_bjets = retreiveHiggsFromBjet(bjet);
@@ -245,20 +240,20 @@ namespace Rivet {
         // Discard all events with too little bjets or #taus != 2
         if (!_cutflows->groupfillnext((taus.size() == 2) && (bjets.size() >= 2))) vetoEvent;  // "bb$\\tau\\tau$"
       }
-
+      
       // Ditau momentum
       FourMomentum mom_tautau = taus[0].mom() + taus[1].mom();
       // Ditau invariant mass
       const double m_tautau = mom_tautau.mass();
-
+      
       // Dibjet momentum
       FourMomentum mom_bb;
       // Dibjet invariant mass
       double m_bb = 0.; // Default value of 0. needed for set_best_mass() function
-
+      
       if (!_trueHFromBjet) {
         /// @note Two options for calculating the bjet mass, toggle comment for switching between them
-
+        
         // // 1st option: Take the first two bjets (sorted by pt):
         // mom_bb = bjets[0].mom() + bjets[1].mom();
         // m_bb = mom_bb.mass();
@@ -271,24 +266,46 @@ namespace Rivet {
         mom_bb = higgs_from_bjets.momentum();
         m_bb = mom_bb.mass();
       }
-
-      // Fill the histograms with the two single Higgs boson masses and the mass of the dihiggs system; in GeV
-      _h["m_bb"]->fill(m_bb/GeV);
-      _h["m_tautau"]->fill(m_tautau/GeV);
       FourMomentum mom_HH = mom_bb + mom_tautau;
       const double m_HH = mom_HH.mass();
-      _h["m_HH"]->fill(m_HH/GeV);
+      const double pT_HH = mom_HH.pt();
+      FourMomenta mom_both_higgses = {mom_bb,mom_tautau};
+      mom_both_higgses = sortByPt(mom_both_higgses);
+
+      
+      // reweighting
+      double _reweightingConst = 1.;
+      // _h["m_HH"].binning().edges<0>();
+      // _h["m_HH"].binning().axis<0>().edges();  // is the same as the line above, but this one includes overflow bins (-inf,0,20,40,...,1160,1180,1200,inf)
+      doubles _histogramEdges = _h["m_HH"].binning().edges<0>();
+      doubles _reweightingConstants;
+      for (double& i : _histogramEdges) {
+        _reweightingConstants.push_back(1.);
+      }
+      // _reweightingConstants = {1.  ,1.,  1.,  1.,  1.,  1.,  1.  ,1.,  1.,  1.,  1.,  1. ,0.04436356,0.01444102,0.0377241, 0.07044979,0.14483315,0.30687917 , 0.54757425,0.43207789,0.38510252,0.32131806,0.28777377,0.20142808 ,0.18919707,0.15195217,0.12379353,0.10745406,0.08881883,0.07889067 ,0.07482031,0.06144516,0.05916612,0.04711598,0.03283172,0.03848864 ,0.03439854,0.02721936,0.03217044,0.0214245,0.01995504,0.01837018 ,0.01947453,0.01475299,0.01891148,0.01482846,0.01168297,0.01790801 ,0.01829359,0.0132462,0.01116736,0.00784962,0.00499279,0.00413876 ,0.00356628,0.00401693,0.00507332,0.00398486,0., 0.00621983};
+
+      auto _factor_it = _reweightingConstants.begin();
+      auto _edges_it = _histogramEdges.begin();
+      for ( ; _edges_it+1 != _histogramEdges.end(); ++_edges_it, ++_factor_it ) {
+        if (*_edges_it <= m_HH && m_HH <= *(_edges_it+1)) {
+          _reweightingConst = *_factor_it;
+          break;
+        }
+      }
+      
+      
+      // Fill the histograms with the two single Higgs boson masses and the mass of the dihiggs system; in GeV
+      _h["m_bb"]->fill(m_bb/GeV, _reweightingConst);
+      _h["m_tautau"]->fill(m_tautau/GeV, _reweightingConst);
+      _h["m_HH"]->fill(m_HH/GeV, _reweightingConst);
       // pT_HH
       // pT_H_lead
       // pT_H_sublead
       // n_Jet > 30GeV (gegen soft divergenz)
-      const double pT_HH = mom_HH.pt();
-      _h["pT_HH"]->fill(pT_HH/GeV);
-      FourMomenta both_higgses = {mom_bb,mom_tautau};
-      both_higgses = sortByPt(both_higgses);
-      _h["pT_H_lead"]->fill(both_higgses[0].pt()/GeV);
-      _h["pT_H_sublead"]->fill(both_higgses[1].pt()/GeV);
-      _h["n_Jet"]->fill(jets.size());
+      _h["pT_HH"]->fill(pT_HH/GeV, _reweightingConst);
+      _h["pT_H_lead"]->fill(mom_both_higgses[0].pt()/GeV, _reweightingConst);
+      _h["pT_H_sublead"]->fill(mom_both_higgses[1].pt()/GeV, _reweightingConst);
+      _h["n_Jet"]->fill(select(jets,Cuts::pT > 30*GeV).size(), _reweightingConst);
 
       _cutflows->fillnext("Taus",(m_tautau<=140*GeV && m_tautau>=110*GeV));  // "110 GeV <= m_tautau <= 140 GeV"
       _cutflows->fillnext("Bjets",(m_bb<=140*GeV && m_bb>=110*GeV));  // "110 GeV <= m_bb <= 140 GeV"
@@ -301,9 +318,8 @@ namespace Rivet {
 
     /// Normalise histograms etc., after the run
     void finalize() {
-      // scale(_h, _rawEventCount);
       _outputCSV << "crossSection() / femtobarn  / sumOfWeights() = " << crossSection() / femtobarn  / sumOfWeights() << std::endl;
-      scale(_h, crossSection() / femtobarn  / sumOfWeights());
+      normalize(_h, 1.);
 
       _cutflows->binAt("Taus")->normalizeFirst(_rawEventCount);
       _cutflows->binAt("Bjets")->normalizeFirst(_rawEventCount);
