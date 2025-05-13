@@ -1,5 +1,5 @@
 theApp.EvtMax = 1000
-_test = True
+_test = False
 
 import AthenaPoolCnvSvc.ReadAthenaPool
 # LxPlus: '/home/fr/fr_jp342'
@@ -18,7 +18,7 @@ rivet = Rivet_i()
 import os
 rivet.AnalysisPath = os.environ['PWD']
 
-analysis_name = 'MY_HHBBTT_ANALYSIS:INVISIBLES=TRUE:MUONS=TRUE:TRUEBH=TRUE:IDNR=602745'
+analysis_name = 'MY_HHBBTT_ANALYSIS:INVISIBLES=TRUE:MUONS=TRUE:TRUEBH=TRUE:MHHREWEIGHTING=TRUE:IDNR=602745'
 if _test:
     analysis_name += '_test'
 rivet.Analyses += [ analysis_name ]

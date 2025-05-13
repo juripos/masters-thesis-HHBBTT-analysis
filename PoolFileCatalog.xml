@@ -30,4 +30,32 @@
     <logical/>
   </File>
 
+  <File ID="18248BCA-98AE-9746-8F67-30685D78D752">
+    <physical>
+      <pfn filetype="ROOT_All" name="/home/fr/fr_jp342/events/mc15_13TeV.602749.PhPy8EG_PDF4LHC15_HHbbttHadHad_HEFT_ctthhm0p5.evgen.EVNT.e8276/EVNT.35433757._000001.pool.root.1"/>
+    </physical>
+    <logical/>
+  </File>
+
+  <File ID="2B168025-9C81-A04B-B73D-B3EF196A6E70">
+    <physical>
+      <pfn filetype="ROOT_All" name="/home/fr/fr_jp342/events/mc15_13TeV.602749.PhPy8EG_PDF4LHC15_HHbbttHadHad_HEFT_ctthhm0p5.evgen.EVNT.e8276/EVNT.35433757._000002.pool.root.1"/>
+    </physical>
+    <logical/>
+  </File>
+
+  <File ID="3549C89E-B693-974C-B0BF-8ED3BEA01BFE">
+    <physical>
+      <pfn filetype="ROOT_All" name="/home/fr/fr_jp342/events/mc15_13TeV.602747.PhPy8EG_PDF4LHC15_HHbbttHadHad_HEFT_ctthh0p5.evgen.EVNT.e8276/EVNT.35433726._000001.pool.root.1"/>
+    </physical>
+    <logical/>
+  </File>
+
+  <File ID="F10C275D-132E-B845-9399-0E663D62F424">
+    <physical>
+      <pfn filetype="ROOT_All" name="/home/fr/fr_jp342/events/mc15_13TeV.602747.PhPy8EG_PDF4LHC15_HHbbttHadHad_HEFT_ctthh0p5.evgen.EVNT.e8276/EVNT.35433726._000002.pool.root.1"/>
+    </physical>
+    <logical/>
+  </File>
+
 </POOLFILECATALOG>

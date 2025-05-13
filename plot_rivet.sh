@@ -5,28 +5,50 @@
 #############################################
 
 ### The corresponding jO names are: #########
-# local_jO_600459_cHHH01d0
-# local_jO_602744_cgghh0p5
-# local_jO_602745_cgghh1p0
-# local_jO_602746_cgghhm0p5
-# local_jO_602747_ctthh0p5
-# local_jO_602748_ctthh1p0
-# local_jO_602749_ctthhm0p5
+# local_jO_600459_cHHH01d0     # 0
+# local_jO_602744_cgghh0p5     # 1
+# local_jO_602745_cgghh1p0     # 2
+# local_jO_602746_cgghhm0p5    # 3
+# local_jO_602747_ctthh0p5     # 4
+# local_jO_602748_ctthh1p0     # 5
+# local_jO_602749_ctthhm0p5    # 6
 #############################################
 
-# if [ "$#" -ne 2 ]; then
-#     echo "Error: Exactly two arguments required by plot_rivet! which are the title for the m_bb histogram and the code e.g. TTT or TFF"
-# else
-# echo "perfect: $1"
+### Inputs: #################################
+# $1: Reference numbers that should be plotted (e.g. 0456 for SM +  2nd three HEFT samples)
+#############################################
 
+# Save the default plot file
+# mv MY_HHBBTT_ANALYSIS.plot MY_HHBBTT_ANALYSIS.plot.bak
 # python generate_plot_file.py "$1"
 
+identifier0="600459_cHHH01d0"
+identifier1="602744_cgghh0p5"
+identifier2="602745_cgghh1p0"
+identifier3="602746_cgghhm0p5"
+identifier4="602747_ctthh0p5"
+identifier5="602748_ctthh1p0"
+identifier6="602749_ctthhm0p5"
+# Store the first input in a regular variable
+input1="$1"
 # Define file names (can be .yoda or .yoda.gz)
-FILES=("MyOutput_HHBBTT_600459_cHHH01d0_TTT.yoda.gz" "MyOutput_HHBBTT_602745_cgghh1p0_TTT.yoda.gz")
-# FILES=("MyOutput_HHBBTT_600459_cHHH01d0_TTT.yoda.gz" "MyOutput_HHBBTT_602744_cgghh0p5_TTT.yoda.gz" "MyOutput_HHBBTT_602745_cgghh1p0_TTT.yoda.gz" "MyOutput_HHBBTT_602746_cgghhm0p5_TTT.yoda.gz")
-
+# e.g. FILES=("MyOutput_HHBBTT_600459_cHHH01d0_TTT.yoda.gz" "MyOutput_HHBBTT_602745_cgghh1p0_TTT.yoda.gz")
+FILES=()
 # Define corresponding titles
-TITLES=("SM" "cgghh1p0")
+# e.g. TITLES=("SM" "cgghh1p0")
+TITLES=()
+for (( i=0; i<${#input1}; i++ )); do
+    char="${input1:$i:1}"
+    id="identifier"$char
+    FILES+=("MyOutput_HHBBTT_${!id}_TTT.yoda.gz")
+    if [ "$char" = "0" ]; then
+        TITLES+=("SM")
+    else
+        TITLES+=("${!id##*_}")
+    fi
+done
+echo "${FILES[@]}"
+echo "${TITLES[@]}"
 
 # Check that the number of files matches the number of titles
 if [ "${#FILES[@]}" -ne "${#TITLES[@]}" ]; then
@@ -43,7 +65,7 @@ else
     rivet-mkhtml -o "rivet_plots" ${ARGS[@]}
 fi
 
-# rm MY_HHBBTT_ANALYSIS.plot
-echo Done.
+# copy the default plot file back in place
+# mv MY_HHBBTT_ANALYSIS.plot.bak MY_HHBBTT_ANALYSIS.plot
 
-# fi
+echo Done.

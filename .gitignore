@@ -12,6 +12,7 @@ _outputCutflow.txt
 *.so
 trashbin/
 plotting_outputs/
+reweighting_inputs/
 rivet_plots/
 rivet_plots_export/
 # rivet_plots_saved/index.html.bak
