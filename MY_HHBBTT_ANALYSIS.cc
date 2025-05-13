@@ -54,9 +54,9 @@ namespace Rivet {
       // standard order of the options: INVISIBLES MUONS TRUEBH IDNR (MY_HHBBTT_ANALYSIS:INVISIBLES=TRUE:MUONS=TRUE:TRUEBH=TRUE:IDNR=xyz)
       /// @note IDNR must be last, so that the _test option in local_jO.py works, which appends a '_test' flag to IDNR
       /// @todo make the following more error proof. Rivet::getOption() provides some options for that.
-      if ( getOption("INVISIBLES") == "TRUE" ) _includeInvisibles = true;
-      if ( getOption("MUONS") == "TRUE" ) _includeMuonsInJets = true;
-      if ( getOption("TRUEBH") == "TRUE" ) _trueHFromBjet = true;
+      _includeInvisibles = getOption<bool>("INVISIBLES",true);
+      _includeMuonsInJets = getOption<bool>("MUONS",true);
+      _trueHFromBjet = getOption<bool>("TRUEBH",true);
       _dataIdNr = getOption("IDNR");
       if (_dataIdNr.empty()) {
         std::cerr << YELLOW "Error: " RESET "The analysis identification number was not provided." << std::endl;
@@ -67,7 +67,7 @@ namespace Rivet {
       if (!_outputFileGeneral.is_open()) _outputFileGeneral.open("outputGeneral.txt");
       if (!_outputCutflow.is_open()) _outputCutflow.open("outputCutflow.txt");
       std::stringstream _fileName;
-      _fileName << "./plotting-outputs/plotting_output_" << _dataIdNr << ".csv";
+      _fileName << "./plotting_outputs/plotting_output_" << _dataIdNr << ".csv";
       if (!_outputCSV.is_open()) _outputCSV.open(_fileName.str());
 
       // Initialise and register projections
@@ -126,7 +126,7 @@ namespace Rivet {
       book(_h["pT_HH"],               "pT_HH",  60,   0., 200.);
       book(_h["pT_H_lead"],       "pT_H_lead",  60,   0., 500.);
       book(_h["pT_H_sublead"], "pT_H_sublead",  60,   0., 500.);
-      book(_h["n_Jet"],               "n_Jet",  200, 50.5, 250.5);
+      book(_h["n_Jet"],               "n_Jet",  0, 250.5, 250.5);
 
     }
 

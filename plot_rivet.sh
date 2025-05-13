@@ -40,7 +40,7 @@ else
     done
 
     # Run the command
-    rivet-mkhtml ${ARGS[@]}
+    rivet-mkhtml -o "rivet_plots" ${ARGS[@]}
 fi
 
 # rm MY_HHBBTT_ANALYSIS.plot

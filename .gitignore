@@ -8,14 +8,19 @@ outputGeneral*
 hostnamelookup.tmp
 outputCutflow.txt
 _outputCutflow.txt
-!rivet-plots-saved/MY*ANALYSIS*/outputCutflow.txt
+!rivet_plots_saved/MY*ANALYSIS*/outputCutflow.txt
 *.so
 trashbin/
-plotting-outputs/
-rivet-plots/
-rivet-plots-export/
-rivet-plots-saved/index.html.bak
-rivet-plots-saved/MY*ANALYSIS*/*.pdf
-# rivet-plots-saved/MY*ANALYSIS*/*.py
-# rivet-plots-saved/MY*ANALYSIS*/*.png
-# rivet-plots-saved/MY*ANALYSIS*/*.txt
+plotting_outputs/
+rivet_plots/
+rivet_plots_export/
+# rivet_plots_saved/index.html.bak
+rivet_plots_saved/MY*ANALYSIS*/*.pdf
+rivet_plots_saved/MY_HHBBTT_ANALYSIS_2025-04*
+rivet_plots_saved/MY_HHBBTT_ANALYSIS_2025-02*
+rivet_plots_saved/MY_HHBBTT_ANALYSIS_2025-01*
+rivet_plots_saved/MY_HHBBTT_ANALYSIS_2025-05-08*
+rivet_plots_saved/MY_TRUEHH_ANALYSIS_2025-04-04
+# rivet_plots_saved/MY*ANALYSIS*/*.py
+# rivet_plots_saved/MY*ANALYSIS*/*.png
+# rivet_plots_saved/MY*ANALYSIS*/*.txt

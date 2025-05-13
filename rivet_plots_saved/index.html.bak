@@ -1,0 +1,318 @@
+<html>
+<head>
+<title>Plots from Rivet analyses</title>
+<style>
+          html { font-family: arial black, sans-serif; color: #333333; }
+          img { border: 0; }
+          a { text-decoration: none; font-weight: bold; }
+          footer { clear:both; margin-top:2em; margin-bottom:2em; padding-top:2em; color: #999999; }
+
+          .anasumm, .indexanasumm { margin-bottom: 2.5em; line-height: 1.4; font-size: 120%; font-family: georgia, palatino, serif; }
+          .back, .back a { font-weight: bold; color: gray; font-variant: small-caps; text-transform: uppercase; margin-bottom: 2em; }
+
+          .filterform { position: fixed; top: 1em; right: 1em; background: white; opacity: 0.2; }
+          .filterform { padding: 1em; padding-bottom: 0.1em; border: 2px solid gray; border-radius: 0.7em; }
+          .filterform:hover, .filterform:focus-within { opacity: 1.0; -webkit-transition: opacity 1s; transition: opacity 1s; drop-shadow(gray 0.5em 0.5em 10px); }
+          .filterpatt { padding: 0.3em; font-size: 100%; border: 1px solid #85C1E9; border-radius: 0.1em; }
+          .filterbutton { padding: 0.3em; font-size: 100%; border: 2px solid #85C1E9; background:#D6EAF8; border-radius: 0.3em; }
+          @media print {
+            .filterform { display:none; }
+          }
+        </style>
+                    <script type="text/javascript">
+              window.MathJax = { tex: { inlineMath: [['$','$']] },
+                                 options: { menuOptions: { settings: { inTabOrder: false } } } };
+            </script>
+            <script type="text/javascript" id="MathJax-script" async
+                src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-chtml-full.min.js">
+            </script>
+            
+
+            <script type="text/javascript">
+                function filterPlots(ana, patt) {
+                    var regex = new RegExp(patt);
+                    var sec = document.getElementById('ana_'+ana);
+                    var plots = sec.getElementsByClassName('plot');
+                    var i; for (i = 0; i < plots.length; ++i) {
+                        // var viz = (regex.test(plots[i].id)) ? 'visible' : 'hidden';
+                        // plots[i].style.visibility = viz;
+                        var dis = (regex.test(plots[i].id)) ? 'block' : 'none';
+                        plots[i].style.display = dis;
+                    }
+                    return false;
+               }
+            </script>
+            </head>
+<body><h1>Plots from Rivet analyses</h1>
+
+<!-- Add the analysis prompt and comments below, following the first example from 2025-01-27 -->
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-01-27/index.html" style="text-decoration:none;">MY_HHBBTT_ANALYSIS_2025-01-27</a></h2>
+<p id="timestamp">Generated at Monday, 27. January 2025 10:52AM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml MyOutput_HHBBTT.yoda.gz
+  processed the full event: mc15_13TeV.602737.PhPy8EG_PDF4LHC15_HHbbttHadHad_HEFT_BM1.evgen.EVNT.e8276
+  used bjets and taus with masses closest to the higgs mass
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-01-27_2/index.html" style="text-decoration:none;">MY_HHBBTT_ANALYSIS_2025-01-27_2</a></h2>
+<p id="timestamp">Generated at Monday, 27. January 2025 05:03PM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml MyOutput_HHBBTT.yoda.gz
+  processed the full event: mc15_13TeV.602737.PhPy8EG_PDF4LHC15_HHbbttHadHad_HEFT_BM1.evgen.EVNT.e8276
+  used bjets and taus with highest pt for calculating the higgs mass
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-01-28/index.html" style="text-decoration:none;">MY_HHBBTT_ANALYSIS_2025-01-28</a></h2>
+<p id="timestamp">Generated at Tuesday, 28. January 2025 03:19PM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml MyOutput_HHBBTT.yoda.gz
+  processed the full event: mc15_13TeV.602737.PhPy8EG_PDF4LHC15_HHbbttHadHad_HEFT_BM1.evgen.EVNT.e8276
+  used bjets and taus with highest pt for calculating the higgs mass (same as 2025-01-27_2)
+  change: no filters applyed on the jets, only filtered for hasBTag(Cuts::abseta < 4.5 && Cuts::pT > 10*GeV). See ProgressLog
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-02-03/index.html" style="text-decoration:none;">MY_HHBBTT_ANALYSIS_2025-02-03</a></h2>
+<p id="timestamp">Generated at Monday, 03. February 2025 04:15PM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml MyOutput_HHBBTT.yoda.gz
+  processed the hadhad cgghh=+0.5 HEFT sample, including invisibles in both jets and taus
+  used bjets with invariant mass closest to m_H for calculating the higgs mass
+  major code change: implimented Cuts from legacy analysis
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-02-03_2/index.html" style="text-decoration:none;">MY_HHBBTT_ANALYSIS_2025-02-03_2</a></h2>
+<p id="timestamp">Generated at Monday, 03. February 2025 05:39PM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml MyOutput_HHBBTT.yoda.gz
+  exact same as above, but changed the order of filtering for the correct parents and applying the "basic cuts" (see Tau Cutflow).
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-04-03/index.html" style="text-decoration:none;">MY_HHBBTT_ANALYSIS_2025-04-03</a></h2>
+<p id="timestamp">Generated at Thursday, 03. April 2025 10:12AM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml MyOutput_HHBBTT_600459_cHHH01d0.yoda.gz:Title=SM MyOutput_HHBBTT_602744_cgghh0p5.yoda.gz:Title=cgghh0p5
+  First time to compare two samples (SM with 602744_cgghh0p5). 
+  Problems: the normalisation does not seem to work so far
+  Taus not yet dressed with photons!
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-04-03_2/index.html" style="text-decoration:none;">MY_HHBBTT_ANALYSIS_2025-04-03_2</a></h2>
+<p id="timestamp">Generated at Thursday, 03. April 2025 02:50PM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml MyOutput_HHBBTT_600459_cHHH01d0_dresstest.yoda.gz:Title=SM MyOutput_HHBBTT_602744_cgghh0p5_dresstest.yoda.gz:Title=cgghh0p5
+  Taus dressed with photons
+  Invisibles included
+  Muons excluded from jets
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-04-03_3/index.html" style="text-decoration:none;">MY_HHBBTT_ANALYSIS_2025-04-03_3</a></h2>
+<p id="timestamp">Generated at Thursday, 03. April 2025 02:42PM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml MyOutput_HHBBTT_600459_cHHH01d0_noinvisibles.yoda.gz:Title=SM MyOutput_HHBBTT_602744_cgghh0p5_noinvisibles.yoda.gz:Title=cgghh0p5
+  Taus dressed with photons
+  Invisibles excluded (for comparing m_bb to the jets including invisibles)
+  Muons excluded from jets
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-04-03_4/index.html" style="text-decoration:none;">MY_HHBBTT_ANALYSIS_2025-04-03_4</a></h2>
+<p id="timestamp">Generated at Thursday, 03. April 2025 03:16PM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml MyOutput_HHBBTT_600459_cHHH01d0_withmuons.yoda.gz:Title=SM MyOutput_HHBBTT_602744_cgghh0p5_withmuons.yoda.gz:Title=cgghh0p5
+  Taus dressed with photons
+  Invisibles included
+  Muons included in jets
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-04-03_5/index.html" style="text-decoration:none;">MY_HHBBTT_ANALYSIS_2025-04-03_5</a></h2>
+<p id="timestamp">Generated at Thursday, 03. April 2025 04:07PM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml MyOutput_HHBBTT_600459_cHHH01d0_InclAll_Conesize0p6.yoda.gz:Title=SM MyOutput_HHBBTT_602744_cgghh0p5_InclAll_Conesize0p6.yoda.gz:Title=cgghh0p5
+  Including all the above
+  Modified jet cone size: 0.6 (usually I am using 0.4)
+</pre></p>
+
+<h2><a href="MY_TRUEHH_ANALYSIS_2025-04-04/index.html" style="text-decoration:none;">MY_TRUEHH_ANALYSIS_2025-04-04</a></h2>
+<p id="timestamp">Generated at Friday, 04. April 2025 06:19PM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml MyOutput_TRUEHH_600459.yoda.gz:Title=SM MyOutput_TRUEHH_602744.yoda.gz:Title=cgghh0p5
+  Ran the new MY_TRUEHH_ANALYSIS, managed to find most of the higgses in the bjets, with only some warnings for single events
+  Results looked valid, comparing to the Dimitradi "cgghh+0.5" plot
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-04-17/index.html" style="text-decoration:none;">MY_HHBBTT_ANALYSIS_2025-04-17</a></h2>
+<p></p>
+<p id="timestamp">Generated at Thursday, 17. April 2025 05:52PM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml MyOutput_HHBBTT_600459_cHHH01d0_TTT.yoda.gz:Title=SM MyOutput_HHBBTT_602744_cgghh0p5_TTT.yoda.gz:Title=cgghh0p5 MyOutput_HHBBTT_602745_cgghh1p0_TTT.yoda.gz:Title=cgghh1p0 MyOutput_HHBBTT_602746_cgghhm0p5_TTT.yoda.gz:Title=cgghhm0p5
+  1st plot comparing 1st 3 HEFT samples to SM with INVISIBLES, MUONS, and TRUEBH included
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-04-23/index.html" style="text-decoration:none;">MY_HHBBTT_ANALYSIS_2025-04-23</a></h2>
+<p></p>
+<p id="timestamp">Generated at Tuesday, 22. April 2025 04:38PM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml MyOutput_HHBBTT_600459_cHHH01d0_TTT.yoda.gz:Title=SM MyOutput_HHBBTT_602747_ctthh0p5_TTT.yoda.gz:Title=ctthh0p5 MyOutput_HHBBTT_602748_ctthh1p0_TTT.yoda.gz:Title=ctthh1p0 MyOutput_HHBBTT_602749_ctthhm0p5_TTT.yoda.gz:Title=ctthhm0p5
+  1st plot comparing 2nd 3 HEFT samples to SM with INVISIBLES, MUONS, and TRUEBH included
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-04-23_1/index.html" style="text-decoration:none;">MY_HHBBTT_ANALYSIS_2025-04-23_1</a></h2>
+<p></p>
+<p id="timestamp">Generated at Wednesday, 23. April 2025 05:58PM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml MyOutput_HHBBTT_600459_cHHH01d0_TTT_test.yoda.gz:Title=SM MyOutput_HHBBTT_602747_ctthh0p5_TTT_test.yoda.gz:Title=ctthh0p5 MyOutput_HHBBTT_602748_ctthh1p0_TTT_test.yoda.gz:Title=ctthh1p0 MyOutput_HHBBTT_602749_ctthhm0p5_TTT_test.yoda.gz:Title=ctthhm0p5
+  as above: comparing 2nd 3 HEFT samples to SM with INVISIBLES, MUONS, and TRUEBH included
+  Here: the ANALYSIS was modified such that the complete tau retreiving process happens before the 'basic cuts'
+  It looks like I lost some events, but not too many, the reason is not clear yet.
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-04-24/index.html" style="text-decoration:none;">MY_HHBBTT_ANALYSIS_2025-04-24</a></h2>
+<p></p>
+<p id="timestamp">Generated at Thursday, 24. April 2025 01:22PM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml MyOutput_HHBBTT_600459_cHHH01d0_TTT_test.yoda.gz:Title=SM MyOutput_HHBBTT_602747_ctthh0p5_TTT_test.yoda.gz:Title=ctthh0p5 MyOutput_HHBBTT_602748_ctthh1p0_TTT_test.yoda.gz:Title=ctthh1p0 MyOutput_HHBBTT_602749_ctthhm0p5_TTT_test.yoda.gz:Title=ctthhm0p5
+  as above: comparing 2nd 3 HEFT samples to SM with INVISIBLES, MUONS, and TRUEBH included
+  Here: left out the 'basic cuts'
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-04-30/index.html" style="text-decoration:none;">MY_HHBBTT_ANALYSIS_2025-04-30</a></h2>
+<p></p>
+<p id="timestamp">Generated at Wednesday, 30. April 2025 03:29PM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml MyOutput_HHBBTT_600459_cHHH01d0_TTT_test.yoda.gz:Title=SM MyOutput_HHBBTT_602747_ctthh0p5_TTT_test.yoda.gz:Title=ctthh0p5 MyOutput_HHBBTT_602748_ctthh1p0_TTT_test.yoda.gz:Title=ctthh1p0 MyOutput_HHBBTT_602749_ctthhm0p5_TTT_test.yoda.gz:Title=ctthhm0p5
+  as above: comparing 2nd 3 HEFT samples to SM with INVISIBLES, MUONS, and TRUEBH included
+  Here: left out the 'basic cuts' and commented out the photon dressing of the taus for direct comparison
+  Comparison: looks as expected, some mHTauTau are missing a small fraction of the invariant mass
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-05-08/index.html" style="text-decoration:none;">MY_HHBBTT_ANALYSIS_2025-05-08</a></h2>
+<p></p>
+<p id="timestamp">Generated at Thursday, 08. May 2025 10:49AM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml MyOutput_HHBBTT_test_602745_TTT_test.yoda.gz
+  copy for a quick comparison to see if line 180 in the ANALYSIS does what it should do
+  (it should leave 'jets' unchanged). I will push to git right after the comparison.
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-05-08_1/index.html" style="text-decoration:none;">MY_HHBBTT_ANALYSIS_2025-05-08_1</a></h2>
+<p></p>
+<p id="timestamp">Generated at Thursday, 08. May 2025 11:05AM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml MyOutput_HHBBTT_test_602745_TTT_test.yoda.gz
+  It does indeed the right thing, both outputs are the same (I ran the test with local_jO.py with the first 1000 events only)
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-05-08_2/index.html" style="text-decoration:none;">MY_HHBBTT_ANALYSIS_2025-05-08_2</a></h2>
+<p></p>
+<p id="timestamp">Generated at Thursday, 08. May 2025 11:44AM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml MyOutput_HHBBTT_600459_cHHH01d0_TTT.yoda.gz:Title=SM MyOutput_HHBBTT_602744_cgghh0p5_TTT.yoda.gz:Title=cgghh0p5 MyOutput_HHBBTT_602745_cgghh1p0_TTT.yoda.gz:Title=cgghh1p0 MyOutput_HHBBTT_602746_cgghhm0p5_TTT.yoda.gz:Title=cgghhm0p5
+  Comparing all variables for the 1st 3 HEFT samples to SM
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-05-08_3/index.html" style="text-decoration:none;">MY_HHBBTT_ANALYSIS_2025-05-08_3</a></h2>
+<p></p>
+<p id="timestamp">Generated at Thursday, 08. May 2025 01:25PM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml MyOutput_HHBBTT_600459_cHHH01d0_FFF.yoda.gz:Title=SM
+  For Brian: plotting different configurations of m_bb.
+  This time: Neutrinos: FALSE, Muons: FALSE, R = 0.4
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-05-08_4/index.html" style="text-decoration:none;">MY_HHBBTT_ANALYSIS_2025-05-08_4</a></h2>
+<p></p>
+<p id="timestamp">Generated at Thursday, 08. May 2025 02:40PM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml MyOutput_HHBBTT_600459_cHHH01d0_FTF.yoda.gz:Title=SM
+  For Brian: plotting different configurations of m_bb.
+  This time: Neutrinos: FALSE, Muons: TRUE, R = 0.4
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-05-08_5/index.html" style="text-decoration:none;">MY_HHBBTT_ANALYSIS_2025-05-08_5</a></h2>
+<p></p>
+<p id="timestamp">Generated at Thursday, 08. May 2025 02:49PM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml MyOutput_HHBBTT_600459_cHHH01d0_TFF.yoda.gz:Title=SM
+  For Brian: plotting different configurations of m_bb.
+  This time: Neutrinos: TRUE, Muons: FALSE, R = 0.4
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-05-08_6/index.html" style="text-decoration:none;">MY_HHBBTT_ANALYSIS_2025-05-08_6</a></h2>
+<p></p>
+<p id="timestamp">Generated at Thursday, 08. May 2025 02:53PM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml MyOutput_HHBBTT_600459_cHHH01d0_TTF.yoda.gz:Title=SM
+  For Brian: plotting different configurations of m_bb.
+  This time: Neutrinos: TRUE, Muons: TRUE, R = 0.4
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-05-08_7/index.html" style="text-decoration:none;">MY_HHBBTT_ANALYSIS_2025-05-08_7</a></h2>
+<p></p>
+<p id="timestamp">Generated at Thursday, 08. May 2025 03:01PM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml MyOutput_HHBBTT_600459_cHHH01d0_TTF.yoda.gz:Title=SM
+  For Brian: plotting different configurations of m_bb.
+  This time: Neutrinos: TRUE, Muons: TRUE, R = 0.6
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-05-08_8/index.html" style="text-decoration:none;">MY_HHBBTT_ANALYSIS_2025-05-08_8</a></h2>
+<p></p>
+<p id="timestamp">Generated at Thursday, 08. May 2025 03:07PM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml MyOutput_HHBBTT_600459_cHHH01d0_TTF.yoda.gz:Title=SM
+  For Brian: plotting different configurations of m_bb.
+  This time: Neutrinos: TRUE, Muons: TRUE, R = 0.8
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-05-08_9/index.html" style="text-decoration:none;">MY_HHBBTT_ANALYSIS_2025-05-08_9</a></h2>
+<p></p>
+<p id="timestamp">Generated at Thursday, 08. May 2025 03:13PM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml MyOutput_HHBBTT_600459_cHHH01d0_TTF.yoda.gz:Title=SM
+  For Brian: plotting different configurations of m_bb.
+  This time: Neutrinos: TRUE, Muons: TRUE, R = 0.2
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-05-09/index.html" style="text-decoration:none;">MY_HHBBTT_ANALYSIS_2025-05-09</a></h2>
+<p></p>
+<p id="timestamp">Generated at Friday, 09. May 2025 10:58AM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml MyOutput_HHBBTT_600459_cHHH01d0_TTF_test.yoda.gz
+  Doing checks for Wonho Jang.
+  Quick save for comparison. Substracted the momentum of all particles from the bjets that don't stem from H.
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-05-09_1/index.html" style="text-decoration:none;">MY_HHBBTT_ANALYSIS_2025-05-09_1</a></h2>
+<p></p>
+<p id="timestamp">Generated at Friday, 09. May 2025 11:03AM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml MyOutput_HHBBTT_600459_cHHH01d0_TTF_test.yoda.gz
+  Doing checks for Wonho Jang.
+  Quick save for comparison. Without substraction
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-05-09_2/index.html" style="text-decoration:none;">MY_HHBBTT_ANALYSIS_2025-05-09_2</a></h2>
+<p></p>
+<p id="timestamp">Generated at Friday, 09. May 2025 11:47AM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml MyOutput_HHBBTT_600459_cHHH01d0_FFF.yoda.gz:Title=SM
+  For Wonho Jang (Brian): plotting different configurations of m_bb, where the Momentum of all particles that don't stam from Higgs was substracted.
+  This time: Neutrinos: FALSE, Muons: FALSE, R = 0.4
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-05-09_3/index.html" style="text-decoration:none;">MY_HHBBTT_ANALYSIS_2025-05-09_3</a></h2>
+<p></p>
+<p id="timestamp">Generated at Friday, 09. May 2025 11:56AM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml MyOutput_HHBBTT_600459_cHHH01d0_FTF.yoda.gz:Title=SM
+  For Wonho Jang (Brian): plotting different configurations of m_bb, where the Momentum of all particles that don't stam from Higgs was substracted.
+  This time: Neutrinos: FALSE, Muons: TRUE, R = 0.4
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-05-09_4/index.html" style="text-decoration:none;">MY_HHBBTT_ANALYSIS_2025-05-09_4</a></h2>
+<p></p>
+<p id="timestamp">Generated at Friday, 09. May 2025 12:06PM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml MyOutput_HHBBTT_600459_cHHH01d0_TFF.yoda.gz:Title=SM
+  For Wonho Jang (Brian): plotting different configurations of m_bb, where the Momentum of all particles that don't stam from Higgs was substracted.
+  This time: Neutrinos: TRUE, Muons: FALSE, R = 0.4
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-05-09_5/index.html" style="text-decoration:none;">MY_HHBBTT_ANALYSIS_2025-05-09_5</a></h2>
+<p></p>
+<p id="timestamp">Generated at Friday, 09. May 2025 12:13PM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml MyOutput_HHBBTT_600459_cHHH01d0_TTF.yoda.gz:Title=SM
+  For Wonho Jang (Brian): plotting different configurations of m_bb, where the Momentum of all particles that don't stam from Higgs was substracted.
+  This time: Neutrinos: TRUE, Muons: TRUE, R = 0.4
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-05-09_6/index.html" style="text-decoration:none;">MY_HHBBTT_ANALYSIS_2025-05-09_6</a></h2>
+<p></p>
+<p id="timestamp">Generated at Friday, 09. May 2025 12:39PM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml MyOutput_HHBBTT_600459_cHHH01d0_TTF.yoda.gz:Title=SM
+  For Wonho Jang (Brian): plotting different configurations of m_bb, where the Momentum of all particles that don't stam from Higgs was substracted.
+  This time: Neutrinos: TRUE, Muons: TRUE, R = 0.2
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-05-09_7/index.html" style="text-decoration:none;">MY_HHBBTT_ANALYSIS_2025-05-09_7</a></h2>
+<p></p>
+<p id="timestamp">Generated at Friday, 09. May 2025 12:47PM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml MyOutput_HHBBTT_600459_cHHH01d0_TTF.yoda.gz:Title=SM
+  For Wonho Jang (Brian): plotting different configurations of m_bb, where the Momentum of all particles that don't stam from Higgs was substracted.
+  This time: Neutrinos: TRUE, Muons: TRUE, R = 0.6
+</pre></p>
+
+<p></p>
+<footer>
+</footer>
+
+</body>
+</html>

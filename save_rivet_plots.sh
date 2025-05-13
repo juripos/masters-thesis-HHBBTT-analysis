@@ -3,7 +3,7 @@
 #############################################################
 # procedure: y
 # check if exactly one argument is provided (which will be the discription of the new plots) y
-# copy the folder from rivet-plots to rivet-plots-saved y
+# copy the folder from rivet_plots to rivet_plots_saved y
 # rename it y
 # save that new name y
 # go to index html in old folder and copy line 49 bis 54 from index.html to tmp_fragment.html y
@@ -24,9 +24,9 @@ else
     echo "perfect: $1"
     
     # Set base paths and date
-    SRC_FOLDER="rivet-plots/MY_HHBBTT_ANALYSIS"
+    SRC_FOLDER="rivet_plots/MY_HHBBTT_ANALYSIS"
     DATE=$(date +%Y-%m-%d)
-    DEST_BASE="rivet-plots-saved/MY_HHBBTT_ANALYSIS_${DATE}"
+    DEST_BASE="rivet_plots_saved/MY_HHBBTT_ANALYSIS_${DATE}"
     DEST_FOLDER="$DEST_BASE"
     i=1
 
@@ -40,11 +40,11 @@ else
     cp -r "$SRC_FOLDER" "$DEST_FOLDER"
     echo "Copied to $DEST_FOLDER"
 
-    NEW_FOLDER_NAME="${DEST_FOLDER#rivet-plots-saved/}"
+    NEW_FOLDER_NAME="${DEST_FOLDER#rivet_plots_saved/}"
     echo "New folder name: $NEW_FOLDER_NAME"
 
     # store the respective content from the old index.html into a temporary file and modify it
-    sed -n '49,54p' rivet-plots/index.html > tmp_fragment.html
+    sed -n '49,54p' rivet_plots/index.html > tmp_fragment.html
     # insert a new line in the beginning
     sed -i '1i\\' tmp_fragment.html
     # remove the footer commands
@@ -58,17 +58,17 @@ else
     cat tmp_fragment.html
 
     # Modify the "master" index.html: Backup the original file and copy the content
-    cp rivet-plots-saved/index.html rivet-plots-saved/index.html.bak
+    cp rivet_plots_saved/index.html rivet_plots_saved/index.html.bak
     # Total number of lines in the file
-    TOTAL_LINES=$(wc -l < rivet-plots-saved/index.html)
+    TOTAL_LINES=$(wc -l < rivet_plots_saved/index.html)
     # Line number to insert before (7th from the end)
     INSERT_BEFORE_LINE=$(( TOTAL_LINES - 5 ))
     # Compose the new file
-    head -n $((INSERT_BEFORE_LINE - 1)) rivet-plots-saved/index.html > tmp_new_index.html
+    head -n $((INSERT_BEFORE_LINE - 1)) rivet_plots_saved/index.html > tmp_new_index.html
     cat tmp_fragment.html >> tmp_new_index.html
-    tail -n +$((INSERT_BEFORE_LINE)) rivet-plots-saved/index.html >> tmp_new_index.html
+    tail -n +$((INSERT_BEFORE_LINE)) rivet_plots_saved/index.html >> tmp_new_index.html
     # Replace the original file with the modified one
-    mv tmp_new_index.html rivet-plots-saved/index.html
+    mv tmp_new_index.html rivet_plots_saved/index.html
 
     rm tmp_fragment.html
 
