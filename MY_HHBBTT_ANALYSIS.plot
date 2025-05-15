@@ -22,7 +22,7 @@ Title=Ditau invariant mass spectrum ($\rightarrow m_H$)
 # XMinorTickMarks=0
 XLabel=$m_{\tau\tau}$ [GeV]
 LogY=0
-YLabel=$\text{d}\sigma/\text{d}m_{\tau\tau}$ [fb / GeV]
+YLabel=$\text{d}\sigma/\text{d}m_{\tau\tau}$ [a.u.]
 # LegendAnchor=upper left
 END PLOT
 
@@ -30,7 +30,7 @@ BEGIN PLOT /MY_HHBBTT_ANALYSIS/m_bb
 Title=Dibjet invariant mass spectrum ($\rightarrow m_H$)
 XLabel=$m_{bb}$ [GeV]
 LogY=0
-YLabel=$\text{d}\sigma/\text{d}m_{\tau\tau}$ [fb / GeV]
+YLabel=$\text{d}\sigma/\text{d}m_{\tau\tau}$ [a.u.]
 # LegendAnchor=upper left
 END PLOT
 
@@ -38,7 +38,7 @@ BEGIN PLOT /MY_HHBBTT_ANALYSIS/m_HH
 Title=Dihiggs invariant mass spectrum
 XLabel=$m_{HH}$ [GeV]
 LogY=0
-YLabel=$\text{d}\sigma/\text{d}m_{HH}$ [fb / GeV]
+YLabel=$\text{d}\sigma/\text{d}m_{HH}$ [a.u.]
 # LegendAnchor=upper left
 END PLOT
 

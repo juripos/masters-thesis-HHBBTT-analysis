@@ -14,5 +14,5 @@ fi
 rivet-build Rivet$arg1.so $arg1.cc
 # echo If it worked, the analysis name should appear again here: 
 # rivet --pwd --list-analyses | grep $arg1
-# echo
+echo
 # echo Done... :-\)

@@ -36,6 +36,7 @@ namespace Rivet {
     std::ofstream _outputCutflow;
     // Input file with the reweighting factors
     std::ifstream _reweightingInputFile;
+    doubles _reweightingInputValues;
     
     int _rawEventCount = 0;
     // Analysis Option INVISIBLES: whether to include invisible final state particles (neutrinos) or not
@@ -44,9 +45,10 @@ namespace Rivet {
     bool _includeMuonsInJets = false;
     // Analysis Option TRUEBH: whether to calculate with the real Higgs momentum instead of the invariant dibjet momentum
     bool _trueHFromBjet = false;
-    // Analysis Option MHHREWEIGHTING: whether apply weights or not. Designed for an m_HH based reweighting 
-    //                                 of the SM sample to some EFT sample.
+    // Analysis Option MHHREWEIGHTING: whether  to apply weights (bool) and to which sample (size_t). 
+    //                                 Designed for an m_HH based reweighting of the SM sample to some EFT sample.
     bool _mHHReweighting;
+    size_t _mHHReweightingNr;
     // Analysis Option IDNR: get the analyzed datasets identification number. 
     //                       Required for the output file naming: expect either "123456" or "123456_test"
     std::string _dataIdNr;
@@ -62,7 +64,9 @@ namespace Rivet {
       _includeInvisibles = getOption("INVISIBLES",true);
       _includeMuonsInJets = getOption("MUONS",true);
       _trueHFromBjet = getOption("TRUEBH",true);
-      _mHHReweighting = getOption("MHHREWEIGHTING",false);
+      _mHHReweightingNr = getOption<size_t>("MHHREWEIGHTING",0);
+      _mHHReweighting = _mHHReweightingNr;
+      _outputFileGeneral << "input check: reweightingBool: " << _mHHReweighting << ", reweightingNr: " << _mHHReweightingNr << std::endl;
       _dataIdNr = getOption("IDNR");
       if (_dataIdNr.empty()) {
         std::cerr << YELLOW "Error: " RESET "The analysis identification number was not provided." << std::endl;
@@ -76,14 +80,30 @@ namespace Rivet {
       std::stringstream _fileName;
       _fileName << "./plotting_outputs/plotting_output_" << _dataIdNr << ".csv";
       if (!_outputCSV.is_open()) _outputCSV.open(_fileName.str());
+      if (!(_outputFileGeneral.is_open() && _outputCutflow.is_open() && _outputCSV.is_open())) {
+        std::cerr << YELLOW "Error: " RESET "One of the files 'outputGeneral.txt', 'outputCutflow.txt' or '" << _fileName.str() << "' could not be opened." << std::endl;
+        std::exit(EXIT_FAILURE);
+      }
 
       // Open the reweighting input file, if applicable
+      // And check first if the current dataset is the SM (which schould always be the one that is reweighted)
+      if (_mHHReweighting && (_dataIdNr.substr(0, 6) != "600459")) {
+        std::cerr << YELLOW "Warning: " RESET "You tried to reweight a non SM sample." << std::endl;
+        std::cerr <<        "         "       "-> This will be ignored!" << std::endl;
+        _mHHReweighting = false;
+      }
       if (_mHHReweighting) {
         std::stringstream _inputFileName;
-        _inputFileName << "/home/fr/fr_jp342/my-hhbbtt-analysis-project/reweighting_inputs/" << _dataIdNr << ".txt" << std::endl;
+        _inputFileName << "/home/fr/fr_jp342/my-hhbbtt-analysis-project/reweighting_inputs/" << _mHHReweightingNr << ".txt";
         _reweightingInputFile.open(_inputFileName.str());
         if (!_reweightingInputFile.is_open()) {
           std::cerr << YELLOW "Error: " RESET "The reweighting input file could not be opened." << std::endl;
+          std::exit(EXIT_FAILURE);
+        }
+        // Reading the reweighting file to the std::vector<double> _reweightingInputValues
+        double i;
+        while ( _reweightingInputFile >> i ) {
+          _reweightingInputValues.push_back(i);
         }
       }
 
@@ -258,7 +278,8 @@ namespace Rivet {
         // Discard all events with too little bjets or #taus != 2
         if (!_cutflows->groupfillnext((taus.size() == 2) && (bjets.size() >= 2))) vetoEvent;  // "bb$\\tau\\tau$"
       }
-      
+
+
       // Ditau momentum
       FourMomentum mom_tautau = taus[0].mom() + taus[1].mom();
       // Ditau invariant mass
@@ -278,7 +299,6 @@ namespace Rivet {
 
         // 2nd option: Take the pair of bjets closets to the higgs mass:
         set_best_mass(bjets,mom_bb,m_bb);
-
       } else {
         // Retreive mom_bb and m_bb from the Higgs boson momentum
         mom_bb = higgs_from_bjets.momentum();
@@ -289,30 +309,22 @@ namespace Rivet {
       const double pT_HH = mom_HH.pt();
       FourMomenta mom_both_higgses = {mom_bb,mom_tautau};
       mom_both_higgses = sortByPt(mom_both_higgses);
-            
+
+
       // reweighting
       double _reweightingConst = 1.;
-      // _h["m_HH"].binning().edges<0>();
-      // _h["m_HH"].binning().axis<0>().edges();  // is the same as the line above, but this one includes overflow bins (-inf,0,20,40,...,1160,1180,1200,inf)
-      
       if (_mHHReweighting) {
-
         // Set the reweighting factor based on the value of m_HH
         doubles _histogramEdges = _h["m_HH"].binning().edges<0>();
-        double _currentValue;
         auto _it_edges = _histogramEdges.begin();
-        for ( ; _it_edges+1 != _histogramEdges.end(); ++_it_edges) {
-          // the following is not correct yet!!!! See the general output file.
-          _reweightingInputFile >> _currentValue;
-          _outputFileGeneral << _currentValue << " ";
-          // if (*_it_edges <= m_HH && m_HH <= *(_it_edges+1)) {
-          //   _reweightingConst = _currentValue;
-          //   break;
-          //   _outputFileGeneral << "reweighting ckeck: const: " << _reweightingConst << ", m_HH: " << m_HH << ", LEdge: " << *_it_edges << ", HEdge: " << *(_it_edges+1) << std::endl;
-          // }
+        auto _it_values = _reweightingInputValues.begin();
+        for ( ; _it_edges+1 != _histogramEdges.end(); ++_it_edges, ++_it_values) {
+          if ((*_it_edges <= m_HH) && (m_HH <= *(_it_edges+1))) {
+            _reweightingConst = *_it_values;
+            _outputFileGeneral << "reweighting ckeck: const: " << _reweightingConst << ", m_HH: " << m_HH << ", LEdge: " << *_it_edges << ", HEdge: " << *(_it_edges+1) << std::endl;
+            break;
+          }
         }
-        _outputFileGeneral << std::endl;
-
       }
       
       

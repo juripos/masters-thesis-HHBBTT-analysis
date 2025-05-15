@@ -1,0 +1,75 @@
+#!/bin/bash
+
+### example: ################################
+# rivet-mkhtml MyOutput_TRUEHH_600459.yoda.gz:"Title=SM" MyOutput_TRUEHH_602744.yoda.gz:"Title=cgghh0p5"
+#############################################
+
+### The corresponding jO names are: #########
+# local_jO_600459_cHHH01d0     # 0
+# local_jO_602744_cgghh0p5     # 1
+# local_jO_602745_cgghh1p0     # 2
+# local_jO_602746_cgghhm0p5    # 3
+# local_jO_602747_ctthh0p5     # 4
+# local_jO_602748_ctthh1p0     # 5
+# local_jO_602749_ctthhm0p5    # 6
+#############################################
+
+### Inputs: #################################
+# $1:  Reference numbers that should be plotted 
+#      (usually just one: e.g. 5 to plot the 602748 histograms together with the respective reweighted SM histograms)
+#############################################
+
+# Save the default plot file
+# mv MY_HHBBTT_ANALYSIS.plot MY_HHBBTT_ANALYSIS.plot.bak
+# python generate_plot_file.py "$1"
+
+identifier0="600459_cHHH01d0"
+identifier1="602744_cgghh0p5"
+identifier2="602745_cgghh1p0"
+identifier3="602746_cgghhm0p5"
+identifier4="602747_ctthh0p5"
+identifier5="602748_ctthh1p0"
+identifier6="602749_ctthhm0p5"
+# Store the first input in a regular variable
+input1="$1"
+# Define file names (can be .yoda or .yoda.gz)
+# e.g. FILES=("MyOutput_HHBBTT_600459_cHHH01d0_TTT.yoda.gz" "MyOutput_HHBBTT_602745_cgghh1p0_TTT.yoda.gz")
+FILES=()
+# Define corresponding titles
+# e.g. TITLES=("SM" "cgghh1p0")
+TITLES=()
+for (( i=0; i<${#input1}; i++ )); do
+    char="${input1:$i:1}"
+    id="identifier"$char
+    if [ "$char" = "0" ]; then
+        FILES+=("MyOutput_HHBBTT_${!id}_TTT.yoda.gz")
+        TITLES+=("SM")
+    else
+        FILES+=("MyOutput_HHBBTT_${identifier0}_TTT_${!id%%_*}.yoda.gz")
+        TITLES+=("SM_rw_${!id##*_}")
+        FILES+=("MyOutput_HHBBTT_${!id}_TTT.yoda.gz")
+        TITLES+=("${!id##*_}")
+    fi
+done
+echo "${FILES[@]}"
+echo "${TITLES[@]}"
+
+# Check that the number of files matches the number of titles
+if [ "${#FILES[@]}" -ne "${#TITLES[@]}" ]; then
+    echo "Error: The number of files and titles does not match."
+    echo "Skipping rivet-mkhtml..."
+else
+    # Construct rivet-mkhtml command arguments
+    ARGS=()
+    for i in "${!FILES[@]}"; do
+        ARGS+=(${FILES[$i]}:"Title=${TITLES[$i]}")
+    done
+
+    # Run the command
+    rivet-mkhtml -o "rivet_plots" ${ARGS[@]}
+fi
+
+# copy the default plot file back in place
+# mv MY_HHBBTT_ANALYSIS.plot.bak MY_HHBBTT_ANALYSIS.plot
+
+echo Done.

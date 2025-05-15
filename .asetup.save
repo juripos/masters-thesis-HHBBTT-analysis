@@ -44,9 +44,7 @@ if [ -z "${FC:+x}" ]; then
     [[ -z "$FC" ]] && unset FC
 fi
 export CMAKE_NO_VERBOSE="1"
-if [ -z "${CMAKE_BUILD_PARALLEL_LEVEL:+x}" ]; then
-    export CMAKE_BUILD_PARALLEL_LEVEL="64"
-fi
+export CMAKE_BUILD_PARALLEL_LEVEL="64"
 type lsetup &>/dev/null
 if [ $? -ne 0 ]; then
    if [ -z "$ATLAS_LOCAL_ROOT_BASE" ]; then
@@ -58,7 +56,7 @@ if [ $? -ne 0 ]; then
    source ${ATLAS_LOCAL_ROOT_BASE}/user/atlasLocalSetup.sh --quiet
 fi
 source $ATLAS_LOCAL_ROOT_BASE/packageSetups/localSetup.sh --quiet "cmake 3.29.5"
-export FRONTIER_LOG_LEVEL="warning"
+export FRONTIER_SERVER="(serverurl=http://atlasfrontier-ai.cern.ch:8000/atlr)(proxyurl=http://atlasbpfrontier.cern.ch:3127)(proxyurl=http://atlasbpfrontier.fnal.gov:3127)"
 export ATLAS_POOLCOND_PATH="/cvmfs/atlas-condb.cern.ch/repo/conditions"
 export ATLAS_DB_AREA="/cvmfs/atlas.cern.ch/repo/sw/database"
 export DBRELEASE_OVERRIDE="current"
