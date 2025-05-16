@@ -12,6 +12,7 @@ _outputCutflow.txt
 *.so
 trashbin/
 plotting_outputs/
+athena_output/
 reweighting_inputs/
 rivet_plots/
 rivet_plots_export/

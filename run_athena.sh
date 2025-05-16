@@ -1,0 +1,59 @@
+#!/bin/bash
+
+### example command: ########################
+# athena local_jO_602744_cgghh0p5.py > athena_output/terminal_out_602744.log 2>&1 &
+#############################################
+
+### The corresponding jO names are: #########
+# local_jO_600459_cHHH01d0     # 0
+# local_jO_602744_cgghh0p5     # 1
+# local_jO_602745_cgghh1p0     # 2
+# local_jO_602746_cgghhm0p5    # 3
+# local_jO_602747_ctthh0p5     # 4
+# local_jO_602748_ctthh1p0     # 5
+# local_jO_602749_ctthhm0p5    # 6
+#############################################
+
+### Inputs: #################################
+# $1:  Reference numbers that should be executed (e.g. 0123456 to execute all)
+#############################################
+
+### Handling: ###############################
+# jobs            display running jobs
+# fg %1           bring 1st job in foreground
+# kill -TERM %1   to kill the 1st job
+#############################################
+
+identifier0="600459_cHHH01d0"
+identifier1="602744_cgghh0p5"
+identifier2="602745_cgghh1p0"
+identifier3="602746_cgghhm0p5"
+identifier4="602747_ctthh0p5"
+identifier5="602748_ctthh1p0"
+identifier6="602749_ctthhm0p5"
+# Store the first input in a regular variable
+input1="$1"
+
+JOBS=()
+OUTPUTS=()
+for (( i=0; i<${#input1}; i++ )); do
+    char="${input1:$i:1}"
+    id="identifier"$char
+    JOBS+=("local_jO_${!id}.py")
+    OUTPUTS+=("athena_output/terminal_out_${!id%%_*}.log")
+done
+echo "${JOBS[@]}"
+echo "${OUTPUTS[@]}"
+
+# Check that the arrays are the same length
+if [ "${#JOBS[@]}" -ne "${#OUTPUTS[@]}" ]; then
+    echo "Error: Arrays are not the same length!"
+else
+    # Iterate using indices
+    for ((i=0; i<${#JOBS[@]}; i++)); do
+        # echo ${JOBS[i]} > ${OUTPUTS[i]} 2>&1 &
+        athena ${JOBS[i]} > ${OUTPUTS[i]} 2>&1 &
+    done
+fi
+
+# wait

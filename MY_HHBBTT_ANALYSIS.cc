@@ -66,7 +66,6 @@ namespace Rivet {
       _trueHFromBjet = getOption("TRUEBH",true);
       _mHHReweightingNr = getOption<size_t>("MHHREWEIGHTING",0);
       _mHHReweighting = _mHHReweightingNr;
-      _outputFileGeneral << "input check: reweightingBool: " << _mHHReweighting << ", reweightingNr: " << _mHHReweightingNr << std::endl;
       _dataIdNr = getOption("IDNR");
       if (_dataIdNr.empty()) {
         std::cerr << YELLOW "Error: " RESET "The analysis identification number was not provided." << std::endl;
@@ -164,7 +163,7 @@ namespace Rivet {
       book(_h["pT_HH"],               "pT_HH",  60,   0., 200.);
       book(_h["pT_H_lead"],       "pT_H_lead",  60,   0., 500.);
       book(_h["pT_H_sublead"], "pT_H_sublead",  60,   0., 500.);
-      book(_h["n_Jet"],               "n_Jet",  251, -0.5, 250.5);
+      book(_h["n_Jet"],               "n_Jet",  26, -0.5, 25.5);
 
     }
 
@@ -314,6 +313,7 @@ namespace Rivet {
       // reweighting
       double _reweightingConst = 1.;
       if (_mHHReweighting) {
+        _h["m_HH"].binning().axis<0>().edges();
         // Set the reweighting factor based on the value of m_HH
         doubles _histogramEdges = _h["m_HH"].binning().edges<0>();
         auto _it_edges = _histogramEdges.begin();
@@ -352,8 +352,17 @@ namespace Rivet {
 
     /// Normalise histograms etc., after the run
     void finalize() {
-      _outputCSV << "crossSection() / femtobarn  / sumOfWeights() = " << crossSection() / femtobarn  / sumOfWeights() << std::endl;
+      _outputCSV << "crossSection()" <<sumOfWeights() << std::endl;
+      _outputCSV << "sumOfWeights() = " << crossSection() << std::endl;
       normalize(_h, 1.);
+
+      if (_outputFileGeneral.is_open()) {
+        for (const auto& [histo_name, histo_] : _h) {
+          std::stringstream integral_name;
+          integral_name ;
+          _outputCSV << histo_name << "_integral " << histo_->integral() << std::endl;
+        }
+      }
 
       _cutflows->binAt("Taus")->normalizeFirst(_rawEventCount);
       _cutflows->binAt("Bjets")->normalizeFirst(_rawEventCount);

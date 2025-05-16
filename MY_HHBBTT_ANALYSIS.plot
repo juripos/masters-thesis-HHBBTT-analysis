@@ -40,6 +40,9 @@ XLabel=$m_{HH}$ [GeV]
 LogY=0
 YLabel=$\text{d}\sigma/\text{d}m_{HH}$ [a.u.]
 # LegendAnchor=upper left
+IncludeOverflows=1
+OverflowWidthFrac=1
+UnderflowWidthFrac=1
 END PLOT
 
 BEGIN TEXT /MY_HHBBTT_ANALYSIS/* logo
@@ -49,3 +52,6 @@ YPos=0.81
 # FontSize=14
 END TEXT
 
+# BEGIN PLOT /MY_HHBBTT_ANALYSIS/*
+# IncludeOverflows=1
+# END PLOT

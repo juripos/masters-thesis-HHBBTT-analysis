@@ -7,7 +7,7 @@ for key in list(ratio0_yvals.keys())[1:]:
     with open("reweighting_inputs/" + fileNr + ".txt", "w") as o:
         for value in ratio0_yvals[key]:
             if value is np.nan:
-                value = 1.
+                # value = 1.
                 nan_counter += 1
             o.write( str(value)+"\n" )
             

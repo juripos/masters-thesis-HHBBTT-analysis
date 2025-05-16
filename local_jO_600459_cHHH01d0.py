@@ -18,7 +18,7 @@ rivet = Rivet_i()
 import os
 rivet.AnalysisPath = os.environ['PWD']
 
-reweightingNr = "602749"  # set 0 for no reweighting
+reweightingNr = "0"  # set 0 for no reweighting
 analysis_name = 'MY_HHBBTT_ANALYSIS:INVISIBLES=TRUE:MUONS=TRUE:TRUEBH=TRUE:MHHREWEIGHTING='+reweightingNr+':IDNR=600459'
 if _test:
     analysis_name += '_test'
@@ -28,7 +28,7 @@ output_name = 'MyOutput_HHBBTT_600459_cHHH01d0_'
 output_name += "T" if  (analysis_name.find("INVISIBLES=TRUE") != -1) else "F"  # .find() returns -1 if the pattern was not found
 output_name += "T" if  (analysis_name.find("MUONS=TRUE") != -1) else "F"  # .find() returns -1 if the pattern was not found
 output_name += "T" if  (analysis_name.find("TRUEBH=TRUE") != -1) else "F"  # .find() returns -1 if the pattern was not found
-if (analysis_name.find("MHHREWEIGHTING=") and (reweightingNr != 0)) :
+if (analysis_name.find("MHHREWEIGHTING=") and (reweightingNr != "0")) :
     output_name += "_" + reweightingNr
 if _test:
     output_name += "_test.yoda.gz"

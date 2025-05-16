@@ -62,7 +62,7 @@ else
     done
 
     # Run the command
-    rivet-mkhtml -o "rivet_plots" ${ARGS[@]}
+    rivet-mkhtml -o "rivet_plots" --overflow --underflow ${ARGS[@]}
 fi
 
 # copy the default plot file back in place

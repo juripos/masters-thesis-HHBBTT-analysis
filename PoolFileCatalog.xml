@@ -86,4 +86,18 @@
     <logical/>
   </File>
 
+  <File ID="755A4C72-F542-5448-BE83-2AD251CA851C">
+    <physical>
+      <pfn filetype="ROOT_All" name="/home/fr/fr_jp342/events/mc15_13TeV.602746.PhPy8EG_PDF4LHC15_HHbbttHadHad_HEFT_cgghhm0p5.evgen.EVNT.e8276/EVNT.35433712._000001.pool.root.1"/>
+    </physical>
+    <logical/>
+  </File>
+
+  <File ID="994F9CDE-7B49-B047-8EE5-E312034502BE">
+    <physical>
+      <pfn filetype="ROOT_All" name="/home/fr/fr_jp342/events/mc15_13TeV.602746.PhPy8EG_PDF4LHC15_HHbbttHadHad_HEFT_cgghhm0p5.evgen.EVNT.e8276/EVNT.35433712._000002.pool.root.1"/>
+    </physical>
+    <logical/>
+  </File>
+
 </POOLFILECATALOG>
