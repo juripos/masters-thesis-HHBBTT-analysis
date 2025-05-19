@@ -39,10 +39,12 @@ Title=Dihiggs invariant mass spectrum
 XLabel=$m_{HH}$ [GeV]
 LogY=0
 YLabel=$\text{d}\sigma/\text{d}m_{HH}$ [a.u.]
+XMin=0
+XMax=1300
 # LegendAnchor=upper left
-IncludeOverflows=1
-OverflowWidthFrac=1
-UnderflowWidthFrac=1
+# IncludeOverflows=1
+# OverflowWidthFrac=1
+# UnderflowWidthFrac=1
 END PLOT
 
 BEGIN TEXT /MY_HHBBTT_ANALYSIS/* logo

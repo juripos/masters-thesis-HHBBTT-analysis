@@ -17,6 +17,14 @@
 # (or maby 6th last, its in any case tested to be in the right place) y
 #############################################################
 
+#############################################################
+# input:      "Description of the new plots.\n  This part will apear in a new line."
+#
+# output:     Plots will be copied and the input added to the index.html.
+#             Also, index.html.bak is stored from the former version of index.html. (Could create a script that undoes the last saving process)
+#             Lastly, a dummy file called saved.tmp is created such that one knows the current plots have been saved.
+#############################################################
+
 
 if [ "$#" -ne 1 ]; then
     echo "Error: Exactly one argument required!"
@@ -40,6 +48,7 @@ else
     cp -r "$SRC_FOLDER" "$DEST_FOLDER"
     echo "Copied to $DEST_FOLDER"
 
+    # new folder name to be inserted in the index.html in rivet_plots_saved
     NEW_FOLDER_NAME="${DEST_FOLDER#rivet_plots_saved/}"
     echo "New folder name: $NEW_FOLDER_NAME"
 
@@ -55,6 +64,7 @@ else
     # replace the old name by the new name 
     sed -i "s/MY_HHBBTT_ANALYSIS/$NEW_FOLDER_NAME/g" tmp_fragment.html
 
+    # the new lines are diplayed in the standard output.
     cat tmp_fragment.html
 
     # Modify the "master" index.html: Backup the original file and copy the content
@@ -71,5 +81,8 @@ else
     mv tmp_new_index.html rivet_plots_saved/index.html
 
     rm tmp_fragment.html
+
+    # create a dummy file that indicates the plos have been saved
+    echo "Plots have been saved" > rivet_plots/saved.tmp
 
 fi

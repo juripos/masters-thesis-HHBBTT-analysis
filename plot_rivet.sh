@@ -29,14 +29,18 @@ identifier3="602746_cgghhm0p5"
 identifier4="602747_ctthh0p5"
 identifier5="602748_ctthh1p0"
 identifier6="602749_ctthhm0p5"
+
 # Store the first input in a regular variable
 input1="$1"
+
 # Define file names (can be .yoda or .yoda.gz)
 # e.g. FILES=("MyOutput_HHBBTT_600459_cHHH01d0_TTT.yoda.gz" "MyOutput_HHBBTT_602745_cgghh1p0_TTT.yoda.gz")
 FILES=()
+
 # Define corresponding titles
 # e.g. TITLES=("SM" "cgghh1p0")
 TITLES=()
+
 for (( i=0; i<${#input1}; i++ )); do
     char="${input1:$i:1}"
     id="identifier"$char
@@ -62,7 +66,7 @@ else
     done
 
     # Run the command
-    rivet-mkhtml -o "rivet_plots" --overflow --underflow ${ARGS[@]}
+    rivet-mkhtml -o "rivet_plots" ${ARGS[@]}
 fi
 
 # copy the default plot file back in place

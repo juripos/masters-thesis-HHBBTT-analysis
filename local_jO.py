@@ -18,7 +18,7 @@ rivet = Rivet_i()
 import os
 rivet.AnalysisPath = os.environ['PWD']
 
-analysis_name = 'MY_HHBBTT_ANALYSIS:INVISIBLES=TRUE:MUONS=TRUE:TRUEBH=TRUE:MHHREWEIGHTING=TRUE:IDNR=602745'
+analysis_name = 'MY_HHBBTT_ANALYSIS:INVISIBLES=TRUE:MUONS=TRUE:TRUEBH=TRUE:MHHREWEIGHTING=0:IDNR=602745'
 if _test:
     analysis_name += '_test'
 rivet.Analyses += [ analysis_name ]
