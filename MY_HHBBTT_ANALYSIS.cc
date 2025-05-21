@@ -155,20 +155,20 @@ namespace Rivet {
       book(_cutflows, cfheaders, {cfnames_Taus, _trueHFromBjet ? cfnames_Bjets_trueH : cfnames_Bjets});
 
       // Book histograms
-      /// @todo book more histograms
+      /// @note The first and last bins are reserved as overflow bin
       // book(_h["HT_jets"],       "HT_jets", 100,   0., 1000.);
       book(_h["m_tautau"],         "m_tautau",  60,  _includeInvisibles ? 115. : 0., _includeInvisibles ? 135. : 250);
       book(_h["m_bb"],                 "m_bb",  60,   _trueHFromBjet ? 115. : 0., _trueHFromBjet ? 135. : 250);
-      book(_h["m_HH"],                 "m_HH",  {-1./0., 0.0, 20.0, 40.0, 60.0, 80.0, 100.0, 120.0, 140.0, 160.0, 180.0, 200.0, 220.0, 240.0, 260.0, 280.0, 300.0, 320.0, 340.0, 360.0, 380.0, 400.0, 420.0, 440.0, 460.0, 480.0, 500.0, 520.0, 540.0, 560.0, 580.0, 600.0, 620.0, 640.0, 660.0, 680.0, 700.0, 720.0, 740.0, 760.0, 780.0, 800.0, 820.0, 840.0, 860.0, 880.0, 900.0, 920.0, 940.0, 960.0, 980.0, 1000.0, 1020.0, 1040.0, 1060.0, 1080.0, 1100.0, 1120.0, 1140.0, 1160.0, 1180.0, 1200.0, 1./0.});
-      book(_h["pT_HH"],               "pT_HH",  {-1./0., 0.0, 3.333333, 6.666667, 10.0, 13.33333, 16.66667, 20.0, 23.33333, 26.66667, 30.0, 33.33333, 36.66667, 40.0, 43.33333, 46.66667, 50.0, 53.33333, 56.66667, 60.0, 63.33333, 66.66667, 70.0, 73.33333, 76.66667, 80.0, 83.33333, 86.66667, 90.0, 93.33333, 96.66667, 100.0, 103.3333, 106.6667, 110.0, 113.3333, 116.6667, 120.0, 123.3333, 126.6667, 130.0, 133.3333, 136.6667, 140.0, 143.3333, 146.6667, 150.0, 153.3333, 156.6667, 160.0, 163.3333, 166.6667, 170.0, 173.3333, 176.6667, 180.0, 183.3333, 186.6667, 190.0, 193.3333, 196.6667, 200.0, 1./0.});
-      book(_h["pT_H_lead"],       "pT_H_lead",  {-1./0., 0.0, 8.333333, 16.66667, 25.0, 33.33333, 41.66667, 50.0, 58.33333, 66.66667, 75.0, 83.33333, 91.66667, 100.0, 108.3333, 116.6667, 125.0, 133.3333, 141.6667, 150.0, 158.3333, 166.6667, 175.0, 183.3333, 191.6667, 200.0, 208.3333, 216.6667, 225.0, 233.3333, 241.6667, 250.0, 258.3333, 266.6667, 275.0, 283.3333, 291.6667, 300.0, 308.3333, 316.6667, 325.0, 333.3333, 341.6667, 350.0, 358.3333, 366.6667, 375.0, 383.3333, 391.6667, 400.0, 408.3333, 416.6667, 425.0, 433.3333, 441.6667, 450.0, 458.3333, 466.6667, 475.0, 483.3333, 491.6667, 500.0, 1./0.});
-      book(_h["pT_H_sublead"], "pT_H_sublead",  {-1./0., 0.0, 8.333333, 16.66667, 25.0, 33.33333, 41.66667, 50.0, 58.33333, 66.66667, 75.0, 83.33333, 91.66667, 100.0, 108.3333, 116.6667, 125.0, 133.3333, 141.6667, 150.0, 158.3333, 166.6667, 175.0, 183.3333, 191.6667, 200.0, 208.3333, 216.6667, 225.0, 233.3333, 241.6667, 250.0, 258.3333, 266.6667, 275.0, 283.3333, 291.6667, 300.0, 308.3333, 316.6667, 325.0, 333.3333, 341.6667, 350.0, 358.3333, 366.6667, 375.0, 383.3333, 391.6667, 400.0, 408.3333, 416.6667, 425.0, 433.3333, 441.6667, 450.0, 458.3333, 466.6667, 475.0, 483.3333, 491.6667, 500.0, 1./0.});
-      book(_h["n_Jet"],               "n_Jet",  {-1./0., -0.5, 0.5, 1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5, 8.5, 9.5, 10.5, 11.5, 12.5, 13.5, 14.5, 15.5, 16.5, 17.5, 18.5, 19.5, 20.5, 21.5, 22.5, 23.5, 24.5, 25.5, 1./0.});
-      // book(_h["m_HH"],                 "m_HH",  60,   0., 1200.);
-      // book(_h["pT_HH"],               "pT_HH",  60,   0., 200.);
-      // book(_h["pT_H_lead"],       "pT_H_lead",  60,   0., 500.);
-      // book(_h["pT_H_sublead"], "pT_H_sublead",  60,   0., 500.);
-      // book(_h["n_Jet"],               "n_Jet",  26, -0.5, 25.5);
+      book(_h["m_HH"],                 "m_HH",  60,   0., 1200.);
+      book(_h["pT_HH"],               "pT_HH",  60,   0., 200.);
+      book(_h["pT_H_lead"],       "pT_H_lead",  60,   0., 500.);
+      book(_h["pT_H_sublead"], "pT_H_sublead",  60,   0., 500.);
+      book(_h["n_Jet"],               "n_Jet",  26, -0.5, 25.5);
+      // book(_h["m_HH"],                 "m_HH",  {-1./0., 0.0, 20.0, 40.0, 60.0, 80.0, 100.0, 120.0, 140.0, 160.0, 180.0, 200.0, 220.0, 240.0, 260.0, 280.0, 300.0, 320.0, 340.0, 360.0, 380.0, 400.0, 420.0, 440.0, 460.0, 480.0, 500.0, 520.0, 540.0, 560.0, 580.0, 600.0, 620.0, 640.0, 660.0, 680.0, 700.0, 720.0, 740.0, 760.0, 780.0, 800.0, 820.0, 840.0, 860.0, 880.0, 900.0, 920.0, 940.0, 960.0, 980.0, 1000.0, 1020.0, 1040.0, 1060.0, 1080.0, 1100.0, 1120.0, 1140.0, 1160.0, 1180.0, 1200.0, 1./0.});
+      // book(_h["pT_HH"],               "pT_HH",  {-1./0., 0.0, 3.333333, 6.666667, 10.0, 13.33333, 16.66667, 20.0, 23.33333, 26.66667, 30.0, 33.33333, 36.66667, 40.0, 43.33333, 46.66667, 50.0, 53.33333, 56.66667, 60.0, 63.33333, 66.66667, 70.0, 73.33333, 76.66667, 80.0, 83.33333, 86.66667, 90.0, 93.33333, 96.66667, 100.0, 103.3333, 106.6667, 110.0, 113.3333, 116.6667, 120.0, 123.3333, 126.6667, 130.0, 133.3333, 136.6667, 140.0, 143.3333, 146.6667, 150.0, 153.3333, 156.6667, 160.0, 163.3333, 166.6667, 170.0, 173.3333, 176.6667, 180.0, 183.3333, 186.6667, 190.0, 193.3333, 196.6667, 200.0, 1./0.});
+      // book(_h["pT_H_lead"],       "pT_H_lead",  {-1./0., 0.0, 8.333333, 16.66667, 25.0, 33.33333, 41.66667, 50.0, 58.33333, 66.66667, 75.0, 83.33333, 91.66667, 100.0, 108.3333, 116.6667, 125.0, 133.3333, 141.6667, 150.0, 158.3333, 166.6667, 175.0, 183.3333, 191.6667, 200.0, 208.3333, 216.6667, 225.0, 233.3333, 241.6667, 250.0, 258.3333, 266.6667, 275.0, 283.3333, 291.6667, 300.0, 308.3333, 316.6667, 325.0, 333.3333, 341.6667, 350.0, 358.3333, 366.6667, 375.0, 383.3333, 391.6667, 400.0, 408.3333, 416.6667, 425.0, 433.3333, 441.6667, 450.0, 458.3333, 466.6667, 475.0, 483.3333, 491.6667, 500.0, 1./0.});
+      // book(_h["pT_H_sublead"], "pT_H_sublead",  {-1./0., 0.0, 8.333333, 16.66667, 25.0, 33.33333, 41.66667, 50.0, 58.33333, 66.66667, 75.0, 83.33333, 91.66667, 100.0, 108.3333, 116.6667, 125.0, 133.3333, 141.6667, 150.0, 158.3333, 166.6667, 175.0, 183.3333, 191.6667, 200.0, 208.3333, 216.6667, 225.0, 233.3333, 241.6667, 250.0, 258.3333, 266.6667, 275.0, 283.3333, 291.6667, 300.0, 308.3333, 316.6667, 325.0, 333.3333, 341.6667, 350.0, 358.3333, 366.6667, 375.0, 383.3333, 391.6667, 400.0, 408.3333, 416.6667, 425.0, 433.3333, 441.6667, 450.0, 458.3333, 466.6667, 475.0, 483.3333, 491.6667, 500.0, 1./0.});
+      // book(_h["n_Jet"],               "n_Jet",  {-1./0., -0.5, 0.5, 1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5, 8.5, 9.5, 10.5, 11.5, 12.5, 13.5, 14.5, 15.5, 16.5, 17.5, 18.5, 19.5, 20.5, 21.5, 22.5, 23.5, 24.5, 25.5, 1./0.});
 
     }
 
@@ -318,7 +318,8 @@ namespace Rivet {
       // reweighting
       double _reweightingConst = 1.;
       if (_mHHReweighting) {
-        // _h["m_HH"].binning().axis<0>().edges();
+        // _h["m_HH"].binning().edges<0>();  // w/o overflow bin
+        // _h["m_HH"].binning().axis<0>().edges();  // w overflow bin
         // Set the reweighting factor based on the value of m_HH
         doubles _histogramEdges = _h["m_HH"].binning().edges<0>();
         _outputFileGeneral << "reweighting, histogram edges (check if infties are there!): " << _histogramEdges << std::endl;
@@ -332,20 +333,85 @@ namespace Rivet {
           }
         }
       }
-      
-      
+
+
       // Fill the histograms with the two single Higgs boson masses and the mass of the dihiggs system; in GeV
-      _h["m_bb"]->fill(m_bb/GeV, _reweightingConst);
-      _h["m_tautau"]->fill(m_tautau/GeV, _reweightingConst);
-      _h["m_HH"]->fill(m_HH/GeV, _reweightingConst);
+      // Handeling also the overflow bins, which are written simply to the first and last bin of each histogram.
+      doubles _histogramEdges = _h["m_bb"].binning().edges<0>();
+      if ( m_bb >= _histogramEdges[-2]) {
+        _h["m_bb"]->fill(_histogramEdges[-2]+(_histogramEdges[-1]-_histogramEdges[-2])/2, _reweightingConst);
+      } else if ( m_bb <= _histogramEdges[1] ) {
+        _h["m_bb"]->fill(_histogramEdges[0]+(_histogramEdges[1]-_histogramEdges[0])/2, _reweightingConst);
+      } else {
+        _h["m_bb"]->fill(m_bb/GeV, _reweightingConst);
+      }
+
+
+      _histogramEdges = _h["m_tautau"].binning().edges<0>();
+      if ( m_tautau >= _histogramEdges[-2]) {
+        _h["m_tautau"]->fill(_histogramEdges[-2]+(_histogramEdges[-1]-_histogramEdges[-2])/2, _reweightingConst);
+      } else if ( m_tautau <= _histogramEdges[1] ) {
+        _h["m_tautau"]->fill(_histogramEdges[0]+(_histogramEdges[1]-_histogramEdges[0])/2, _reweightingConst);
+      } else {
+        _h["m_tautau"]->fill(m_tautau/GeV, _reweightingConst);
+      }
+
+
+      _histogramEdges = _h["m_HH"].binning().edges<0>();
+      if ( m_HH >= _histogramEdges[-2]) {
+        _h["m_HH"]->fill(_histogramEdges[-2]+(_histogramEdges[-1]-_histogramEdges[-2])/2, _reweightingConst);
+      } else if ( m_HH <= _histogramEdges[1] ) {
+        _h["m_HH"]->fill(_histogramEdges[0]+(_histogramEdges[1]-_histogramEdges[0])/2, _reweightingConst);
+      } else {
+        _h["m_HH"]->fill(m_HH/GeV, _reweightingConst);
+      }
+
+
       // pT_HH
+      _histogramEdges = _h["pT_HH"].binning().edges<0>();
+      if ( pT_HH >= _histogramEdges[-2]) {
+        _h["pT_HH"]->fill(_histogramEdges[-2]+(_histogramEdges[-1]-_histogramEdges[-2])/2, _reweightingConst);
+      } else if ( pT_HH <= _histogramEdges[1] ) {
+        _h["pT_HH"]->fill(_histogramEdges[0]+(_histogramEdges[1]-_histogramEdges[0])/2, _reweightingConst);
+      } else {
+        _h["pT_HH"]->fill(pT_HH/GeV, _reweightingConst);
+      }
+      
+      
       // pT_H_lead
+      _histogramEdges = _h["pT_H_lead"].binning().edges<0>();
+      if ( mom_both_higgses[0].pt()/GeV >= _histogramEdges[-2]) {
+        _h["pT_H_lead"]->fill(_histogramEdges[-2]+(_histogramEdges[-1]-_histogramEdges[-2])/2, _reweightingConst);
+      } else if ( mom_both_higgses[0].pt()/GeV <= _histogramEdges[1] ) {
+        _h["pT_H_lead"]->fill(_histogramEdges[-2]+(_histogramEdges[1]-_histogramEdges[0])/2, _reweightingConst);
+      } else {
+        _h["pT_H_lead"]->fill(mom_both_higgses[0].pt()/GeV, _reweightingConst);
+      }
+      
+      
       // pT_H_sublead
+      _histogramEdges = _h["pT_H_sublead"].binning().edges<0>();
+      if ( mom_both_higgses[1].pt()/GeV >= _histogramEdges[-2]) {
+        _h["pT_H_sublead"]->fill(_histogramEdges[-2]+(_histogramEdges[-1]-_histogramEdges[-2])/2, _reweightingConst);
+      } else if ( mom_both_higgses[1].pt()/GeV <= _histogramEdges[1] ) {
+        _h["pT_H_sublead"]->fill(_histogramEdges[-2]+(_histogramEdges[1]-_histogramEdges[0])/2, _reweightingConst);
+      } else {
+        _h["pT_H_sublead"]->fill(mom_both_higgses[1].pt()/GeV, _reweightingConst);
+      }
+      
+      
       // n_Jet > 30GeV (gegen soft divergenz)
-      _h["pT_HH"]->fill(pT_HH/GeV, _reweightingConst);
-      _h["pT_H_lead"]->fill(mom_both_higgses[0].pt()/GeV, _reweightingConst);
-      _h["pT_H_sublead"]->fill(mom_both_higgses[1].pt()/GeV, _reweightingConst);
-      _h["n_Jet"]->fill(select(jets,Cuts::pT > 30*GeV).size(), _reweightingConst);
+      size_t nr_jets_gtr30GeV = select(jets,Cuts::pT > 30*GeV).size();
+      _histogramEdges = _h["n_Jet"].binning().edges<0>();
+      if ( nr_jets_gtr30GeV >= _histogramEdges[-2]) {
+        _h["n_Jet"]->fill(_histogramEdges[-2]+(_histogramEdges[-1]-_histogramEdges[-2])/2, _reweightingConst);
+      } else if ( nr_jets_gtr30GeV <= _histogramEdges[1] ) {
+        _h["n_Jet"]->fill(_histogramEdges[-2]+(_histogramEdges[1]-_histogramEdges[0])/2, _reweightingConst);
+      } else {
+        _h["n_Jet"]->fill(nr_jets_gtr30GeV, _reweightingConst);
+      }
+
+
 
       _cutflows->fillnext("Taus",(m_tautau<=140*GeV && m_tautau>=110*GeV));  // "110 GeV <= m_tautau <= 140 GeV"
       _cutflows->fillnext("Bjets",(m_bb<=140*GeV && m_bb>=110*GeV));  // "110 GeV <= m_bb <= 140 GeV"
@@ -360,7 +426,7 @@ namespace Rivet {
     void finalize() {
       _outputCSV << "crossSection() " << sumOfWeights() << std::endl;
       _outputCSV << "sumOfWeights() " << crossSection() << std::endl;
-      normalize(_h, 1., false);
+      normalize(_h, 1.);
 
       if (_outputFileGeneral.is_open()) {
         for (const auto& [histo_name, histo_] : _h) {

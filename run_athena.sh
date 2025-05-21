@@ -15,7 +15,7 @@
 #############################################
 
 ### Inputs: #################################
-# $1:  Reference numbers that should be executed (e.g. 0123456 to execute all)
+# $1:  Reference numbers that should be executed (e.g. 0123456 to execute all. Check the local_jO*.py files for the correct options.)
 #############################################
 
 ### Handling: ###############################

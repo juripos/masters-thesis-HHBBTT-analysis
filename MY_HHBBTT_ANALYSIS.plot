@@ -39,12 +39,21 @@ Title=Dihiggs invariant mass spectrum
 XLabel=$m_{HH}$ [GeV]
 LogY=0
 YLabel=$\text{d}\sigma/\text{d}m_{HH}$ [a.u.]
-XMin=0
-XMax=1300
-# LegendAnchor=upper left
-# IncludeOverflows=1
-# OverflowWidthFrac=1
-# UnderflowWidthFrac=1
+# XMin=0
+# XMax=1300
+END PLOT
+
+BEGIN PLOT /MY_HHBBTT_ANALYSIS/n_Jet
+Title=Dibjet invariant mass spectrum ($\rightarrow m_H$)
+XLabel=Number of jets
+YLabel=[a.u.]
+LegendXPos=0.6
+LegendYPos=0.71
+# LegendAnchor=best
+END PLOT
+
+BEGIN PLOT /MY_HHBBTT_ANALYSIS/pT_HH
+LogY=0
 END PLOT
 
 BEGIN TEXT /MY_HHBBTT_ANALYSIS/* logo
