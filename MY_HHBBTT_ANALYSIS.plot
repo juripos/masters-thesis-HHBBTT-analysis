@@ -1,23 +1,48 @@
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/Taus
 XMajorTicksAngle=45
 LogY=0
+YMin=0
+YMax=27500
+LegendAlign=l
+LegendAnchor=upper left
+LegendXPos=0.0
+LegendYPos=0.5
 BottomMargin=3
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/Bjets
 XMajorTicksAngle=45
 LogY=0
+YMin=0
+YMax=27500
+LegendAlign=l
+LegendAnchor=upper left
+LegendXPos=0.0
+LegendYPos=0.5
 BottomMargin=3
 END PLOT
 
-BEGIN PLOT /MY_HHBBTT_ANALYSIS/m*
+BEGIN PLOT /MY_HHBBTT_ANALYSIS/.*m_*
 LegendAlign=l
 LegendAnchor=upper left
 LegendXPos=0.0
 LegendYPos=0.97
+# IncludeOverflows=1
+# OverflowWidthFrac=0.0333333333
+# UnderflowWidthFrac=0.0333333333
 END PLOT
 
-BEGIN PLOT /MY_HHBBTT_ANALYSIS/m_tautau
+BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_*
+LegendAlign=l
+LegendAnchor=upper left
+LegendXPos=0.0
+LegendYPos=0.97
+IncludeOverflows=1
+OverflowWidthFrac=0.0333333333
+UnderflowWidthFrac=0.0333333333
+END PLOT
+
+BEGIN PLOT /MY_HHBBTT_ANALYSIS/.*m_tautau
 Title=Ditau invariant mass spectrum ($\rightarrow m_H$)
 # XMinorTickMarks=0
 XLabel=$m_{\tau\tau}$ [GeV]
@@ -26,7 +51,7 @@ YLabel=$\text{d}\sigma/\text{d}m_{\tau\tau}$ [a.u.]
 # LegendAnchor=upper left
 END PLOT
 
-BEGIN PLOT /MY_HHBBTT_ANALYSIS/m_bb
+BEGIN PLOT /MY_HHBBTT_ANALYSIS/.*m_bb
 Title=Dibjet invariant mass spectrum ($\rightarrow m_H$)
 XLabel=$m_{bb}$ [GeV]
 LogY=0
@@ -34,7 +59,7 @@ YLabel=$\text{d}\sigma/\text{d}m_{\tau\tau}$ [a.u.]
 # LegendAnchor=upper left
 END PLOT
 
-BEGIN PLOT /MY_HHBBTT_ANALYSIS/m_HH
+BEGIN PLOT /MY_HHBBTT_ANALYSIS/.*m_HH
 Title=Dihiggs invariant mass spectrum
 XLabel=$m_{HH}$ [GeV]
 LogY=0
@@ -62,7 +87,3 @@ XPos=0.57
 YPos=0.81
 # FontSize=14
 END TEXT
-
-# BEGIN PLOT /MY_HHBBTT_ANALYSIS/*
-# IncludeOverflows=1
-# END PLOT

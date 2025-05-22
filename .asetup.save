@@ -7,8 +7,8 @@ export ASETUP_PRINTLEVEL="0"
 export BINARY_TAG="x86_64-el9-gcc13-opt"
 export CMTCONFIG="x86_64-el9-gcc13-opt"
 if [ -z "${AtlasSetup:+x}" ]; then
-    export AtlasSetup="/cvmfs/atlas.cern.ch/repo/ATLASLocalRootBase/x86_64/AtlasSetup/V03-01-15/AtlasSetup"
-    export AtlasSetupVersion="AtlasSetup-03-01-15"
+    export AtlasSetup="/cvmfs/atlas.cern.ch/repo/ATLASLocalRootBase/x86_64/AtlasSetup/V03-01-16/AtlasSetup"
+    export AtlasSetupVersion="AtlasSetup-03-01-16"
 fi
 
 if [ -d /tmp/fr_jp342 ]; then
@@ -62,22 +62,22 @@ export FRONTIER_LOG_LEVEL="warning"
 export ATLAS_POOLCOND_PATH="/cvmfs/atlas-condb.cern.ch/repo/conditions"
 export ATLAS_DB_AREA="/cvmfs/atlas.cern.ch/repo/sw/database"
 export DBRELEASE_OVERRIDE="current"
-export AtlasVersion="23.6.40"
+export AtlasVersion="23.6.48"
 export AtlasProject="AthGeneration"
 export AtlasBaseDir="/cvmfs/atlas.cern.ch/repo/sw/software/23.6"
 export ATLAS_RELEASE_BASE="/cvmfs/atlas.cern.ch/repo/sw/software/23.6"
 export AtlasBuildBranch="23.6"
-export AtlasArea="/cvmfs/atlas.cern.ch/repo/sw/software/23.6/AthGeneration/23.6.40"
+export AtlasArea="/cvmfs/atlas.cern.ch/repo/sw/software/23.6/AthGeneration/23.6.48"
 export AtlasReleaseType="stable"
-export AtlasBuildStamp="2024-11-19T2126"
+export AtlasBuildStamp="2025-05-01T2100"
 export SITEROOT="/cvmfs/atlas.cern.ch/repo/sw/software/23.6"
 export ATLAS_RELEASEDATA="/cvmfs/atlas.cern.ch/repo/sw/software/23.6/atlas/offline/ReleaseData"
 export LCG_RELEASE_BASE="/cvmfs/atlas.cern.ch/repo/sw/software/23.6/sw/lcg/releases"
 export TDAQ_RELEASE_BASE="/cvmfs/atlas.cern.ch/repo/sw/tdaq/offline"
-source /cvmfs/atlas.cern.ch/repo/sw/software/23.6/AthGeneration/23.6.40/InstallArea/x86_64-el9-gcc13-opt/setup.sh
+source /cvmfs/atlas.cern.ch/repo/sw/software/23.6/AthGeneration/23.6.48/InstallArea/x86_64-el9-gcc13-opt/setup.sh
 asetup_status=$?
 if [ ${asetup_status} -ne 0 ]; then
-    \echo "AtlasSetup(ERROR): sourcing release setup script (/cvmfs/atlas.cern.ch/repo/sw/software/23.6/AthGeneration/23.6.40/InstallArea/x86_64-el9-gcc13-opt/setup.sh) failed"
+    \echo "AtlasSetup(ERROR): sourcing release setup script (/cvmfs/atlas.cern.ch/repo/sw/software/23.6/AthGeneration/23.6.48/InstallArea/x86_64-el9-gcc13-opt/setup.sh) failed"
 fi
 export TestArea="/home/fr/fr_jp342/my-hhbbtt-analysis-project"
 alias_sys_exe emacs
@@ -93,7 +93,7 @@ fi
 #Release Summary as follows:
 #Release base=/cvmfs/atlas.cern.ch/repo/sw/software/23.6
 #Release project=AthGeneration
-#Release releaseNum=23.6.40
+#Release releaseNum=23.6.48
 #Release asconfig=x86_64-el9-gcc13-opt
 
 # Execute user-specified epilog
