@@ -155,7 +155,7 @@ namespace Rivet {
       book(_cutflows, cfheaders, {cfnames_Taus, _trueHFromBjet ? cfnames_Bjets_trueH : cfnames_Bjets});
 
       // Book histograms
-      /// @todo book more histograms
+      /// @note The first and last bins are reserved as overflow bin
       // book(_h["HT_jets"],       "HT_jets", 100,   0., 1000.);
       book(_h["m_tautau"],         "m_tautau",  60,  _includeInvisibles ? 115. : 0., _includeInvisibles ? 135. : 250);
       book(_h["m_bb"],                 "m_bb",  60,   _trueHFromBjet ? 115. : 0., _trueHFromBjet ? 135. : 250);
@@ -333,20 +333,85 @@ namespace Rivet {
           }
         }
       }
-      
-      
+
+
       // Fill the histograms with the two single Higgs boson masses and the mass of the dihiggs system; in GeV
-      _h["m_bb"]->fill(m_bb/GeV, _reweightingConst);
-      _h["m_tautau"]->fill(m_tautau/GeV, _reweightingConst);
-      _h["m_HH"]->fill(m_HH/GeV, _reweightingConst);
+      // Handeling also the overflow bins, which are written simply to the first and last bin of each histogram.
+      doubles _histogramEdges = _h["m_bb"].binning().edges<0>();
+      if ( m_bb >= _histogramEdges[-2]) {
+        _h["m_bb"]->fill(_histogramEdges[-2]+(_histogramEdges[-1]-_histogramEdges[-2])/2, _reweightingConst);
+      } else if ( m_bb <= _histogramEdges[1] ) {
+        _h["m_bb"]->fill(_histogramEdges[0]+(_histogramEdges[1]-_histogramEdges[0])/2, _reweightingConst);
+      } else {
+        _h["m_bb"]->fill(m_bb/GeV, _reweightingConst);
+      }
+
+
+      _histogramEdges = _h["m_tautau"].binning().edges<0>();
+      if ( m_tautau >= _histogramEdges[-2]) {
+        _h["m_tautau"]->fill(_histogramEdges[-2]+(_histogramEdges[-1]-_histogramEdges[-2])/2, _reweightingConst);
+      } else if ( m_tautau <= _histogramEdges[1] ) {
+        _h["m_tautau"]->fill(_histogramEdges[0]+(_histogramEdges[1]-_histogramEdges[0])/2, _reweightingConst);
+      } else {
+        _h["m_tautau"]->fill(m_tautau/GeV, _reweightingConst);
+      }
+
+
+      _histogramEdges = _h["m_HH"].binning().edges<0>();
+      if ( m_HH >= _histogramEdges[-2]) {
+        _h["m_HH"]->fill(_histogramEdges[-2]+(_histogramEdges[-1]-_histogramEdges[-2])/2, _reweightingConst);
+      } else if ( m_HH <= _histogramEdges[1] ) {
+        _h["m_HH"]->fill(_histogramEdges[0]+(_histogramEdges[1]-_histogramEdges[0])/2, _reweightingConst);
+      } else {
+        _h["m_HH"]->fill(m_HH/GeV, _reweightingConst);
+      }
+
+
       // pT_HH
+      _histogramEdges = _h["pT_HH"].binning().edges<0>();
+      if ( pT_HH >= _histogramEdges[-2]) {
+        _h["pT_HH"]->fill(_histogramEdges[-2]+(_histogramEdges[-1]-_histogramEdges[-2])/2, _reweightingConst);
+      } else if ( pT_HH <= _histogramEdges[1] ) {
+        _h["pT_HH"]->fill(_histogramEdges[0]+(_histogramEdges[1]-_histogramEdges[0])/2, _reweightingConst);
+      } else {
+        _h["pT_HH"]->fill(pT_HH/GeV, _reweightingConst);
+      }
+      
+      
       // pT_H_lead
+      _histogramEdges = _h["pT_H_lead"].binning().edges<0>();
+      if ( mom_both_higgses[0].pt()/GeV >= _histogramEdges[-2]) {
+        _h["pT_H_lead"]->fill(_histogramEdges[-2]+(_histogramEdges[-1]-_histogramEdges[-2])/2, _reweightingConst);
+      } else if ( mom_both_higgses[0].pt()/GeV <= _histogramEdges[1] ) {
+        _h["pT_H_lead"]->fill(_histogramEdges[-2]+(_histogramEdges[1]-_histogramEdges[0])/2, _reweightingConst);
+      } else {
+        _h["pT_H_lead"]->fill(mom_both_higgses[0].pt()/GeV, _reweightingConst);
+      }
+      
+      
       // pT_H_sublead
+      _histogramEdges = _h["pT_H_sublead"].binning().edges<0>();
+      if ( mom_both_higgses[1].pt()/GeV >= _histogramEdges[-2]) {
+        _h["pT_H_sublead"]->fill(_histogramEdges[-2]+(_histogramEdges[-1]-_histogramEdges[-2])/2, _reweightingConst);
+      } else if ( mom_both_higgses[1].pt()/GeV <= _histogramEdges[1] ) {
+        _h["pT_H_sublead"]->fill(_histogramEdges[-2]+(_histogramEdges[1]-_histogramEdges[0])/2, _reweightingConst);
+      } else {
+        _h["pT_H_sublead"]->fill(mom_both_higgses[1].pt()/GeV, _reweightingConst);
+      }
+      
+      
       // n_Jet > 30GeV (gegen soft divergenz)
-      _h["pT_HH"]->fill(pT_HH/GeV, _reweightingConst);
-      _h["pT_H_lead"]->fill(mom_both_higgses[0].pt()/GeV, _reweightingConst);
-      _h["pT_H_sublead"]->fill(mom_both_higgses[1].pt()/GeV, _reweightingConst);
-      _h["n_Jet"]->fill(select(jets,Cuts::pT > 30*GeV).size(), _reweightingConst);
+      size_t nr_jets_gtr30GeV = select(jets,Cuts::pT > 30*GeV).size();
+      _histogramEdges = _h["n_Jet"].binning().edges<0>();
+      if ( nr_jets_gtr30GeV >= _histogramEdges[-2]) {
+        _h["n_Jet"]->fill(_histogramEdges[-2]+(_histogramEdges[-1]-_histogramEdges[-2])/2, _reweightingConst);
+      } else if ( nr_jets_gtr30GeV <= _histogramEdges[1] ) {
+        _h["n_Jet"]->fill(_histogramEdges[-2]+(_histogramEdges[1]-_histogramEdges[0])/2, _reweightingConst);
+      } else {
+        _h["n_Jet"]->fill(nr_jets_gtr30GeV, _reweightingConst);
+      }
+
+
 
       _cutflows->fillnext("Taus",(m_tautau<=140*GeV && m_tautau>=110*GeV));  // "110 GeV <= m_tautau <= 140 GeV"
       _cutflows->fillnext("Bjets",(m_bb<=140*GeV && m_bb>=110*GeV));  // "110 GeV <= m_bb <= 140 GeV"
