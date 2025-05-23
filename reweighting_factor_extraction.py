@@ -1,5 +1,5 @@
 import numpy as np
-from rivet_plots.MY_HHBBTT_ANALYSIS.m_HH__data import ratio0_yvals
+from rivet_plots.MY_HHBBTT_ANALYSIS.e_m_HH__data import ratio0_yvals
 
 # Count nan values, that originate from bins with SM yield =0 while EFT yield !=0
 nan_counter = 0
@@ -14,7 +14,7 @@ for key in list(ratio0_yvals.keys())[1:]:
         # Iterate through the ratio-plot y values of all samples in the plot
         for value in ratio0_yvals[key]:
             if value is np.nan:
-                # value = 1.
+                value = 1.
                 nan_counter += 1
             # Write the values with some delimiter (" " or "\n") to the new file which will be read by the ANALYSIS
             o.write( str(value)+" " )

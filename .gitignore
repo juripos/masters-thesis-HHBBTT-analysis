@@ -15,9 +15,11 @@ plotting_outputs/
 athena_output/
 reweighting_inputs/
 rivet_plots/
+rivet_plots_old/
 rivet_plots_export/
 # rivet_plots_saved/index.html.bak
 rivet_plots_saved/MY*ANALYSIS*/*.pdf
+rivet_plots_saved/MY_HHBBTT_ANALYSIS*
 rivet_plots_saved/MY_HHBBTT_ANALYSIS_2025-04*
 rivet_plots_saved/MY_HHBBTT_ANALYSIS_2025-02*
 rivet_plots_saved/MY_HHBBTT_ANALYSIS_2025-01*

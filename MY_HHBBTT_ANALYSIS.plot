@@ -6,7 +6,7 @@ YMax=27500
 LegendAlign=l
 LegendAnchor=upper left
 LegendXPos=0.0
-LegendYPos=0.5
+LegendYPos=0.7
 BottomMargin=3
 END PLOT
 
@@ -18,7 +18,7 @@ YMax=27500
 LegendAlign=l
 LegendAnchor=upper left
 LegendXPos=0.0
-LegendYPos=0.5
+LegendYPos=0.7
 BottomMargin=3
 END PLOT
 
@@ -80,7 +80,7 @@ END PLOT
 
 BEGIN TEXT /MY_HHBBTT_ANALYSIS/* logo
 PlotText=\\fontsize{14pt}{14pt}\\selectfont {\\bfseries \\itshape ATLAS} \\fontsize{12pt}{12pt}\\selectfont Internal \n \\fontsize{10pt}{10pt}\\selectfont $\sqrt{s}$ = 13 TeV, 139 fb$^{-1}$
-XPos=0.57
+XPos=0.63
 YPos=0.81
 # FontSize=14
 END TEXT

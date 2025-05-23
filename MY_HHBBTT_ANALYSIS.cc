@@ -164,6 +164,15 @@ namespace Rivet {
       book(_h["pT_H_lead"],       "pT_H_lead",  60,   0., 500.);
       book(_h["pT_H_sublead"], "pT_H_sublead",  60,   0., 500.);
       book(_h["n_Jet"],               "n_Jet",  26, -0.5, 25.5);
+      // book()
+
+      // dr zwischen bs, taus, leadingb, leading taus, sub...
+      // HT
+      // MET
+      // pt von leading jet (non bjet)
+      // pt von subleading jet (non bjet)
+      // eta HH  related ptHH, njets
+      // dr HH
 
       // Book a dummy histogram for the overflow bin handling
       for (const auto& [_histo_name, _histo]: _h ) {
@@ -314,6 +323,8 @@ namespace Rivet {
       FourMomenta mom_both_higgses = {mom_bb,mom_tautau};
       mom_both_higgses = sortByPt(mom_both_higgses);
 
+      // deltaR();
+
 
       // reweighting
       double _reweightingConst = 1.;
@@ -323,6 +334,9 @@ namespace Rivet {
         // Set the reweighting factor based on the value of m_HH
         doubles _histogramEdges = _h["m_HH"].binning().axis<0>().edges();
         _outputFileGeneral << "reweighting, histogram edges (check if infties are there!): " << _histogramEdges << std::endl;
+        _outputFileGeneral << "reweighting, check also the input values: " << _reweightingInputValues << std::endl;
+        double _nan_test = 0.0/0.0;
+        _outputFileGeneral << "reweighting, printing nan, to check what it looks like: " << _nan_test << std::endl;
         auto _it_edges = _histogramEdges.begin();
         auto _it_values = _reweightingInputValues.begin();
         for ( ; _it_edges+1 != _histogramEdges.end(); ++_it_edges, ++_it_values) {
@@ -348,6 +362,20 @@ namespace Rivet {
       _h["pT_H_sublead"]->fill(mom_both_higgses[1].pt()/GeV, _reweightingConst);
       _h["n_Jet"]->fill(select(jets,Cuts::pT > 30*GeV).size(), _reweightingConst);
 
+      // dr zwischen bs, taus, leadingb, leading taus, sub...
+      // HT
+      // MET
+      // pt von leading jet (non bjet)
+      // pt von subleading jet (non bjet)
+      // eta HH  related ptHH, njets
+      // dr HH
+      // next steps 2d reweighting with njets work in progress
+      // 2slides pro WC
+      // clonclusion auf die slide
+      // kringel malen wo es wichtig ist in den plots
+      // generell: möglichst viel Text pro slide, alles schon in details erklären was zu sehen ist.
+      // 
+      
       _cutflows->fillnext("Taus",(m_tautau<=140*GeV && m_tautau>=110*GeV));  // "110 GeV <= m_tautau <= 140 GeV"
       _cutflows->fillnext("Bjets",(m_bb<=140*GeV && m_bb>=110*GeV));  // "110 GeV <= m_bb <= 140 GeV"
 

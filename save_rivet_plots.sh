@@ -53,7 +53,8 @@ else
     echo "New folder name: $NEW_FOLDER_NAME"
 
     # store the respective content from the old index.html into a temporary file and modify it
-    sed -n '49,54p' rivet_plots/index.html > tmp_fragment.html
+    # sed -n '49,54p' rivet_plots/index.html > tmp_fragment.html
+    tail -n 9 rivet_plots/index.html | head -n 6 > tmp_fragment.html
     # insert a new line in the beginning
     sed -i '1i\\' tmp_fragment.html
     # remove the footer commands
