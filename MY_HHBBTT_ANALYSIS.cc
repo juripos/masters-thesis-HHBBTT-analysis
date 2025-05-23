@@ -133,7 +133,7 @@ namespace Rivet {
 
       /// @todo MET could be used later
       // Missing momentum
-      // declare(MissingMomentum(fs), "MET");
+      declare(MissingMomentum(fs), "MET");
 
       // Book two cutflows, one for the Taus, one for the Bjets.
       const strings cfheaders = {"Taus", "Bjets"};
@@ -155,8 +155,6 @@ namespace Rivet {
       book(_cutflows, cfheaders, {cfnames_Taus, _trueHFromBjet ? cfnames_Bjets_trueH : cfnames_Bjets});
 
       // Book histograms
-      /// @todo book more histograms
-      // book(_h["HT_jets"],       "HT_jets", 100,   0., 1000.);
       book(_h["m_tautau"],         "m_tautau",  60,  _includeInvisibles ? 115. : 0., _includeInvisibles ? 135. : 250);
       book(_h["m_bb"],                 "m_bb",  60,   _trueHFromBjet ? 115. : 0., _trueHFromBjet ? 135. : 250);
       book(_h["m_HH"],                 "m_HH",  60,   0., 1200.);
@@ -164,7 +162,20 @@ namespace Rivet {
       book(_h["pT_H_lead"],       "pT_H_lead",  60,   0., 500.);
       book(_h["pT_H_sublead"], "pT_H_sublead",  60,   0., 500.);
       book(_h["n_Jet"],               "n_Jet",  26, -0.5, 25.5);
-      // book()
+      
+      // NEW:
+      /// Done:
+      /// @todo
+      book(_h["dR_HH"],                "dR_HH",  30,   0., 6.);
+      book(_h["dR_bb"],                "dR_bb",  30,   0., 6.);
+      book(_h["dR_tautau"],        "dR_tautau",  30,   0., 6.);
+      book(_h["dR_b1tau1"],        "dR_b1tau1",  30,   0., 6.);
+      book(_h["dR_b2tau2"],        "dR_b2tau2",  30,   0., 6.);
+      // book(_h["HT_jets"],       "HT_jets", 60,   0., 1000.);
+      book(_h["MET"],                   "MET", 60,   0., 500.);
+      book(_h["pT_Jet_lead"],       "pT_Jet_lead",  60,   0., 500.);
+      book(_h["pT_Jet_sublead"], "pT_Jet_sublead",  60,   0., 500.);
+      book(_h["eta_HH"],              "eta_HH",  60,  -8., 8.);
 
       // dr zwischen bs, taus, leadingb, leading taus, sub...
       // HT
@@ -190,6 +201,9 @@ namespace Rivet {
       _outputFileGeneral << "Event: " << _rawEventCount << std::endl;
 
       
+      // Retreive MET
+      const double MET = apply<MissingMomentum>(event, "MET").missingPt();
+      
       // Retrieve clustered jets, sorted by pT
       /// @note could already include minimum pT cut here
       Jets jets = apply<FastJets>(event, "jets").jetsByPt();
@@ -198,7 +212,7 @@ namespace Rivet {
       Particles taus = apply<TauFinder>(event, "Taus").particlesByPt();
       
       /// @todo why does the following always return false?
-      if(_cutflows->groupfillnext((taus.size()>0 && jets.size()>0))) vetoEvent;  // "Taus and Jets",
+      if (_cutflows->groupfillnext((taus.size()>0 && jets.size()>0))) vetoEvent;  // "Taus and Jets",
       // I'm a bit unsure about the
       // logic of the if statement
       // here, but it seems to be
@@ -213,7 +227,7 @@ namespace Rivet {
       }
       // Replace taus with taus_filtered
       taus = taus_filtered;
-
+      
       // Retreive and dress visible or invisible taus based on the Analysis Option INVISIBLES
       for (Particle& tau : taus) {
         FourMomentum correct_tau_momentum;
@@ -221,14 +235,15 @@ namespace Rivet {
         if(tau.children().empty()) {
           correct_tau_momentum += tau.momentum();
           std::cerr << YELLOW "Warning: " RESET "No child descending from the tau lepton. Its momentum was added directly." << std::endl;
-        } else {
+        } 
+        else {
           correct_tau_momentum += totalDescendantsMomentum(tau, _includeInvisibles);
         }
         // Add the momentum of all radiated photons
         correct_tau_momentum += totalRadiatedPhotonMomentum(tau);
         tau.setMomentum(correct_tau_momentum);
       }
-
+      
       _cutflows->fillnext("Taus",taus.size()>1);  // "Higgs as parent"
       
       // Find bjets:
@@ -236,6 +251,9 @@ namespace Rivet {
       /// @note other analyses often apply cuts here (e.g. Cuts::abseta < 2.5)
       Jets bjets = select(jets, hasBTag());
       _cutflows->fillnext("Bjets", bjets.size()>1);  // "Bjets"
+
+      Jets no_bjets = select(jets, !hasBTag());
+      _outputFileGeneral << "check number of jets: " << jets.size() << " = " << bjets.size()+no_bjets.size() << " ?" << std::endl;
       
       // Apply basic cuts on taus and bjets:
       /// @todo Double check the cuts w.r.t. to the paper JHEP07(2023)040. Make it an Analysis Option
@@ -291,13 +309,20 @@ namespace Rivet {
         // Discard all events with too little bjets or #taus != 2
         if (!_cutflows->groupfillnext((taus.size() == 2) && (bjets.size() >= 2))) vetoEvent;  // "bb$\\tau\\tau$"
       }
+      
+      
+      // Calculate all physical quantities that will be used for filling the histograms:
 
-
+      // Single tau momenta, sorted by pT
+      FourMomenta tau_momenta = {taus[0].mom(), taus[1].mom()};
+      tau_momenta = sortByPt(tau_momenta);
       // Ditau momentum
-      FourMomentum mom_tautau = taus[0].mom() + taus[1].mom();
+      FourMomentum mom_tautau = tau_momenta[0] + tau_momenta[1];
       // Ditau invariant mass
       const double m_tautau = mom_tautau.mass();
       
+      // Single b momenta, sorted by pT
+      FourMomenta b_momenta;
       // Dibjet momentum
       FourMomentum mom_bb;
       // Dibjet invariant mass
@@ -306,14 +331,34 @@ namespace Rivet {
       if (!_trueHFromBjet) {
         /// @note Two options for calculating the bjet mass, toggle comment for switching between them
         
+        b_momenta = {bjets[0].mom(), bjets[1].mom()};
+        b_momenta = sortByPt(b_momenta);
+        
         // // 1st option: Take the first two bjets (sorted by pt):
-        // mom_bb = bjets[0].mom() + bjets[1].mom();
+        // mom_bb = b_momenta[0] + b_momenta[1];
         // m_bb = mom_bb.mass();
-
+        
         // 2nd option: Take the pair of bjets closets to the higgs mass:
         set_best_mass(bjets,mom_bb,m_bb);
-      } else {
+      } 
+      else {
         // Retreive mom_bb and m_bb from the Higgs boson momentum
+        // isHiggs(higgs_from_bjets) was checked above (if _trueHFromBjets)
+        
+        _outputFileGeneral << "Number of children from the bHiggs: " << higgs_from_bjets.children().size() << ", the first child has PID = " << higgs_from_bjets.children()[0].pid() << std::endl;        
+        
+        // Check if I got the correct Higgs
+        if (higgs_from_bjets.children()[0].abspid() != PID::BQUARK) {
+          // Found that in 5 of 2000 events, the Higgs Boson retrieved from bJets is actually belonging to taus. Veto the events for now.
+          std::cerr << YELLOW "Warning: " RESET "bH is actually the mother of taus, event " << _rawEventCount << " is vetoed!" << std::endl;
+          vetoEvent;
+        }
+        
+        _outputFileGeneral << "Momentum check for bs retreived from bH: " << (higgs_from_bjets.children()[0].mom()+higgs_from_bjets.children()[1].mom()) << " = " << higgs_from_bjets.mom() << " ? " << std::endl;
+        
+        b_momenta = {higgs_from_bjets.children()[0].mom(), higgs_from_bjets.children()[1].mom()};
+        b_momenta = sortByPt(b_momenta);
+
         mom_bb = higgs_from_bjets.momentum();
         m_bb = mom_bb.mass();
       }
@@ -322,10 +367,17 @@ namespace Rivet {
       const double pT_HH = mom_HH.pt();
       FourMomenta mom_both_higgses = {mom_bb,mom_tautau};
       mom_both_higgses = sortByPt(mom_both_higgses);
-
-      // deltaR();
-
-
+      
+      // NEW:
+      const double dR_HH = deltaR(mom_both_higgses[0], mom_both_higgses[1]);
+      const double dR_bb = deltaR(b_momenta[0], b_momenta[1]);
+      const double dR_tautau = deltaR(tau_momenta[0], tau_momenta[1]);
+      const double dR_b1tau1 = deltaR(b_momenta[0],tau_momenta[0]);
+      const double dR_b2tau2 = deltaR(b_momenta[1],tau_momenta[1]);
+      // const double HT_Jets = sum(jets, Kin::pT, 0.0);  // IntelliSense is seeing something, but this formulation compiles
+      const double eta_HH = mom_HH.eta();
+      
+      
       // reweighting
       double _reweightingConst = 1.;
       if (_mHHReweighting) {
@@ -361,6 +413,38 @@ namespace Rivet {
       _h["pT_H_lead"]->fill(mom_both_higgses[0].pt()/GeV, _reweightingConst);
       _h["pT_H_sublead"]->fill(mom_both_higgses[1].pt()/GeV, _reweightingConst);
       _h["n_Jet"]->fill(select(jets,Cuts::pT > 30*GeV).size(), _reweightingConst);
+      
+      // NEW:
+      _h["dR_HH"]->fill(dR_HH, _reweightingConst);
+      _h["dR_bb"]->fill(dR_bb, _reweightingConst);
+      _h["dR_tautau"]->fill(dR_tautau, _reweightingConst);
+      _h["dR_b1tau1"]->fill(dR_b1tau1, _reweightingConst);
+      _h["dR_b2tau2"]->fill(dR_b2tau2, _reweightingConst);
+      // _h["HT_Jets"]->fill(HT_Jets/GeV, _reweightingConst);
+      _h["MET"]->fill(MET/GeV, _reweightingConst);
+      _h["eta_HH"]->fill(eta_HH, _reweightingConst);
+      if (!no_bjets.empty()) {
+        _h["pT_Jet_lead"]->fill(no_bjets[0].pT()/GeV, _reweightingConst);
+      } 
+      else if (no_bjets.size() > 1) {
+        _h["pT_Jet_sublead"]->fill(no_bjets[1].pT()/GeV, _reweightingConst);
+      }
+      
+      
+      // book(_h["dR_HH"],                "dR_HH",  60,   0., 50.);
+      // book(_h["dR_bb"],                "dR_bb",  60,   0., 50.);
+      // book(_h["dR_tautau"],        "dR_tautau",  60,   0., 50.);
+      // book(_h["HT_jets"],       "HT_jets", 60,   0., 1000.);
+      // book(_h["MET"],       "MET", 60,   0., 1000.);
+      // book(_h["eta_HH"],       "eta_HH",  60,  -8, 8);
+      // book(_h["pT_Jet_lead"],       "pT_Jet_lead",  60,   0., 500.);
+      // book(_h["pT_Jet_sublead"],       "pT_Jet_sublead",  60,   0., 500.);
+      // book(_h["dR_b1tau1"],        "dR_b1tau1",  60,   0., 50.);
+      // book(_h["dR_b2tau2"],        "dR_b2tau2",  60,   0., 50.);
+      /// @todo
+      // done
+
+
 
       // dr zwischen bs, taus, leadingb, leading taus, sub...
       // HT
@@ -374,6 +458,7 @@ namespace Rivet {
       // clonclusion auf die slide
       // kringel malen wo es wichtig ist in den plots
       // generell: möglichst viel Text pro slide, alles schon in details erklären was zu sehen ist.
+      // muss dann nächste Woche auch mein Thema final formulieren
       // 
       
       _cutflows->fillnext("Taus",(m_tautau<=140*GeV && m_tautau>=110*GeV));  // "110 GeV <= m_tautau <= 140 GeV"

@@ -18,7 +18,7 @@ rivet = Rivet_i()
 import os
 rivet.AnalysisPath = os.environ['PWD']
 
-reweightingNr = "602749"  # set 0 for no reweighting
+reweightingNr = "0"  # set 0 for no reweighting. First relevant Nr.: 602744
 analysis_name = 'MY_HHBBTT_ANALYSIS:INVISIBLES=TRUE:MUONS=TRUE:TRUEBH=TRUE:MHHREWEIGHTING='+reweightingNr+':IDNR=600459'
 if _test:
     analysis_name += '_test'
