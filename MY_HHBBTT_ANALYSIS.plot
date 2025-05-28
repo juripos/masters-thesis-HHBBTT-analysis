@@ -22,24 +22,31 @@ LegendYPos=0.7
 BottomMargin=3
 END PLOT
 
-BEGIN PLOT /MY_HHBBTT_ANALYSIS/.*m_*
+BEGIN PLOT /MY_HHBBTT_ANALYSIS/.*m_.*
 LegendAlign=l
 LegendAnchor=upper left
 LegendXPos=0.0
 LegendYPos=0.97
 # IncludeOverflows=1
-# OverflowWidthFrac=0.0333333333
-# UnderflowWidthFrac=0.0333333333
+# OverflowWidthFrac=0.03
+# UnderflowWidthFrac=0.03
 END PLOT
 
-BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_*
+BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_.*
 LegendAlign=l
 LegendAnchor=upper left
 LegendXPos=0.0
 LegendYPos=0.97
+LogY=0
 IncludeOverflows=1
-OverflowWidthFrac=0.0333333333
-UnderflowWidthFrac=0.0333333333
+OverflowWidthFrac=0.03
+UnderflowWidthFrac=0.03
+GofLegend=0
+GofType=naiveChi2
+END PLOT
+
+BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_pT_.*
+LogY=1
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/.*m_tautau
@@ -62,20 +69,39 @@ END PLOT
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/.*m_HH
 Title=Dihiggs invariant mass spectrum
 XLabel=$m_{HH}$ [GeV]
-LogY=0
+LogY=1
 YLabel=$\text{d}\sigma/\text{d}m_{HH}$ [a.u.]
 # XMin=0
 # XMax=1300
 # LegendAnchor=upper left
 END PLOT
 
+BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_m_HH
+LogY=1
+END PLOT
+
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/.*n_Jet
 Title=Dibjet invariant mass spectrum ($\rightarrow m_H$)
 XLabel=Number of jets
 YLabel=[a.u.]
-LegendXPos=0.6
+LegendXPos=0.55
 LegendYPos=0.71
 # LegendAnchor=best
+END PLOT
+
+BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_dR_tautau
+LegendXPos=0.55
+LegendYPos=0.71
+END PLOT
+
+BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_dR_bb
+LegendXPos=0.55
+LegendYPos=0.71
+END PLOT
+
+BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_MET
+LegendXPos=0.55
+LegendYPos=0.71
 END PLOT
 
 BEGIN TEXT /MY_HHBBTT_ANALYSIS/* logo
@@ -84,3 +110,5 @@ XPos=0.63
 YPos=0.81
 # FontSize=14
 END TEXT
+
+ColorMap=cividis

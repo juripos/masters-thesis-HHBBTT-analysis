@@ -263,6 +263,78 @@
   Plots of all histograms together (used for extracting the reweighting constants)
 </pre></p>
 
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-05-23_1/index.html" style="text-decoration:none;">MY_HHBBTT_ANALYSIS_2025-05-23_1</a></h2>
+<p></p>
+<p id="timestamp">Generated at Friday, 23. May 2025 01:25PM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_600459_cHHH01d0_TTT_602748.yoda.gz:Title=SM_rw_ctthh1p0 MyOutput_HHBBTT_602748_ctthh1p0_TTT.yoda.gz:Title=ctthh1p0
+  Example for the working reweighting:
+  Plotted Nr. 5 (602748_ctthh1p0) with its reweighted SM
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-05-26/index.html" style="text-decoration:none;">MY_HHBBTT_ANALYSIS_2025-05-26</a></h2>
+<p></p>
+<p id="timestamp">Generated at Monday, 26. May 2025 10:01AM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_600459_cHHH01d0_TTT.yoda.gz:Title=SM MyOutput_HHBBTT_602744_cgghh0p5_TTT.yoda.gz:Title=cgghh0p5 MyOutput_HHBBTT_602745_cgghh1p0_TTT.yoda.gz:Title=cgghh1p0 MyOutput_HHBBTT_602746_cgghhm0p5_TTT.yoda.gz:Title=cgghhm0p5 MyOutput_HHBBTT_602747_ctthh0p5_TTT.yoda.gz:Title=ctthh0p5 MyOutput_HHBBTT_602748_ctthh1p0_TTT.yoda.gz:Title=ctthh1p0 MyOutput_HHBBTT_602749_ctthhm0p5_TTT.yoda.gz:Title=ctthhm0p5
+  Plots of all histograms together, including many new histograms
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-05-26_1/index.html" style="text-decoration:none;">MY_HHBBTT_ANALYSIS_2025-05-26_1</a></h2>
+<p></p>
+<p id="timestamp">Generated at Monday, 26. May 2025 01:19PM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_600459_cHHH01d0_TTT_602744.yoda.gz:Title=SM_rw_cgghh0p5 MyOutput_HHBBTT_602744_cgghh0p5_TTT.yoda.gz:Title=cgghh0p5
+  Reweighted plots of Wilson Coefficient 1
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-05-26_2/index.html" style="text-decoration:none;">MY_HHBBTT_ANALYSIS_2025-05-26_2</a></h2>
+<p></p>
+<p id="timestamp">Generated at Monday, 26. May 2025 01:24PM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_600459_cHHH01d0_TTT_602745.yoda.gz:Title=SM_rw_cgghh1p0 MyOutput_HHBBTT_602745_cgghh1p0_TTT.yoda.gz:Title=cgghh1p0
+  Reweighted plots of Wilson Coefficient 2
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-05-26_3/index.html" style="text-decoration:none;">MY_HHBBTT_ANALYSIS_2025-05-26_3</a></h2>
+<p></p>
+<p id="timestamp">Generated at Monday, 26. May 2025 01:41PM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_600459_cHHH01d0_TTT_602746.yoda.gz:Title=SM_rw_cgghhm0p5 MyOutput_HHBBTT_602746_cgghhm0p5_TTT.yoda.gz:Title=cgghhm0p5
+  Reweighted plots of Wilson Coefficient 3
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-05-26_4/index.html" style="text-decoration:none;">MY_HHBBTT_ANALYSIS_2025-05-26_4</a></h2>
+<p></p>
+<p id="timestamp">Generated at Monday, 26. May 2025 01:50PM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_600459_cHHH01d0_TTT_602747.yoda.gz:Title=SM_rw_ctthh0p5 MyOutput_HHBBTT_602747_ctthh0p5_TTT.yoda.gz:Title=ctthh0p5
+  Reweighted plots of Wilson Coefficient 4
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-05-26_5/index.html" style="text-decoration:none;">MY_HHBBTT_ANALYSIS_2025-05-26_5</a></h2>
+<p></p>
+<p id="timestamp">Generated at Monday, 26. May 2025 01:51PM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_600459_cHHH01d0_TTT_602748.yoda.gz:Title=SM_rw_ctthh1p0 MyOutput_HHBBTT_602748_ctthh1p0_TTT.yoda.gz:Title=ctthh1p0
+  Reweighted plots of Wilson Coefficient 5
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-05-26_6/index.html" style="text-decoration:none;">MY_HHBBTT_ANALYSIS_2025-05-26_6</a></h2>
+<p></p>
+<p id="timestamp">Generated at Monday, 26. May 2025 01:55PM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_600459_cHHH01d0_TTT_602749.yoda.gz:Title=SM_rw_ctthhm0p5 MyOutput_HHBBTT_602749_ctthhm0p5_TTT.yoda.gz:Title=ctthhm0p5
+  Reweighted plots of Wilson Coefficient 6
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-05-28/index.html" style="text-decoration:none;">MY_HHBBTT_ANALYSIS_2025-05-28</a></h2>
+<p></p>
+<p id="timestamp">Generated at Wednesday, 28. May 2025 11:26AM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_600459_cHHH01d0_TTT.yoda.gz:Title=SM MyOutput_HHBBTT_602744_cgghh0p5_TTT.yoda.gz:Title=cgghh0p5 MyOutput_HHBBTT_602745_cgghh1p0_TTT.yoda.gz:Title=cgghh1p0 MyOutput_HHBBTT_602746_cgghhm0p5_TTT.yoda.gz:Title=cgghhm0p5 MyOutput_HHBBTT_602747_ctthh0p5_TTT.yoda.gz:Title=ctthh0p5 MyOutput_HHBBTT_602748_ctthh1p0_TTT.yoda.gz:Title=ctthh1p0 MyOutput_HHBBTT_602749_ctthhm0p5_TTT.yoda.gz:Title=ctthhm0p5
+  Variable bin size (m_HH) test: My own bins
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-05-28_1/index.html" style="text-decoration:none;">MY_HHBBTT_ANALYSIS_2025-05-28_1</a></h2>
+<p></p>
+<p id="timestamp">Generated at Wednesday, 28. May 2025 01:22PM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_600459_cHHH01d0_TTT.yoda.gz:Title=SM MyOutput_HHBBTT_602744_cgghh0p5_TTT.yoda.gz:Title=cgghh0p5 MyOutput_HHBBTT_602745_cgghh1p0_TTT.yoda.gz:Title=cgghh1p0 MyOutput_HHBBTT_602746_cgghhm0p5_TTT.yoda.gz:Title=cgghhm0p5 MyOutput_HHBBTT_602747_ctthh0p5_TTT.yoda.gz:Title=ctthh0p5 MyOutput_HHBBTT_602748_ctthh1p0_TTT.yoda.gz:Title=ctthh1p0 MyOutput_HHBBTT_602749_ctthhm0p5_TTT.yoda.gz:Title=ctthhm0p5
+  Variable bin width test: m_HH bins 'about 200 entries per bin for SM (fewer from 1000 GeV onwards)'
+  also pT_HH has variable binning
+</pre></p>
+
 <p></p>
 <footer>
 </footer>
