@@ -3,7 +3,7 @@ import subprocess
 
 histo_names = ["e_m_bb","e_m_tautau","e_m_HH","e_pT_HH","e_pT_H_lead","e_pT_H_sublead","e_n_Jet","e_dR_HH",
                "e_dR_bb","e_dR_tautau","e_dR_b1tau1","e_dR_b2tau2","e_MET","e_eta_HH","e_pT_Jet_lead","e_pT_Jet_sublead",
-               "Taus","Bjets"]
+               "Taus","Bjets","e_m_HH_normal","e_pT_HH_normal"]
 
 print("Alle ' [TRUEBH=TRUE]' im 'legende'-Block werden gelöscht und die Dateien werden aktualisiert:\n")
 for histo_name in histo_names:
