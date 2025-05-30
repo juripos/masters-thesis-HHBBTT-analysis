@@ -9,7 +9,7 @@ for key in list(ratio0_yvals.keys())[1:]:
 
     # Extract the sample identifier (number) to build the output file name
     fileNr = key.removeprefix("MyOutput_HHBBTT_")[:6]
-    with open("reweighting_inputs/" + fileNr + ".txt", "w") as o:
+    with open("reweighting_inputs/" + fileNr + "_mHH.txt", "w") as o:
 
         # Iterate through the ratio-plot y values of all samples in the plot
         for value in ratio0_yvals[key]:

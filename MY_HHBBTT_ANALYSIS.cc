@@ -34,9 +34,12 @@ namespace Rivet {
     std::ofstream _outputCSV;
     // Output file for the cutflow, could be removed later on; The Cutflow is better observed in the histograms
     std::ofstream _outputCutflow;
-    // Input file with the reweighting factors
-    std::ifstream _reweightingInputFile;
-    doubles _reweightingInputValues;
+    // Input file with the m_HH reweighting factors
+    std::ifstream _reweightingInputFile_mHH;
+    doubles _reweightingInputValues_mHH;
+    // Input file with the pT_HH reweighting factors
+    std::ifstream _reweightingInputFile_pTHH;
+    doubles _reweightingInputValues_pTHH;
     
     int _rawEventCount = 0;
     // Analysis Option INVISIBLES: whether to include invisible final state particles (neutrinos) or not
@@ -45,10 +48,10 @@ namespace Rivet {
     bool _includeMuonsInJets = false;
     // Analysis Option TRUEBH: whether to calculate with the real Higgs momentum instead of the invariant dibjet momentum
     bool _trueHFromBjet = false;
-    // Analysis Option MHHREWEIGHTING: whether  to apply weights (bool) and to which sample (size_t). 
+    // Analysis Option REWEIGHTING: whether  to apply weights (bool) and to which sample (size_t). 
     //                                 Designed for an m_HH based reweighting of the SM sample to some EFT sample.
-    bool _mHHReweighting;
-    size_t _mHHReweightingNr;
+    bool _reweighting;
+    size_t _reweightingNr;
     // Analysis Option IDNR: get the analyzed datasets identification number. 
     //                       Required for the output file naming: expect either "123456" or "123456_test"
     std::string _dataIdNr;
@@ -59,13 +62,13 @@ namespace Rivet {
     /// Book histograms and initialise projections before the run
     void init() {
 
-      // standard order of the options: INVISIBLES MUONS TRUEBH MHHREWEIGHTING IDNR (MY_HHBBTT_ANALYSIS:INVISIBLES=TRUE:MUONS=TRUE:TRUEBH=TRUE:IDNR=xyz)
+      // standard order of the options: INVISIBLES MUONS TRUEBH REWEIGHTING IDNR (MY_HHBBTT_ANALYSIS:INVISIBLES=TRUE:MUONS=TRUE:TRUEBH=TRUE:IDNR=xyz)
       /// @note IDNR must be last, so that the _test option in local_jO.py works, which appends a '_test' flag to IDNR
       _includeInvisibles = getOption("INVISIBLES",true);
       _includeMuonsInJets = getOption("MUONS",true);
       _trueHFromBjet = getOption("TRUEBH",true);
-      _mHHReweightingNr = getOption<size_t>("MHHREWEIGHTING",0);
-      _mHHReweighting = _mHHReweightingNr;
+      _reweightingNr = getOption<size_t>("REWEIGHTING",0);
+      _reweighting = _reweightingNr;
       _dataIdNr = getOption("IDNR");
       if (_dataIdNr.empty()) {
         std::cerr << YELLOW "Error: " RESET "The analysis identification number was not provided." << std::endl;
@@ -86,23 +89,39 @@ namespace Rivet {
 
       // Open the reweighting input file, if applicable
       // And check first if the current dataset is the SM (which schould always be the one that is reweighted)
-      if (_mHHReweighting && (_dataIdNr.substr(0, 6) != "600459")) {
+      if (_reweighting && (_dataIdNr.substr(0, 6) != "600459")) {
         std::cerr << YELLOW "Warning: " RESET "You tried to reweight a non SM sample." << std::endl;
         std::cerr <<        "         "       "-> This will be ignored!" << std::endl;
-        _mHHReweighting = false;
+        _reweighting = false;
       }
-      if (_mHHReweighting) {
-        std::stringstream _inputFileName;
-        _inputFileName << "/home/fr/fr_jp342/my-hhbbtt-analysis-project/reweighting_inputs/" << _mHHReweightingNr << ".txt";
-        _reweightingInputFile.open(_inputFileName.str());
-        if (!_reweightingInputFile.is_open()) {
-          std::cerr << YELLOW "Error: " RESET "The reweighting input file could not be opened." << std::endl;
+      if (_reweighting) {
+        // Open and read the m_HH reweighting file
+        std::stringstream _inputFileName_mHH;
+        _inputFileName_mHH << "/home/fr/fr_jp342/my-hhbbtt-analysis-project/reweighting_inputs/" << _reweightingNr << "_mHH.txt";
+        _reweightingInputFile_mHH.open(_inputFileName_mHH.str());
+        if (!_reweightingInputFile_mHH.is_open()) {
+          std::cerr << YELLOW "Error: " RESET "The m_HH reweighting input file could not be opened." << std::endl;
           std::exit(EXIT_FAILURE);
         }
-        // Reading the reweighting file to the std::vector<double> _reweightingInputValues
+        // Reading the m_HH reweighting file to the std::vector<double> _reweightingInputValues
         double i;
-        while ( _reweightingInputFile >> i ) {
-          _reweightingInputValues.push_back(i);
+        while ( _reweightingInputFile_mHH >> i ) {
+          _reweightingInputValues_mHH.push_back(i);
+        }
+
+        
+        // Open and read the pT_HH reweighting file
+        std::stringstream _inputFileName_pTHH;
+        _inputFileName_pTHH << "/home/fr/fr_jp342/my-hhbbtt-analysis-project/reweighting_inputs/" << _reweightingNr << "_pTHH.txt";
+        _reweightingInputFile_pTHH.open(_inputFileName_pTHH.str());
+        if (!_reweightingInputFile_pTHH.is_open()) {
+          std::cerr << YELLOW "Error: " RESET "The pT_HH reweighting input file could not be opened." << std::endl;
+          std::exit(EXIT_FAILURE);
+        }
+        // Reading the pT_HH reweighting file to the std::vector<double> _reweightingInputValues
+        double j;
+        while ( _reweightingInputFile_pTHH >> j ) {
+          _reweightingInputValues_pTHH.push_back(j);
         }
       }
 
@@ -167,7 +186,7 @@ namespace Rivet {
       // somewhat finer than in m_HH_normal, measured by eye
       // book(_h["m_HH"],                 "m_HH",  {0., 20., 40., 60., 80., 100., 120., 140., 160., 180., 200., 220., 240., 260., 280., 300., 320., 330., 340., 350., 360., 365., 370., 375., 380., 385., 390., 395., 400., 405., 410., 415., 420., 425., 430., 435., 440., 445., 450., 455., 460., 465., 470., 475., 480., 485., 490., 495., 500., 520., 530., 540., 550., 560., 570., 580., 590., 600., 610., 620., 630., 640., 650., 660., 670., 680., 690., 700., 710., 720., 740., 760., 780., 800., 820., 840., 860., 880., 900., 920., 940., 960., 980., 1000., 1050., 1100., 1150., 1200., 1250., 1300., 1350., 1400., 1450., 1500., 1600., 1700.});
       book(_h["pT_HH_normal"], "pT_HH_normal",  60,   0., 200.);
-      book(_h["pT_HH"],               "pT_HH",  {0.0, 3.0, 6.0, 9.0, 10.0, 11.0, 12.0, 13.0, 14.0, 15.0, 16.0, 17.0, 18.0, 19.0, 20.0, 21.0, 22.0, 23.0, 24.0, 25.0, 26.0, 27.0, 28.0, 29.0, 30.0, 31.0, 32.0, 33.0, 34.0, 35.0, 36.0, 37.0, 38.0, 39.0, 40.0, 41.0, 42.0, 43.0, 44.0, 45.0, 46.0, 47.0, 48.0, 49.0, 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 62.0, 63.0, 64.0, 65.0, 66.0, 67.0, 68.0, 69.0, 70.0, 71.0, 72.0, 73.0, 74.0, 75.0, 78.0, 81.0, 84.0, 87.0, 90.0, 93.0, 96.0, 99.0, 102.0, 105.0, 108.0, 111.0, 114.0, 117.0, 120.0, 123.0, 126.0, 129.0, 132.0, 135.0, 138.0, 141.0, 144.0, 147.0, 150.0, 153.0, 156.0, 159.0, 162.0, 165.0, 168.0, 171.0, 174.0, 177.0, 197.0, 217.0, 237.0, 257.0, 277.0, 297.0, 317.0, 337.0, 357.0, 377.0, 397.0, 417.0, 437.0, 457.0, 477.0, 497.0, 517.0, 567.0, 617.0, 667.0, 717.0, 767.0, 817.0, 867.0, 917.0, 967.0});
+      book(_h["pT_HH"],               "pT_HH",  {0.0, 3.0, 6.0, 9.0, 10.0, 11.0, 12.0, 13.0, 14.0, 15.0, 16.0, 17.0, 18.0, 19.0, 20.0, 21.0, 22.0, 23.0, 24.0, 25.0, 26.0, 27.0, 28.0, 29.0, 30.0, 31.0, 32.0, 33.0, 34.0, 35.0, 36.0, 37.0, 38.0, 39.0, 40.0, 41.0, 42.0, 43.0, 44.0, 45.0, 46.0, 47.0, 48.0, 49.0, 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 62.0, 63.0, 64.0, 65.0, 66.0, 67.0, 68.0, 69.0, 70.0, 71.0, 72.0, 73.0, 74.0, 75.0, 78.0, 81.0, 84.0, 87.0, 90.0, 93.0, 96.0, 99.0, 102.0, 105.0, 108.0, 111.0, 114.0, 117.0, 120.0, 123.0, 126.0, 129.0, 132.0, 135.0, 138.0, 141.0, 144.0, 147.0, 150.0, 153.0, 156.0, 159.0, 162.0, 165.0, 168.0, 171.0, 174.0, 177.0, 197.0, 217.0, 237.0, 257.0, 277.0, 297.0, 317.0, 337.0, 357.0, 377.0, 397.0, 417.0, 437.0, 457.0, 477.0, 497.0, 517.0, 567.0, 600.0, 650.0, 700.0});  // , 800.0, 900.0, 1000.});
       book(_h["pT_H_lead"],       "pT_H_lead",  60,   0., 500.);
       book(_h["pT_H_sublead"], "pT_H_sublead",  60,   0., 500.);
       book(_h["n_Jet"],               "n_Jet",  26, -0.5, 25.5);
@@ -392,21 +411,28 @@ namespace Rivet {
       
       // reweighting
       double _reweightingConst = 1.;
-      if (_mHHReweighting) {
+      if (_reweighting) {
         // _h["m_HH"].binning().edges<0>();  // w/o overflow bins
         // _h["m_HH"].binning().axis<0>().edges();  // w overflow bins
         // Set the reweighting factor based on the value of m_HH
-        doubles _histogramEdges = _h["m_HH"].binning().axis<0>().edges();
-        _outputFileGeneral << "reweighting, histogram edges (check if infties are there!): " << _histogramEdges << std::endl;
-        _outputFileGeneral << "reweighting, check also the input values: " << _reweightingInputValues << std::endl;
-        double _nan_test = 0.0/0.0;
-        _outputFileGeneral << "reweighting, printing nan, to check what it looks like: " << _nan_test << std::endl;
-        auto _it_edges = _histogramEdges.begin();
-        auto _it_values = _reweightingInputValues.begin();
-        for ( ; _it_edges+1 != _histogramEdges.end(); ++_it_edges, ++_it_values) {
-          if ((*_it_edges <= m_HH) && (m_HH <= *(_it_edges+1))) {
-            _reweightingConst = *_it_values;
-            _outputFileGeneral << "reweighting ckeck: const: " << _reweightingConst << ", m_HH: " << m_HH << ", LEdge: " << *_it_edges << ", HEdge: " << *(_it_edges+1) << std::endl;
+        doubles _histogramEdges_mHH = _h["m_HH"].binning().axis<0>().edges();
+        auto _it_edges_mHH = _histogramEdges_mHH.begin();
+        auto _it_values_mHH = _reweightingInputValues_mHH.begin();
+        for ( ; _it_edges_mHH+1 != _histogramEdges_mHH.end(); ++_it_edges_mHH, ++_it_values_mHH) {
+          if ((*_it_edges_mHH <= m_HH) && (m_HH <= *(_it_edges_mHH+1))) {
+            // _reweightingConst = *_it_values_mHH;
+
+            doubles _histogramEdges_pTHH = _h["pT_HH"].binning().axis<0>().edges();
+            auto _it_edges_pTHH = _histogramEdges_pTHH.begin();
+            auto _it_values_pTHH = _reweightingInputValues_pTHH.begin();
+            for ( ; _it_edges_pTHH+1 != _histogramEdges_pTHH.end(); ++_it_edges_pTHH, ++_it_values_pTHH) {
+              if ((*_it_edges_pTHH <= pT_HH) && (pT_HH <= *(_it_edges_pTHH+1))) {
+                /// @todo how to concentrate them?
+                _reweightingConst = (*_it_values_pTHH) * (*_it_values_mHH);
+                break;
+              }
+            }
+
             break;
           }
         }
@@ -445,7 +471,7 @@ namespace Rivet {
       }
 
 
-      _outputCSV << m_HH << ", ";
+      // _outputCSV << m_HH << ", ";
       
       
       // book(_h["dR_HH"],                "dR_HH",  60,   0., 50.);
@@ -525,7 +551,8 @@ namespace Rivet {
       if (_outputCutflow.is_open()) _outputCutflow.close();
       /// @note closing _outputCSV here also implies that things can only be written to it in the first call of finalize()
       if (_outputCSV.is_open()) _outputCSV.close();
-      if (_reweightingInputFile.is_open()) _reweightingInputFile.close();
+      if (_reweightingInputFile_mHH.is_open()) _reweightingInputFile_mHH.close();
+      if (_reweightingInputFile_pTHH.is_open()) _reweightingInputFile_pTHH.close();
 
     }
 

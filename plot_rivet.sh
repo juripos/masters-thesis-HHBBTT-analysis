@@ -41,6 +41,8 @@ FILES=()
 # e.g. TITLES=("SM" "cgghh1p0")
 TITLES=()
 
+COLORS=("#3f90da" "#ffa90d" "#bc1e00" "#94a4a2" "#832db5" "#92dadd" "#e76300")  # The pre last should usually be #a96b59 (see https://atlas-mpl.readthedocs.io/en/latest/colors.html)
+
 for (( i=0; i<${#input1}; i++ )); do
     char="${input1:$i:1}"
     id="identifier"$char
@@ -53,6 +55,7 @@ for (( i=0; i<${#input1}; i++ )); do
 done
 echo "${FILES[@]}"
 echo "${TITLES[@]}"
+echo "${COLORS[@]}"
 
 # Check that the number of files matches the number of titles
 if [ "${#FILES[@]}" -ne "${#TITLES[@]}" ]; then
@@ -62,7 +65,7 @@ else
     # Construct rivet-mkhtml command arguments
     ARGS=()
     for i in "${!FILES[@]}"; do
-        ARGS+=(${FILES[$i]}:"Title=${TITLES[$i]}")
+        ARGS+=(${FILES[$i]}:"Title=${TITLES[$i]}":"LineColor=${COLORS[$i]}")
     done
 
     # Run the command
