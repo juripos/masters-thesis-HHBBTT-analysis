@@ -64,6 +64,8 @@ else
     sed -i "s|<\/pre><\/p>|\n  $1\n</pre></p>|" tmp_fragment.html
     # replace the old name by the new name 
     sed -i "s/MY_HHBBTT_ANALYSIS/$NEW_FOLDER_NAME/g" tmp_fragment.html
+    # insert a small image that displays on the right
+    sed -i "3i<a  href='$NEW_FOLDER_NAME/e_m_HH.pdf' ><img src='$NEW_FOLDER_NAME/e_m_HH.png' alt='e_m_HH' style='height:200px; float:right; margin-top:-55px; margin-left:15px;'/></a>" tmp_fragment.html
 
     # the new lines are diplayed in the standard output.
     cat tmp_fragment.html
@@ -84,6 +86,6 @@ else
     rm tmp_fragment.html
 
     # create a dummy file that indicates the plos have been saved
-    echo "Plots have been saved" > rivet_plots/saved.tmp
+    echo "Plots have been saved" > rivet_plots/saved.bak
 
 fi
