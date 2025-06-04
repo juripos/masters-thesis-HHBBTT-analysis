@@ -67,17 +67,26 @@ YLabel=$\text{d}\sigma/\text{d}m_{\tau\tau}$ [a.u.]
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/.*m_HH
-Title=Dihiggs invariant mass spectrum
+Title=Di-Higgs invariant mass spectrum
 XLabel=$m_{HH}$ [GeV]
-LogY=1
+LogY=0
 YLabel=$\text{d}\sigma/\text{d}m_{HH}$ [a.u.]
-# XMin=0
-# XMax=1300
 # LegendAnchor=upper left
+RatioPlot1=1
+# RatioPlotYMin=0
+# RatioPlotYMax=10
+# RatioPlotLogY=1
+RatioPlot2=1
+RatioPlot2YMin=0
+RatioPlot2YMax=10
+RatioPlot2LogY=1
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_m_HH
-LogY=1
+LogY=0
+# RatioPlot=1
+# RatioPlot1=1
+# RatioPlot2=1
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/.*n_Jet
@@ -86,7 +95,6 @@ XLabel=Number of jets
 YLabel=[a.u.]
 LegendXPos=0.55
 LegendYPos=0.71
-# LegendAnchor=best
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_dR_tautau
@@ -104,11 +112,13 @@ LegendXPos=0.55
 LegendYPos=0.71
 END PLOT
 
+BEGIN PLOT /MY_HHBBTT_ANALYSIS/corr.*
+LogY=0
+END PLOT
+
 BEGIN TEXT /MY_HHBBTT_ANALYSIS/* logo
 PlotText=\\fontsize{14pt}{14pt}\\selectfont {\\bfseries \\itshape ATLAS} \\fontsize{12pt}{12pt}\\selectfont Internal \n \\fontsize{10pt}{10pt}\\selectfont $\sqrt{s}$ = 13 TeV, 139 fb$^{-1}$
 XPos=0.63
 YPos=0.81
 # FontSize=14
 END TEXT
-
-ColorMap=cividis

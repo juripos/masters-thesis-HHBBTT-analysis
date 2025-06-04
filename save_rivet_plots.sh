@@ -18,7 +18,8 @@
 #############################################################
 
 #############################################################
-# input:      "Description of the new plots.\n  This part will apear in a new line."
+# input:      $1 "Description of the new plots.\n  This part will apear in a new line."
+#             $2 "Title that appears as link to the plot pages"
 #
 # output:     Plots will be copied and the input added to the index.html.
 #             Also, index.html.bak is stored from the former version of index.html. (Could create a script that undoes the last saving process)
@@ -26,10 +27,11 @@
 #############################################################
 
 
-if [ "$#" -ne 1 ]; then
-    echo "Error: Exactly one argument required!"
+if [ "$#" -ne 2 ]; then
+    echo "Error: Exactly two argument required!"
 else
     echo "perfect: $1"
+    echo "Title: $2"
     
     # Set base paths and date
     SRC_FOLDER="rivet_plots/MY_HHBBTT_ANALYSIS"
@@ -63,9 +65,13 @@ else
     # insert the provided description
     sed -i "s|<\/pre><\/p>|\n  $1\n</pre></p>|" tmp_fragment.html
     # replace the old name by the new name 
-    sed -i "s/MY_HHBBTT_ANALYSIS/$NEW_FOLDER_NAME/g" tmp_fragment.html
+    sed -i "s|MY_HHBBTT_ANALYSIS|$NEW_FOLDER_NAME|g" tmp_fragment.html
+    # replace the title that is displayed by the prvided one from the second input
+    sed -i "s|${NEW_FOLDER_NAME}</a>|$2</a>|g" tmp_fragment.html
     # insert a small image that displays on the right
     sed -i "3i<a  href='$NEW_FOLDER_NAME/e_m_HH.pdf' ><img src='$NEW_FOLDER_NAME/e_m_HH.png' alt='e_m_HH' style='height:200px; float:right; margin-top:-55px; margin-left:15px;'/></a>" tmp_fragment.html
+    # insert a description headline
+    sed -i "7i</pre></p><p id="command">Description: <pre>" tmp_fragment.html
 
     # the new lines are diplayed in the standard output.
     cat tmp_fragment.html

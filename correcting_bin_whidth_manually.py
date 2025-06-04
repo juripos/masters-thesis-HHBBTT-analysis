@@ -90,7 +90,7 @@ m_HH.sort()
 # edges_list = [m_HH[0]]
 # for m in m_HH:
 #     count += 1
-#     if count == 100:
+#     if count == 1000:
 #         edges_list.append(m)
 #         count = 0
 # print(edges_list)
@@ -135,23 +135,23 @@ step =  0
 while step <= 1000:
     if step < 7:
         edges_list.append(step)
-        step +=3
+        step +=30
         continue
     elif step < 75:
         edges_list.append(step)
-        step +=1
+        step +=10
         continue
     elif step < 175:
         edges_list.append(step)
-        step +=3
+        step +=30
         continue
     elif step < 500:
         edges_list.append(step)
-        step +=20
+        step +=200
         continue
     elif step < 700:
         edges_list.append(step)
-        step +=50
+        step +=500
         continue
     elif step <= 1000:
         edges_list.append(step)

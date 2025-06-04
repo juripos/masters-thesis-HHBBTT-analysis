@@ -2,6 +2,7 @@ theApp.EvtMax = -1
 _test = False
 
 import AthenaPoolCnvSvc.ReadAthenaPool
+import subprocess
 # LxPlus: '/home/fr/fr_jp342'
 # NEMO2: '/eos/user/j/jpospiec'
 svcMgr.EventSelector.InputCollections = ['/home/fr/fr_jp342/events/mc15_13TeV.600459.PhPy8EG_PDF4LHC15_HHbbttHadHad_cHHH01d0.evgen.EVNT.e8273/EVNT.23441139._000042.pool.root.1',
@@ -34,6 +35,7 @@ if _test:
     output_name += "_test.yoda.gz"
 else:
     output_name += ".yoda.gz"
+subprocess.run(["cp", output_name, output_name+".last"])
 rivet.HistoFile = output_name
 # rivet.CrossSection = 1.0  # ?
 # rivet.IgnoreBeamCheck = True

@@ -3,6 +3,7 @@ eventLoopHeartBeat.txt
 PoolFileCatalog.xml
 *.yoda
 *.yoda.gz
+*.yoda.gz.last
 outputGeneral*
 .asetup.save
 hostnamelookup.tmp
