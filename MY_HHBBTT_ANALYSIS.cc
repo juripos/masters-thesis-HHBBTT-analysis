@@ -250,11 +250,18 @@ namespace Rivet {
       Particles taus = apply<TauFinder>(event, "Taus").particlesByPt();
       
       /// @todo why does the following always return false?
-      if (_cutflows->groupfillnext((taus.size()>0 && jets.size()>0))) vetoEvent;  // "Taus and Jets",
+      // if (_cutflows->groupfillnext((taus.size()>0 && jets.size()>0))) vetoEvent;  // "Taus and Jets",
       // I'm a bit unsure about the
       // logic of the if statement
       // here, but it seems to be
       // correct.. (see EXAMPLE_CUTFLOW.cc)
+      // Use this instead:
+      _cutflows->groupfillnext((taus.size()>0 && jets.size()>0));  // "Taus and Jets",
+      if ( !(taus.size()>0 && jets.size()>0) ) {
+        std::cerr << YELLOW "Warning: " RESET "somethinng vetoed 0" << std::endl;
+        std::cout << YELLOW "Warning: " RESET "somethinng vetoed 0" << std::endl;
+        vetoEvent;
+      };
       
       // Filter for the the correct taus descending from a Higgs
       Particles taus_filtered;
@@ -306,34 +313,40 @@ namespace Rivet {
         size_t _count = 0;
         for (const Jet& bjet : bjets) {
           ++ _count;
-          Particles bjet_constituents = bjet.particles();
-          std::vector<bool> ancestor_values;
-          bool higgs_is_ancestor = false;
+          // Particles bjet_constituents = bjet.particles();
+          // std::vector<bool> ancestor_values;
+          // bool higgs_is_ancestor = false;
           
-          // Find the bjet with higgs as ancestor, so that only higgses from more or less correctly reconstructed jets are counted
-          for (const Particle& constituent : bjet_constituents) {
-            ancestor_values.push_back(hasHiggsParent(constituent, true));
-          }
-          // If at least half the constituants has a Higgs boson as ancestor, it be retreived
-          higgs_is_ancestor = majorityIsTrue(ancestor_values);  
+          // // Find the bjet with higgs as ancestor, so that only higgses from more or less correctly reconstructed jets are counted
+          // for (const Particle& constituent : bjet_constituents) {
+          //   ancestor_values.push_back(hasHiggsParent(constituent, true));
+          // }
+          // // If at least half the constituants has a Higgs boson as ancestor, it be retreived
+          // higgs_is_ancestor = majorityIsTrue(ancestor_values);  
           
           // Retreive the Higgs boson
-          if (higgs_is_ancestor) {
-            higgs_from_bjets = retreiveHiggsFromBjet(bjet);
-            if (!isHiggs(higgs_from_bjets)) {
-              std::cerr << YELLOW "Warning: " RESET "retreiving Higgs has failed in " << _count << ". iteration." << std::endl;
-            }
-          }
-
-          // If it was found, there is no need to proceed with searching
-          if (higgs_from_bjets.abspid() == PID::HIGGS) {
+          // if (higgs_is_ancestor) {
+          higgs_from_bjets = retreiveHiggsFromBjet(bjet);
+          // if (!isHiggs(higgs_from_bjets)) {
+          //   std::cerr << YELLOW "Warning: " RESET "retreiving Higgs has failed in " << _count << ". iteration." << std::endl;
+          // }
+          if (isHiggs(higgs_from_bjets)) {
             break;
+          } else {
+            std::cerr << YELLOW "Warning: " RESET "retreiving Higgs has failed in " << _count << ". iteration." << std::endl;
           }
+          // }
+
+          // // If it was found, there is no need to proceed with searching
+          // if (higgs_from_bjets.abspid() == PID::HIGGS) {
+          //   break;
+          // }
         }
 
         // Validate the Higgs boson
-        if (!isHiggs(higgs_from_bjets)) {
+        if (!isHiggs(higgs_from_bjets)) {  //  || !isBottom(higgs_from_bjets.children()[0]) is checked further down
           std::cerr << YELLOW "Warning: " RESET "Higgs was not found, event " << _rawEventCount << " is vetoed!" << std::endl;
+          std::cout << YELLOW "Warning: " RESET "Higgs was not found, event " << _rawEventCount << " is vetoed!" << std::endl;
           vetoEvent;
         }
         
@@ -342,12 +355,24 @@ namespace Rivet {
         // Discard all events with too little bjets or #taus != 2
         /// @note cannot use groupfillnext() after filling only "Bjets" once
         /// I'm unsure what happens, but might be undefined behavior
-        if (!_cutflows->fillnext("Taus",(taus.size() == 2) && (bjets.size() >= 2))) vetoEvent;  // "bb$\\tau\\tau$"
-        if (!_cutflows->fillnext("Bjets",(taus.size() == 2) && (bjets.size() >= 2))) vetoEvent;  // "bb$\\tau\\tau$"
+        if (!_cutflows->fillnext("Taus",(taus.size() == 2) && isHiggs(higgs_from_bjets))) {
+          std::cerr << YELLOW "WARNING:" RESET " an event is vetoed after Taus fillnext()" << std::endl;
+          std::cout << YELLOW "WARNING:" RESET " an event is vetoed after Taus fillnext()" << std::endl;
+          vetoEvent;
+        };  // "bb$\\tau\\tau$"
+        if (!_cutflows->fillnext("Bjets",(taus.size() == 2) && isHiggs(higgs_from_bjets))) {
+          std::cerr << YELLOW "WARNING:" RESET " an event is vetoed after Bjets fillnext()" << std::endl;
+          std::cout << YELLOW "WARNING:" RESET " an event is vetoed after Bjets fillnext()" << std::endl;
+          vetoEvent;
+        };  // "bb$\\tau\\tau$"
       }
       else {
         // Discard all events with too little bjets or #taus != 2
-        if (!_cutflows->groupfillnext((taus.size() == 2) && (bjets.size() >= 2))) vetoEvent;  // "bb$\\tau\\tau$"
+        if (!_cutflows->groupfillnext((taus.size() == 2) && (bjets.size() >= 2))) {
+          std::cerr << YELLOW "WARNING:" RESET " groupfillnext has been vetoed" << std::endl;
+          std::cout << YELLOW "WARNING:" RESET " groupfillnext has been vetoed" << std::endl;
+          vetoEvent;
+        };  // "bb$\\tau\\tau$"
       }
       
       
@@ -391,6 +416,7 @@ namespace Rivet {
         if (higgs_from_bjets.children()[0].abspid() != PID::BQUARK) {
           // Found that in 5 of 2000 events, the Higgs Boson retrieved from bJets is actually belonging to taus. Veto the events for now.
           std::cerr << YELLOW "Warning: " RESET "bH is actually the mother of taus, event " << _rawEventCount << " is vetoed!" << std::endl;
+          std::cout << YELLOW "Warning: " RESET "bH is actually the mother of taus, event " << _rawEventCount << " is vetoed!" << std::endl;
           vetoEvent;
         }
         
@@ -537,7 +563,9 @@ namespace Rivet {
       // gröberes binning
       // sinnvollere ratio pannels, eventuell 2
       // 
-      
+      if (!(m_bb<=140*GeV && m_bb>=110*GeV)) {
+        std::cerr << YELLOW "ERROR: " RESET "m_bb is outside the expected range" YELLOW "!!!" RESET " It has a value of " << m_bb << std::endl;
+      }
       _cutflows->fillnext("Taus",(m_tautau<=140*GeV && m_tautau>=110*GeV));  // "110 GeV <= m_tautau <= 140 GeV"
       _cutflows->fillnext("Bjets",(m_bb<=140*GeV && m_bb>=110*GeV));  // "110 GeV <= m_bb <= 140 GeV"
 
@@ -696,7 +724,7 @@ namespace Rivet {
       for (const Particle& constituent : bjet.particles()) {
         // I assume the higgs it self is not part of the bjet particles.
         higgs = findHiggsInAncestors(constituent);
-        if (higgs.abspid() == PID::HIGGS) {
+        if (isHiggs(higgs) && isBottom(higgs.children()[0])) {
           break;
         }
       }
@@ -704,14 +732,15 @@ namespace Rivet {
     } 
 
     Particle findHiggsInAncestors(const Particle& constituent) {
-      Particle higgs;
+      Particle higgs;  // Needed for the intermediate step and in case the for loop isn't entered (@a parents.size() == 0)
       for (const Particle& parent : constituent.parents()) {
-        if (parent.abspid() == PID::HIGGS) {
+        if (parent.abspid() == PID::HIGGS && isBottom(parent.children()[0])) {
           return parent;
         } else {
+          // This intermediate step is needed in case the @a constituent has more than one @a parent(s)
           higgs = findHiggsInAncestors(parent);
         }
-        if (higgs.abspid() == PID::HIGGS) {
+        if (higgs.abspid() == PID::HIGGS && isBottom(higgs.children()[0])) {
           return higgs;
         }
       }
