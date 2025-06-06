@@ -1,3 +1,5 @@
+# !/bin/bash  # just a trick for more convenient coding in VSCode
+
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/Taus
 XMajorTicksAngle=45
 LogY=0
@@ -41,12 +43,14 @@ LogY=0
 IncludeOverflows=1
 OverflowWidthFrac=0.03
 UnderflowWidthFrac=0.03
-GofLegend=0
-GofType=naiveChi2
+# GofLegend=1
+# GofType=naiveChi2
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_pT_.*
 LogY=1
+# XMin=0
+UnderflowWidthFrac=0.0
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/.*m_tautau
@@ -66,27 +70,22 @@ YLabel=$\text{d}\sigma/\text{d}m_{\tau\tau}$ [a.u.]
 # LegendAnchor=upper left
 END PLOT
 
-BEGIN PLOT /MY_HHBBTT_ANALYSIS/.*m_HH
+BEGIN PLOT /MY_HHBBTT_ANALYSIS/.*m_HH.*
 Title=Di-Higgs invariant mass spectrum
 XLabel=$m_{HH}$ [GeV]
 LogY=0
 YLabel=$\text{d}\sigma/\text{d}m_{HH}$ [a.u.]
+# XMin=0
+UnderflowWidthFrac=0.0
 # LegendAnchor=upper left
-RatioPlot1=1
+# RatioPlot=1
+# RatioPlot1=1
+# RatioPlot1YMin=0
+# RatioPlot1YMax=10
+# RatioPlot1LogY=1
 # RatioPlotYMin=0
 # RatioPlotYMax=10
 # RatioPlotLogY=1
-RatioPlot2=1
-RatioPlot2YMin=0
-RatioPlot2YMax=10
-RatioPlot2LogY=1
-END PLOT
-
-BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_m_HH
-LogY=0
-# RatioPlot=1
-# RatioPlot1=1
-# RatioPlot2=1
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/.*n_Jet
@@ -114,6 +113,28 @@ END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/corr.*
 LogY=0
+END PLOT
+
+BEGIN PLOT /MY_HHBBTT_ANALYSIS/corr_pTHH_NJet
+Title=Correlation of $p^T_{HH}$ and $N_\mathrm{Jet}$
+XLabel=$p^T_{HH}$ [GeV]
+YLabel=Number of Jets
+END PLOT
+
+BEGIN PLOT /MY_HHBBTT_ANALYSIS/corr_mHH_pTHH
+Title=Correlation of $m_{HH}$ and $p^T_{HH}$
+XLabel=$m_{HH}$ [GeV]
+YLabel=$p^T_{HH}$ [GeV]
+XMin=0
+XMax=1600
+END PLOT
+
+BEGIN PLOT /MY_HHBBTT_ANALYSIS/corr_mHH_NJet
+Title=Correlation of $m_{HH}$ and $N_\mathrm{Jet}$
+XLabel=$m_{HH}$ [GeV]
+YLabel=Number of Jets
+XMin=0
+XMax=1600
 END PLOT
 
 BEGIN TEXT /MY_HHBBTT_ANALYSIS/* logo

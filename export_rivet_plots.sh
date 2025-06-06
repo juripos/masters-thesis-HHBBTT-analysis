@@ -41,7 +41,7 @@ else
 
     # rsync -r -a --include='*/e_*' --include='*/*.html' --exclude='*/*' rivet_plots_export/ jpospiec@lxplus.cern.ch:/eos/user/j/jpospiec/www/my_rivet_plots/
     rm -r ~/www/my_rivet_plots/*
-    rsync -r -a --include='*/e_*' --include='*/*.html' --include='*/Bjets*' --include='*/Taus*' --exclude='*/*' rivet_plots_export/ ~/www/my_rivet_plots/
+    rsync -r -a --include='*/e_*' --include='*/*.html' --include='*/Bjets*' --include='*/Taus*' --include='*/corr*' --exclude='*/*' rivet_plots_export/ ~/www/my_rivet_plots/
     scp -r ~/www/my_rivet_plots/* jpospiec@lxplus.cern.ch:/eos/user/j/jpospiec/www/my_rivet_plots/
 
 fi

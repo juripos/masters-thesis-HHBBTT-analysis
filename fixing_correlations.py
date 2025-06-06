@@ -1,4 +1,3 @@
-from operator import sub
 import re
 import subprocess
 
@@ -6,16 +5,27 @@ histo_names = ["e_m_bb","e_m_tautau","e_m_HH","e_pT_HH","e_pT_H_lead","e_pT_H_su
                "e_dR_bb","e_dR_tautau","e_dR_b1tau1","e_dR_b2tau2","e_MET","e_eta_HH","e_pT_Jet_lead","e_pT_Jet_sublead",
                "Taus","Bjets","e_m_HH_normal","e_pT_HH_normal","e_HT_Jets"]
 
-print("Alle ' [TRUEBH=TRUE]' im 'legende'-Block werden gelöscht und die Dateien werden aktualisiert:\n")
+correction_2DPlots_filename_correct = "./correcting_plots/2DPlots_correct_pattern.txt"
+correction_2DPlots_filename_wrong   = "./correcting_plots/2DPlots_wrong_pattern.txt"
+
+print("Alle ' [TRUEBH=TRUE]' im 'legende'-Block werden gelöscht, 2D Plots werden corrigiert und die Dateien werden aktualisiert:\n")
 
 # for executing the python files in parallel after modifying the labels
 processes = []
 for histo_name in histo_names:
     dateiname = "rivet_plots/MY_HHBBTT_ANALYSIS/" + histo_name + ".py"
 
-    # Datei einlesen
+    # Histogram plot datei einlesen
     with open(dateiname, "r") as f:
         text = f.read()
+
+    # Read both correction_2DPlots files
+    with open(correction_2DPlots_filename_correct, "r") as f:
+        correction_2DPlots_text_correct = f.read()
+    with open(correction_2DPlots_filename_wrong, "r") as f:
+        correction_2DPlots_text_wrong = f.read()
+    
+    text = text.replace(correction_2DPlots_text_wrong, correction_2DPlots_text_correct)
 
     # Block "legende = { ... }" finden
     match = re.search(r'labels = \{.*?\}', text, re.DOTALL)

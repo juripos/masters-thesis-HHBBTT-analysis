@@ -1,0 +1,15 @@
+legend_handles = dict() # keep track of handles for the legend
+# reference data in main panel
+cmap = 'cividis'
+# xbin_cent = np.unique(dataf['xpoints'])
+X = np.unique(dataf['xpoints'])
+# ybin_cent = np.unique(dataf['ypoints'])
+Y = np.unique(dataf['ypoints'])
+# X, Y = np.meshgrid(xbin_cent, ybin_cent)
+# Z = np.array(dataf['zpoints']).reshape(X.shape[::-1])
+Z = np.array(dataf['zpoints']).reshape((len(Y), len(X)))
+# pc = ax.pcolormesh(X, Y, Z.T, cmap=cmap, shading='auto',
+pc = ax.pcolormesh(X, Y, Z, cmap=cmap, shading='auto',
+                   vmin=zLims[0], vmax=zLims[1])
+cbar = fig.colorbar(pc, orientation='vertical', ax=ax, pad=0.01)
+cbar.set_label(ax_zLabel)
