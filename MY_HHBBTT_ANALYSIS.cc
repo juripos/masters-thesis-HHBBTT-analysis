@@ -169,7 +169,7 @@ namespace Rivet {
       ///       or: YODA Repository (release-2-0-x) /data/texmf/tex/latex/sfmath/sfmath.sty
       /// possible solution: replace all '\mathrm' in the Histogram.py files by '\text'
       const strings cfnames_Taus = {"Taus and Jets", "Higgs as parent", "Basic cuts (JHEP07(2023)040)", "bb$\\tau\\tau$", "110 GeV $\\leq m_{\\tau\\tau} \\leq 140$ GeV"};
-      const strings cfnames_Bjets_trueH = {"Taus and Jets", "Bjets", "Basic cuts (JHEP07(2023)040)", "Higgs Boson from Bjet", "bb$\\tau\\tau$", "110 GeV $\\leq m_\\text{bb} \\leq 140$ GeV"};
+      const strings cfnames_Bjets_trueH = {"Taus and Jets", "Bjets", "Basic cuts (JHEP07(2023)040)", "bb$\\tau\\tau$", "110 GeV $\\leq m_\\text{bb} \\leq 140$ GeV"};  // "Higgs Boson from Bjet",
       const strings cfnames_Bjets = {"Taus and Jets", "Bjets", "Basic cuts (JHEP07(2023)040)", "bb$\\tau\\tau$", "110 GeV $\\leq m_\\text{bb} \\leq 140$ GeV"};
       book(_cutflows, cfheaders, {cfnames_Taus, _trueHFromBjet ? cfnames_Bjets_trueH : cfnames_Bjets});
 
@@ -189,9 +189,6 @@ namespace Rivet {
       book(_h["pT_H_lead"],       "pT_H_lead",  60,   0., 500.);
       book(_h["pT_H_sublead"], "pT_H_sublead",  60,   0., 500.);
       book(_h["n_Jet"],               "n_Jet",  26, -0.5, 25.5);
-      
-      // NEW:
-      /// Done:
       book(_h["dR_HH"],                "dR_HH",  30,   0., 6.);
       book(_h["dR_bb"],                "dR_bb",  30,   0., 6.);
       book(_h["dR_tautau"],        "dR_tautau",  30,   0., 6.);
@@ -202,14 +199,6 @@ namespace Rivet {
       book(_h["pT_Jet_lead"],       "pT_Jet_lead",  60,   0., 500.);
       book(_h["pT_Jet_sublead"], "pT_Jet_sublead",  60,   0., 500.);
       book(_h["eta_HH"],              "eta_HH",  60,  -8., 8.);
-
-      // dr zwischen bs, taus, leadingb, leading taus, sub...
-      // HT
-      // MET
-      // pt von leading jet (non bjet)
-      // pt von subleading jet (non bjet)
-      // eta HH  related ptHH, njets
-      // dr HH
 
       // Book correlation histogram
       book(_c["corr_mHH_NJet"], "corr_mHH_NJet", 40, 0.0, 1600.0
@@ -259,7 +248,6 @@ namespace Rivet {
       _cutflows->groupfillnext((taus.size()>0 && jets.size()>0));  // "Taus and Jets",
       if ( !(taus.size()>0 && jets.size()>0) ) {
         std::cerr << YELLOW "Warning: " RESET "somethinng vetoed 0" << std::endl;
-        std::cout << YELLOW "Warning: " RESET "somethinng vetoed 0" << std::endl;
         vetoEvent;
       };
       
@@ -295,7 +283,7 @@ namespace Rivet {
       // Select jets ghost-associated to B-hadrons with a certain fiducial selection
       /// @note other analyses often apply cuts here (e.g. Cuts::abseta < 2.5)
       Jets bjets = select(jets, hasBTag());
-      _cutflows->fillnext("Bjets", bjets.size()>1);  // "Bjets"
+      _cutflows->fillnext("Bjets");  // , bjets.size()>1  // "Bjets"
 
       Jets no_bjets = select(jets, !hasBTag());
       _outputFileGeneral << "check number of jets: " << jets.size() << " = " << bjets.size()+no_bjets.size() << " ?" << std::endl;
@@ -305,72 +293,39 @@ namespace Rivet {
       // bjets = select(bjets, (Cuts::pT > 20*GeV && Cuts::abseta < 2.5) || (Cuts::pT > 30*GeV && Cuts::abseta > 2.5 && Cuts::abseta < 4.5));
       // taus = select(taus, Cuts::pT > 20*GeV && Cuts::abseta < 2.5 && !(Cuts::abseta > 1.37 && Cuts::abseta < 1.52));
       _cutflows->fillnext("Taus", taus.size()>1);  // "Basic cuts (JHEP07(2023)040)"
-      _cutflows->fillnext("Bjets", bjets.size()>1);  // "Basic cuts (JHEP07(2023)040)"
+      _cutflows->fillnext("Bjets");  // , bjets.size()>1  // "Basic cuts (JHEP07(2023)040)"
       
       // Retreive the true Higgs from the bjets based on the Analysis Option TRUEBH
+      // And discard all events with too little bjets or #taus != 2 or where retreiving the true Higgs failed
       Particle higgs_from_bjets;
       if (_trueHFromBjet) {
         size_t _count = 0;
         for (const Jet& bjet : bjets) {
           ++ _count;
-          // Particles bjet_constituents = bjet.particles();
-          // std::vector<bool> ancestor_values;
-          // bool higgs_is_ancestor = false;
-          
-          // // Find the bjet with higgs as ancestor, so that only higgses from more or less correctly reconstructed jets are counted
-          // for (const Particle& constituent : bjet_constituents) {
-          //   ancestor_values.push_back(hasHiggsParent(constituent, true));
-          // }
-          // // If at least half the constituants has a Higgs boson as ancestor, it be retreived
-          // higgs_is_ancestor = majorityIsTrue(ancestor_values);  
-          
-          // Retreive the Higgs boson
-          // if (higgs_is_ancestor) {
           higgs_from_bjets = retreiveHiggsFromBjet(bjet);
-          // if (!isHiggs(higgs_from_bjets)) {
-          //   std::cerr << YELLOW "Warning: " RESET "retreiving Higgs has failed in " << _count << ". iteration." << std::endl;
-          // }
           if (isHiggs(higgs_from_bjets)) {
             break;
-          } else {
-            std::cerr << YELLOW "Warning: " RESET "retreiving Higgs has failed in " << _count << ". iteration." << std::endl;
           }
-          // }
-
-          // // If it was found, there is no need to proceed with searching
-          // if (higgs_from_bjets.abspid() == PID::HIGGS) {
-          //   break;
-          // }
         }
 
         // Validate the Higgs boson
         if (!isHiggs(higgs_from_bjets)) {  //  || !isBottom(higgs_from_bjets.children()[0]) is checked further down
           std::cerr << YELLOW "Warning: " RESET "Higgs was not found, event " << _rawEventCount << " is vetoed!" << std::endl;
-          std::cout << YELLOW "Warning: " RESET "Higgs was not found, event " << _rawEventCount << " is vetoed!" << std::endl;
           vetoEvent;
         }
         
-        _cutflows->fillnext("Bjets");  // "Higgs Boson from Bjet"
-
-        // Discard all events with too little bjets or #taus != 2
-        /// @note cannot use groupfillnext() after filling only "Bjets" once
-        /// I'm unsure what happens, but might be undefined behavior
         if (!_cutflows->fillnext("Taus",(taus.size() == 2) && isHiggs(higgs_from_bjets))) {
-          std::cerr << YELLOW "WARNING:" RESET " an event is vetoed after Taus fillnext()" << std::endl;
-          std::cout << YELLOW "WARNING:" RESET " an event is vetoed after Taus fillnext()" << std::endl;
+          std::cerr << YELLOW "WARNING:" RESET " an event is vetoed because of the Taus cutflow" << std::endl;
           vetoEvent;
         };  // "bb$\\tau\\tau$"
         if (!_cutflows->fillnext("Bjets",(taus.size() == 2) && isHiggs(higgs_from_bjets))) {
-          std::cerr << YELLOW "WARNING:" RESET " an event is vetoed after Bjets fillnext()" << std::endl;
-          std::cout << YELLOW "WARNING:" RESET " an event is vetoed after Bjets fillnext()" << std::endl;
+          std::cerr << YELLOW "WARNING:" RESET " an event is vetoed because of the Bjets cutflow" << std::endl;
           vetoEvent;
         };  // "bb$\\tau\\tau$"
       }
       else {
-        // Discard all events with too little bjets or #taus != 2
         if (!_cutflows->groupfillnext((taus.size() == 2) && (bjets.size() >= 2))) {
           std::cerr << YELLOW "WARNING:" RESET " groupfillnext has been vetoed" << std::endl;
-          std::cout << YELLOW "WARNING:" RESET " groupfillnext has been vetoed" << std::endl;
           vetoEvent;
         };  // "bb$\\tau\\tau$"
       }
@@ -416,7 +371,6 @@ namespace Rivet {
         if (higgs_from_bjets.children()[0].abspid() != PID::BQUARK) {
           // Found that in 5 of 2000 events, the Higgs Boson retrieved from bJets is actually belonging to taus. Veto the events for now.
           std::cerr << YELLOW "Warning: " RESET "bH is actually the mother of taus, event " << _rawEventCount << " is vetoed!" << std::endl;
-          std::cout << YELLOW "Warning: " RESET "bH is actually the mother of taus, event " << _rawEventCount << " is vetoed!" << std::endl;
           vetoEvent;
         }
         
@@ -468,18 +422,18 @@ namespace Rivet {
         auto _it_values_mHH = _reweightingInputValues_mHH.begin();
         for ( ; _it_edges_mHH+1 != _histogramEdges_mHH.end(); ++_it_edges_mHH, ++_it_values_mHH) {
           if ((*_it_edges_mHH <= m_HH) && (m_HH <= *(_it_edges_mHH+1))) {
-            // _reweightingConst = *_it_values_mHH;
+            _reweightingConst = *_it_values_mHH;
 
-            doubles _histogramEdges_pTHH = _h["pT_HH"].binning().axis<0>().edges();
-            auto _it_edges_pTHH = _histogramEdges_pTHH.begin();
-            auto _it_values_pTHH = _reweightingInputValues_pTHH.begin();
-            for ( ; _it_edges_pTHH+1 != _histogramEdges_pTHH.end(); ++_it_edges_pTHH, ++_it_values_pTHH) {
-              if ((*_it_edges_pTHH <= pT_HH) && (pT_HH <= *(_it_edges_pTHH+1))) {
-                /// @todo how to concentrate them?
-                _reweightingConst = (*_it_values_pTHH) * (*_it_values_mHH);
-                break;
-              }
-            }
+            // doubles _histogramEdges_pTHH = _h["pT_HH"].binning().axis<0>().edges();
+            // auto _it_edges_pTHH = _histogramEdges_pTHH.begin();
+            // auto _it_values_pTHH = _reweightingInputValues_pTHH.begin();
+            // for ( ; _it_edges_pTHH+1 != _histogramEdges_pTHH.end(); ++_it_edges_pTHH, ++_it_values_pTHH) {
+            //   if ((*_it_edges_pTHH <= pT_HH) && (pT_HH <= *(_it_edges_pTHH+1))) {
+            //     /// @todo how to concentrate them?
+            //     _reweightingConst = (*_it_values_pTHH) * (*_it_values_mHH);
+            //     break;
+            //   }
+            // }
 
             break;
           }
@@ -514,7 +468,7 @@ namespace Rivet {
       if (!no_bjets.empty()) {
         _h["pT_Jet_lead"]->fill(no_bjets[0].pT()/GeV, _reweightingConst);
       } 
-      else if (no_bjets.size() > 1) {
+      if (no_bjets.size() > 1) {
         _h["pT_Jet_sublead"]->fill(no_bjets[1].pT()/GeV, _reweightingConst);
       }
 
@@ -579,8 +533,8 @@ namespace Rivet {
     void finalize() {
       _outputCSV << "crossSection() " << sumOfWeights() << std::endl;
       _outputCSV << "sumOfWeights() " << crossSection() << std::endl;
-      scale(_h, crossSection()/sumOfWeights());
-      // normalize(_h, 1);
+      // scale(_h, crossSection()/sumOfWeights());
+      normalize(_h, 1);
       
       /// @note By taking the ->path() from _h, the original histogram is replaced with the Estimate one and _e stays empty:
       /// *_e["e_m_HH"] = _h["m_HH"]->mkEstimate(_h["m_HH"]->path(), "stats", true, 1.0);
@@ -598,14 +552,6 @@ namespace Rivet {
         _outputFileGeneral << "histo binning check, widths: " << _histo.binning().widths<0>() << std::endl;
         _outputFileGeneral << "edges: " << _histo.binning().edges<0>() << std::endl;
       }
-      
-      // for (const auto& [_histo_name, _histo] : _c) {
-      //   const doubles _histo_bins2D = _histo.binning().edges<0>();
-      //   const double _width = ( _histo_bins2D.back() - _histo_bins2D.front() ) * 0.1;
-      //   _outputFileGeneral << "histo name: " << _histo_name << " overflow bin width: " << _width << " is 120 or 1?" << std::endl;
-      //   _outputFileGeneral << "histo edges: " << _histo_bins2D << std::endl;
-      //   // *_ec["e_"s+_histo_name] = _histo->mkEstimate(_ec["e_"s+_histo_name]->path(), "stats", false, _width);
-      // }
 
       if (_outputFileGeneral.is_open()) {
         for (const auto& [_histo_name, _histo] : _h) {
@@ -626,6 +572,10 @@ namespace Rivet {
       if (_reweightingInputFile_pTHH.is_open()) _reweightingInputFile_pTHH.close();
 
     }
+
+    /// @}
+
+  private:
 
     void set_best_mass(const Jets& jets, FourMomentum& best_mom, double& best_mass) {
       if (jets.size() < 2) {
@@ -790,16 +740,12 @@ namespace Rivet {
       return photon_mom;
     }
 
-    /// @}
-
 
     /// @name Histograms
     /// @{
-      map<string, Histo1DPtr> _h;
-      map<string, Estimate1DPtr> _e;
-      map<string, Histo2DPtr> _c;
-      // map<string, Estimate2DPtr> _ec;
-    // Estimate1DPtr _e;
+    map<string, Histo1DPtr> _h;
+    map<string, Estimate1DPtr> _e;
+    map<string, Histo2DPtr> _c;
     CutflowsPtr _cutflows;
     /// @}
 

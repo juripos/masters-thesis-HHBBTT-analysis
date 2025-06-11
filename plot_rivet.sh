@@ -75,6 +75,6 @@ fi
 # copy the default plot file back in place
 # mv MY_HHBBTT_ANALYSIS.plot.bak MY_HHBBTT_ANALYSIS.plot
 
-echo "Removing [TRUEBH=TRUE] string from histogram labels"
+echo "Correcting plots:"
 python correct_plot_files.py
 echo Done.

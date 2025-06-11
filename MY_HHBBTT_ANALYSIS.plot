@@ -1,5 +1,3 @@
-# !/bin/bash  # just a trick for more convenient coding in VSCode
-
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/Taus
 XMajorTicksAngle=45
 LogY=0
@@ -75,6 +73,8 @@ Title=Di-Higgs invariant mass spectrum
 XLabel=$m_{HH}$ [GeV]
 LogY=0
 YLabel=$\text{d}\sigma/\text{d}m_{HH}$ [a.u.]
+LegendXPos=0.55
+LegendYPos=0.71
 # XMin=0
 UnderflowWidthFrac=0.0
 # LegendAnchor=upper left
@@ -109,6 +109,26 @@ END PLOT
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_MET
 LegendXPos=0.55
 LegendYPos=0.71
+END PLOT
+
+BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_HT_Jets
+LegendXPos=0.55
+LegendYPos=0.71
+END PLOT
+
+BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_pT_H.*
+LegendXPos=0.05
+LegendYPos=0.58
+END PLOT
+
+BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_pT_HH.*
+LegendXPos=0.0
+LegendYPos=0.58
+END PLOT
+
+BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_pT_Jet.*
+LegendXPos=0.1
+LegendYPos=0.58
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/corr.*

@@ -8,7 +8,7 @@ histo_names = ["e_m_bb","e_m_tautau","e_m_HH","e_pT_HH","e_pT_H_lead","e_pT_H_su
 correction_2DPlots_filename_correct = "./correcting_plots/2DPlots_correct_pattern.txt"
 correction_2DPlots_filename_wrong   = "./correcting_plots/2DPlots_wrong_pattern.txt"
 
-print("Alle ' [TRUEBH=TRUE]' im 'legende'-Block werden gelöscht, 2D Plots werden corrigiert und die Dateien werden aktualisiert:\n")
+print("- ' [TRUEBH=TRUE]' im 'legende'-Block werden gelöscht,\n- 2D Plots werden korrigiert,\n- der Ankerpunkt von um 45° rotierten labels wird korrigiert\n... und die Dateien werden aktualisiert:\n")
 
 # for executing the python files in parallel after modifying the labels
 processes = []
@@ -28,6 +28,10 @@ for histo_name in histo_names:
     
     # print("gefunden?", text.find(correction_2DPlots_text_wrong))
     text = text.replace(correction_2DPlots_text_wrong, correction_2DPlots_text_correct)
+
+    # Correct placement of the rotated labels, if the new version isn't found already, in which case the script has been executed before
+    if text.find(", rotation=45, ha='right', rotation_mode='anchor'") == -1:
+        text = text.replace(", rotation=45", ", rotation=45, ha='right', rotation_mode='anchor'")
 
     # Correct legends with the [TRUEBH=TRUE]
     # Den "legende = { ... }" Block finden per regexpression
