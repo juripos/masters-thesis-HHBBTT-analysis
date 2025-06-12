@@ -1,5 +1,5 @@
 import numpy as np
-from rivet_plots.MY_HHBBTT_ANALYSIS.e_m_HH__data import ratio0_yvals
+from rivet_plots.MY_HHBBTT_ANALYSIS.e_pT_HH__data import ratio0_yvals
 
 # Count nan values, that originate from bins with SM yield =0 while EFT yield !=0
 nan_counter = 0
@@ -9,7 +9,7 @@ for key in list(ratio0_yvals.keys())[1:]:
 
     # Extract the sample identifier (number) to build the output file name
     fileNr = key.removeprefix("MyOutput_HHBBTT_")[:6]
-    with open("reweighting_inputs/" + fileNr + "_mHH.txt", "w") as o:
+    with open("reweighting_inputs/" + fileNr + "_pT_HH.txt", "w") as o:
 
         # Iterate through the ratio-plot y values of all samples in the plot
         for value in ratio0_yvals[key]:

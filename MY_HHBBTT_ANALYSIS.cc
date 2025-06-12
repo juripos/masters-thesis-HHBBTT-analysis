@@ -34,12 +34,9 @@ namespace Rivet {
     std::ofstream _outputCSV;
     // Output file for the cutflow, could be removed later on; The Cutflow is better observed in the histograms
     std::ofstream _outputCutflow;
-    // Input file with the m_HH reweighting factors
-    std::ifstream _reweightingInputFile_mHH;
-    doubles _reweightingInputValues_mHH;
-    // Input file with the pT_HH reweighting factors
-    std::ifstream _reweightingInputFile_pTHH;
-    doubles _reweightingInputValues_pTHH;
+    // Vector of input files with the reweighting factors
+    bool _reweighting;
+    std::vector<doubles> _reweightingInputValues;
     
     int _rawEventCount = 0;
     // Analysis Option INVISIBLES: whether to include invisible final state particles (neutrinos) or not
@@ -49,9 +46,11 @@ namespace Rivet {
     // Analysis Option TRUEBH: whether to calculate with the real Higgs momentum instead of the invariant dibjet momentum
     bool _trueHFromBjet = false;
     // Analysis Option REWEIGHTING: whether  to apply weights (bool) and to which sample (size_t). 
-    //                                 Designed for an m_HH based reweighting of the SM sample to some EFT sample.
-    bool _reweighting;
+    //                              Designed for a reweighting of the SM sample to some EFT sample w.r.t. some kinematic variable for which a histogram exists.
     size_t _reweightingNr;
+    // Analysis Option REWEIGHTINGVARS: names of all histograms in the correct order that are used for the reweighting
+    //                                  "__" should be used as delimiter (e.g. m_HH__pT_HH)
+    strings _reweightingVariableNames;
     // Analysis Option IDNR: get the analyzed datasets identification number. 
     //                       Required for the output file naming: expect either "123456" or "123456_test"
     std::string _dataIdNr;
@@ -62,13 +61,15 @@ namespace Rivet {
     /// Book histograms and initialise projections before the run
     void init() {
 
-      // standard order of the options: INVISIBLES MUONS TRUEBH REWEIGHTING IDNR (MY_HHBBTT_ANALYSIS:INVISIBLES=TRUE:MUONS=TRUE:TRUEBH=TRUE:IDNR=xyz)
+      // standard order of the options: INVISIBLES MUONS TRUEBH REWEIGHTING REWEIGHTINGVARS IDNR (e.g. MY_HHBBTT_ANALYSIS:INVISIBLES=TRUE:MUONS=TRUE:TRUEBH=TRUE:IDNR=xyz)
       /// @note IDNR must be last, so that the _test option in local_jO.py works, which appends a '_test' flag to IDNR
       _includeInvisibles = getOption("INVISIBLES",true);
       _includeMuonsInJets = getOption("MUONS",true);
       _trueHFromBjet = getOption("TRUEBH",true);
       _reweightingNr = getOption<size_t>("REWEIGHTING",0);
       _reweighting = _reweightingNr;
+      std::string _reweightingVariablesInput;
+      _reweightingVariablesInput = getOption<std::string>("REWEIGHTINGVARS","");
       _dataIdNr = getOption("IDNR");
       if (_dataIdNr.empty()) {
         std::cerr << YELLOW "Error: " RESET "The analysis identification number was not provided." << std::endl;
@@ -95,33 +96,35 @@ namespace Rivet {
         _reweighting = false;
       }
       if (_reweighting) {
-        // Open and read the m_HH reweighting file
-        std::stringstream _inputFileName_mHH;
-        _inputFileName_mHH << "/home/fr/fr_jp342/my-hhbbtt-analysis-project/reweighting_inputs/" << _reweightingNr << "_mHH.txt";
-        _reweightingInputFile_mHH.open(_inputFileName_mHH.str());
-        if (!_reweightingInputFile_mHH.is_open()) {
-          std::cerr << YELLOW "Error: " RESET "The m_HH reweighting input file could not be opened." << std::endl;
-          std::exit(EXIT_FAILURE);
-        }
-        // Reading the m_HH reweighting file to the std::vector<double> _reweightingInputValues
-        double i;
-        while ( _reweightingInputFile_mHH >> i ) {
-          _reweightingInputValues_mHH.push_back(i);
-        }
-
+        // Extract all reweighting variables
+        _reweightingVariableNames = splitString(_reweightingVariablesInput, "__");
         
-        // Open and read the pT_HH reweighting file
-        std::stringstream _inputFileName_pTHH;
-        _inputFileName_pTHH << "/home/fr/fr_jp342/my-hhbbtt-analysis-project/reweighting_inputs/" << _reweightingNr << "_pTHH.txt";
-        _reweightingInputFile_pTHH.open(_inputFileName_pTHH.str());
-        if (!_reweightingInputFile_pTHH.is_open()) {
-          std::cerr << YELLOW "Error: " RESET "The pT_HH reweighting input file could not be opened." << std::endl;
-          std::exit(EXIT_FAILURE);
-        }
-        // Reading the pT_HH reweighting file to the std::vector<double> _reweightingInputValues
-        double j;
-        while ( _reweightingInputFile_pTHH >> j ) {
-          _reweightingInputValues_pTHH.push_back(j);
+        // Open and read the reweighting files
+        size_t j = 0;
+        for (const std::string& _variableName : _reweightingVariableNames) {
+          _outputFileGeneral << "check given reweighting histogram names: ("<< ++j << ") " << _variableName << std::endl;
+
+          std::ifstream _inputFile;
+          std::stringstream _inputFileName;
+          _inputFileName << "/home/fr/fr_jp342/my-hhbbtt-analysis-project/reweighting_inputs/" << _reweightingNr << "_" << _variableName << ".txt";
+          _inputFile.open(_inputFileName.str());
+          if (!_inputFile.is_open()) {
+            std::cerr << YELLOW "Error: " RESET "The " << _reweightingNr << "_" << _variableName << ".txt reweighting input file could not be opened." << std::endl;
+            std::exit(EXIT_FAILURE);
+          }
+
+          // Reading the reweighting file to the std::vector<double> _reweightingInputValues
+          _outputFileGeneral << "Reweighting values: ";
+          double i;
+          doubles _inputValues;
+          while ( _inputFile >> i ) {
+            _inputValues.push_back(i);
+            _outputFileGeneral << i << " ";
+          }
+          _outputFileGeneral << std::endl;
+          _reweightingInputValues.push_back(_inputValues);
+
+          _inputFile.close();
         }
       }
 
@@ -313,6 +316,12 @@ namespace Rivet {
           std::cerr << YELLOW "Warning: " RESET "Higgs was not found, event " << _rawEventCount << " is vetoed!" << std::endl;
           vetoEvent;
         }
+
+        // Check if the Higgs is the correct one
+        if (higgs_from_bjets.children()[0].abspid() != PID::BQUARK) {
+          std::cerr << YELLOW "Warning: " RESET "bH is actually the mother of taus, event " << _rawEventCount << " is vetoed!" << std::endl;
+          vetoEvent;
+        }
         
         if (!_cutflows->fillnext("Taus",(taus.size() == 2) && isHiggs(higgs_from_bjets))) {
           std::cerr << YELLOW "WARNING:" RESET " an event is vetoed because of the Taus cutflow" << std::endl;
@@ -331,8 +340,9 @@ namespace Rivet {
       }
       
       
-      // Calculate all physical quantities that will be used for filling the histograms:
-
+      // Calculate all physical quantities that will be used for filling the histograms, and collect them in a list (for the reweighting):
+      std::map<const std::string, const double> _reweightingPhysicalQuantities;
+      
       // Single tau momenta, sorted by pT
       FourMomenta tau_momenta = {taus[0].mom(), taus[1].mom()};
       tau_momenta = sortByPt(tau_momenta);
@@ -362,80 +372,45 @@ namespace Rivet {
         set_best_mass(bjets,mom_bb,m_bb);
       } 
       else {
-        // Retreive mom_bb and m_bb from the Higgs boson momentum
-        // isHiggs(higgs_from_bjets) was checked above (if _trueHFromBjets)
-        
-        _outputFileGeneral << "Number of children from the bHiggs: " << higgs_from_bjets.children().size() << ", the first child has PID = " << higgs_from_bjets.children()[0].pid() << std::endl;        
-        
-        // Check if I got the correct Higgs
-        if (higgs_from_bjets.children()[0].abspid() != PID::BQUARK) {
-          // Found that in 5 of 2000 events, the Higgs Boson retrieved from bJets is actually belonging to taus. Veto the events for now.
-          std::cerr << YELLOW "Warning: " RESET "bH is actually the mother of taus, event " << _rawEventCount << " is vetoed!" << std::endl;
-          vetoEvent;
-        }
-        
-        _outputFileGeneral << "Momentum check for bs retreived from bH: " << (higgs_from_bjets.children()[0].mom()+higgs_from_bjets.children()[1].mom()) << " = " << higgs_from_bjets.mom() << " ? " << std::endl;
-        
+        // Retreive b_momenta from the Higgs boson children
         b_momenta = {higgs_from_bjets.children()[0].mom(), higgs_from_bjets.children()[1].mom()};
         b_momenta = sortByPt(b_momenta);
-
+        
+        // Retreive mom_bb and m_bb from the Higgs boson momentum
         mom_bb = higgs_from_bjets.momentum();
         m_bb = mom_bb.mass();
       }
+
       FourMomentum mom_HH = mom_bb + mom_tautau;
       const double m_HH = mom_HH.mass();
       const double pT_HH = mom_HH.pt();
       FourMomenta mom_both_higgses = {mom_bb,mom_tautau};
       mom_both_higgses = sortByPt(mom_both_higgses);
-      
-      // NEW:
       const double dR_HH = deltaR(mom_both_higgses[0], mom_both_higgses[1]);
       const double dR_bb = deltaR(b_momenta[0], b_momenta[1]);
       const double dR_tautau = deltaR(tau_momenta[0], tau_momenta[1]);
       const double dR_b1tau1 = deltaR(b_momenta[0],tau_momenta[0]);
       const double dR_b2tau2 = deltaR(b_momenta[1],tau_momenta[1]);
-      // double HT_Jets = 0.;
-      // for (const Jet& _jet: jets) {
-      //   HT_Jets += _jet.pT();
-      // }
-      // const double HT_Jets = sum(jets, Kin::pT, 0.0);  // IntelliSense is seeing something, but this formulation compiles
-
       double HT_Jets = 0.;
       for (const Jet& _jet: select(jets, Cuts::pT > 30*GeV)) {
         _outputFileGeneral << "jet_pT check: " << _jet.pT() << std::endl;
         HT_Jets += _jet.pT();
       }
-      _outputFileGeneral << "HT_Jets = " << HT_Jets << std::endl;
-
       const double eta_HH = mom_HH.eta();
       const double n_Jet = select(jets,Cuts::pT > 30*GeV).size();
       
-      
-      // reweighting
+      // Reweighting
       double _reweightingConst = 1.;
       if (_reweighting) {
-        // _h["m_HH"].binning().edges<0>();  // w/o overflow bins
-        // _h["m_HH"].binning().axis<0>().edges();  // w overflow bins
-        // Set the reweighting factor based on the value of m_HH
-        doubles _histogramEdges_mHH = _h["m_HH"].binning().axis<0>().edges();
-        auto _it_edges_mHH = _histogramEdges_mHH.begin();
-        auto _it_values_mHH = _reweightingInputValues_mHH.begin();
-        for ( ; _it_edges_mHH+1 != _histogramEdges_mHH.end(); ++_it_edges_mHH, ++_it_values_mHH) {
-          if ((*_it_edges_mHH <= m_HH) && (m_HH <= *(_it_edges_mHH+1))) {
-            _reweightingConst = *_it_values_mHH;
-
-            // doubles _histogramEdges_pTHH = _h["pT_HH"].binning().axis<0>().edges();
-            // auto _it_edges_pTHH = _histogramEdges_pTHH.begin();
-            // auto _it_values_pTHH = _reweightingInputValues_pTHH.begin();
-            // for ( ; _it_edges_pTHH+1 != _histogramEdges_pTHH.end(); ++_it_edges_pTHH, ++_it_values_pTHH) {
-            //   if ((*_it_edges_pTHH <= pT_HH) && (pT_HH <= *(_it_edges_pTHH+1))) {
-            //     /// @todo how to concentrate them?
-            //     _reweightingConst = (*_it_values_pTHH) * (*_it_values_mHH);
-            //     break;
-            //   }
-            // }
-
-            break;
+        auto _name = _reweightingVariableNames.begin();
+        auto _values = _reweightingInputValues.begin();
+        for ( ; _name != _reweightingVariableNames.end(); ++_name, ++_values) {
+          if (*_name == "m_HH") {
+            _reweightingConst *= getReweightingConst(*_name, m_HH, *_values);
+          } else if (*_name == "pT_HH") {
+            _reweightingConst *= getReweightingConst(*_name, pT_HH, *_values);
+          } else if (*_name == "n_Jet") {
+            _reweightingConst *= getReweightingConst(*_name, n_Jet, *_values);
           }
         }
       }
@@ -568,9 +543,6 @@ namespace Rivet {
       if (_outputCutflow.is_open()) _outputCutflow.close();
       /// @note closing _outputCSV here also implies that things can only be written to it in the first call of finalize()
       if (_outputCSV.is_open()) _outputCSV.close();
-      if (_reweightingInputFile_mHH.is_open()) _reweightingInputFile_mHH.close();
-      if (_reweightingInputFile_pTHH.is_open()) _reweightingInputFile_pTHH.close();
-
     }
 
     /// @}
@@ -738,6 +710,37 @@ namespace Rivet {
         }
       }
       return photon_mom;
+    }
+
+    double getReweightingConst(const std::string& _variableName, const double& _variableValue, const doubles& _inputValues) {
+      // _h[_variableName].binning().edges<0>();  // w/o overflow bins
+      // _h[_variableName].binning().axis<0>().edges();  // w overflow bins
+      // Set the reweighting factor based on the _variableValue
+      double _reweightingConst = 1.;
+      doubles _histogramEdges = _h[_variableName].binning().axis<0>().edges();
+      auto _it_edges = _histogramEdges.begin();
+      auto _it_values = _inputValues.begin();
+      for ( ; _it_edges+1 != _histogramEdges.end(); ++_it_edges, ++_it_values) {
+        if ((*_it_edges <= _variableValue) && (_variableValue <= *(_it_edges+1))) {
+          _reweightingConst = *_it_values;
+          break;
+        }
+      }
+      return _reweightingConst;
+    }
+
+    strings splitString(std::string& input_string, const std::string& delimiter) {
+      strings result;
+      size_t pos = 0;
+      std::string token;
+      while ((pos = input_string.find(delimiter)) != std::string::npos) {
+        token = input_string.substr(0, pos);
+        result.push_back(token);
+        input_string.erase(0, pos + delimiter.size());
+      }
+      // append last portion, that was behind the last delimiter
+      result.push_back(input_string);
+      return result;
     }
 
 

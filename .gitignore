@@ -14,6 +14,7 @@ _outputCutflow.txt
 trashbin/
 plotting_outputs/
 athena_output/
+athena_output_bak/
 reweighting_inputs/
 rivet_plots/
 rivet_plots_old/
