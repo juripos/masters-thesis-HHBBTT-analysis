@@ -37,6 +37,10 @@ namespace Rivet {
     // Vector of input files with the reweighting factors
     bool _reweighting;
     std::vector<doubles> _reweightingInputValues;
+    // For the correlations:
+    doubles _list_m_HH;
+    doubles _list_n_Jet;
+    doubles _list_pT_HH;
     
     int _rawEventCount = 0;
     // Analysis Option INVISIBLES: whether to include invisible final state particles (neutrinos) or not
@@ -188,7 +192,7 @@ namespace Rivet {
       book(_h["pT_HH_normal"], "pT_HH_normal",  60,   0., 200.);
       // book(_h["pT_HH"],               "pT_HH",  {0.0, 3.0, 6.0, 9.0, 10.0, 11.0, 12.0, 13.0, 14.0, 15.0, 16.0, 17.0, 18.0, 19.0, 20.0, 21.0, 22.0, 23.0, 24.0, 25.0, 26.0, 27.0, 28.0, 29.0, 30.0, 31.0, 32.0, 33.0, 34.0, 35.0, 36.0, 37.0, 38.0, 39.0, 40.0, 41.0, 42.0, 43.0, 44.0, 45.0, 46.0, 47.0, 48.0, 49.0, 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 62.0, 63.0, 64.0, 65.0, 66.0, 67.0, 68.0, 69.0, 70.0, 71.0, 72.0, 73.0, 74.0, 75.0, 78.0, 81.0, 84.0, 87.0, 90.0, 93.0, 96.0, 99.0, 102.0, 105.0, 108.0, 111.0, 114.0, 117.0, 120.0, 123.0, 126.0, 129.0, 132.0, 135.0, 138.0, 141.0, 144.0, 147.0, 150.0, 153.0, 156.0, 159.0, 162.0, 165.0, 168.0, 171.0, 174.0, 177.0, 197.0, 217.0, 237.0, 257.0, 277.0, 297.0, 317.0, 337.0, 357.0, 377.0, 397.0, 417.0, 437.0, 457.0, 477.0, 497.0, 517.0, 567.0, 600.0, 650.0});  // , 700.0, 800.0, 900.0, 1000.});
       // much coarser
-      book(_h["pT_HH"],               "pT_HH",  {0.0, 3., 6., 9., 12., 15., 18., 21., 24., 27., 30.0, 35., 40.0, 50.0, 60.0, 70.0, 87.0, 110.0, 140.0, 170.0, 230.0, 300.0, 400.0, 500.0, 600.0, 650.0});  // , 700.0, 800.0, 900.0, 1000.});
+      book(_h["pT_HH"],               "pT_HH",  {0.0, 3., 6., 9., 12., 15., 18., 21., 24., 27., 30.0, 35., 40.0, 50.0, 60.0, 70.0, 87.0, 110.0, 140.0, 170.0, 230.0, 300.0, 400.0, 500.0, 650.0});  // , 600.0,.. , 700.0, 800.0, 900.0, 1000.});
       book(_h["pT_H_lead"],       "pT_H_lead",  60,   0., 500.);
       book(_h["pT_H_sublead"], "pT_H_sublead",  60,   0., 500.);
       book(_h["n_Jet"],               "n_Jet",  26, -0.5, 25.5);
@@ -452,6 +456,9 @@ namespace Rivet {
       _c["corr_mHH_NJet"]->fill({m_HH, n_Jet}, _reweightingConst);
       _c["corr_mHH_pTHH"]->fill({m_HH, pT_HH}, _reweightingConst);
       _c["corr_pTHH_NJet"]->fill({pT_HH, n_Jet}, _reweightingConst);
+      _list_m_HH.push_back(m_HH);
+      _list_n_Jet.push_back(n_Jet);
+      _list_pT_HH.push_back(pT_HH);
 
       
       
@@ -532,6 +539,10 @@ namespace Rivet {
         for (const auto& [_histo_name, _histo] : _h) {
           _outputCSV << _histo_name << "_integral " << _histo->integral() << std::endl;
         }
+
+        _outputCSV << "corr_mHH_pTHH " << pearsonCorrelation(_list_m_HH, _list_pT_HH) << std::endl;
+        _outputCSV << "corr_mHH_NJet " << pearsonCorrelation(_list_m_HH, _list_n_Jet) << std::endl;
+        _outputCSV << "corr_pTHH_NJet " << pearsonCorrelation(_list_pT_HH, _list_n_Jet) << std::endl;
       }
 
       _cutflows->binAt("Taus")->normalizeFirst(_rawEventCount);
@@ -718,6 +729,12 @@ namespace Rivet {
       // Set the reweighting factor based on the _variableValue
       double _reweightingConst = 1.;
       doubles _histogramEdges = _h[_variableName].binning().axis<0>().edges();
+
+      // Check if the dimensions are correct, and if not throw an error
+      if (_histogramEdges.size()-1 != _inputValues.size()) {
+        std::cerr << YELLOW "Error:" RESET " the dimension of the x axis and the number of reweighting values did not match!" << std::endl;
+        std::exit(EXIT_FAILURE); 
+      }
       auto _it_edges = _histogramEdges.begin();
       auto _it_values = _inputValues.begin();
       for ( ; _it_edges+1 != _histogramEdges.end(); ++_it_edges, ++_it_values) {
@@ -743,6 +760,29 @@ namespace Rivet {
       return result;
     }
 
+    double pearsonCorrelation(const doubles& x, const doubles& y) {
+      size_t n = x.size();
+
+      double mean_x = std::accumulate(x.begin(), x.end(), 0.0) / n;
+      double mean_y = std::accumulate(y.begin(), y.end(), 0.0) / n;
+
+      double numerator = 0.0;
+      double sum_dx2 = 0.0;
+      double sum_dy2 = 0.0;
+
+      for (size_t i = 0; i < n; ++i) {
+          double dx = x[i] - mean_x;
+          double dy = y[i] - mean_y;
+          numerator += dx * dy;
+          sum_dx2 += dx * dx;
+          sum_dy2 += dy * dy;
+      }
+
+      double denominator = std::sqrt(sum_dx2 * sum_dy2);
+      if (denominator == 0.0) return 0.0;  // avoid division by zero
+
+      return numerator / denominator;
+    }
 
     /// @name Histograms
     /// @{

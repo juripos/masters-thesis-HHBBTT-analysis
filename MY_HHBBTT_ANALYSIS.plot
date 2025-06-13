@@ -48,7 +48,7 @@ END PLOT
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_pT_.*
 LogY=1
 # XMin=0
-UnderflowWidthFrac=0.0
+UnderflowWidthFrac=0.001
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/.*m_tautau
@@ -76,7 +76,7 @@ YLabel=$\text{d}\sigma/\text{d}m_{HH}$ [a.u.]
 LegendXPos=0.55
 LegendYPos=0.71
 # XMin=0
-UnderflowWidthFrac=0.0
+UnderflowWidthFrac=0.001
 # LegendAnchor=upper left
 # RatioPlot=1
 # RatioPlot1=1
@@ -152,13 +152,13 @@ LogY=0
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/corr_pTHH_NJet
-Title=Correlation of $p^T_{HH}$ and $N_\mathrm{Jet}$
+Title=Correlation of $p^T_{HH}$ and $N_\mathrm{Jet}$: R =
 XLabel=$p^T_{HH}$ [GeV]
 YLabel=Number of Jets
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/corr_mHH_pTHH
-Title=Correlation of $m_{HH}$ and $p^T_{HH}$
+Title=Correlation of $m_{HH}$ and $p^T_{HH}$: R =
 XLabel=$m_{HH}$ [GeV]
 YLabel=$p^T_{HH}$ [GeV]
 XMin=0
@@ -166,7 +166,7 @@ XMax=1600
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/corr_mHH_NJet
-Title=Correlation of $m_{HH}$ and $N_\mathrm{Jet}$
+Title=Correlation of $m_{HH}$ and $N_\mathrm{Jet}$: R =
 XLabel=$m_{HH}$ [GeV]
 YLabel=Number of Jets
 XMin=0
