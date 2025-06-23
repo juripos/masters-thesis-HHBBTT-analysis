@@ -195,7 +195,8 @@ namespace Rivet {
       book(_h["pT_HH"],               "pT_HH",  {0.0, 3., 6., 9., 12., 15., 18., 21., 24., 27., 30.0, 35., 40.0, 50.0, 60.0, 70.0, 87.0, 110.0, 140.0, 170.0, 230.0, 300.0, 400.0, 500.0, 650.0});  // , 600.0,.. , 700.0, 800.0, 900.0, 1000.});
       book(_h["pT_H_lead"],       "pT_H_lead",  60,   0., 500.);
       book(_h["pT_H_sublead"], "pT_H_sublead",  60,   0., 500.);
-      book(_h["n_Jet"],               "n_Jet",  26, -0.5, 25.5);
+      book(_h["n_Jet_normal"], "n_Jet_normal",  26, -0.5, 25.5);
+      book(_h["n_Jet"],               "n_Jet",   9,  1.5, 10.5);
       book(_h["dR_HH"],                "dR_HH",  30,   0., 6.);
       book(_h["dR_bb"],                "dR_bb",  30,   0., 6.);
       book(_h["dR_tautau"],        "dR_tautau",  30,   0., 6.);
@@ -433,6 +434,7 @@ namespace Rivet {
       _h["pT_HH"]->fill(pT_HH/GeV, _reweightingConst);
       _h["pT_H_lead"]->fill(mom_both_higgses[0].pt()/GeV, _reweightingConst);
       _h["pT_H_sublead"]->fill(mom_both_higgses[1].pt()/GeV, _reweightingConst);
+      _h["n_Jet_normal"]->fill(n_Jet, _reweightingConst);
       _h["n_Jet"]->fill(n_Jet, _reweightingConst);
       
       // NEW:
@@ -456,6 +458,7 @@ namespace Rivet {
       _c["corr_mHH_NJet"]->fill({m_HH, n_Jet}, _reweightingConst);
       _c["corr_mHH_pTHH"]->fill({m_HH, pT_HH}, _reweightingConst);
       _c["corr_pTHH_NJet"]->fill({pT_HH, n_Jet}, _reweightingConst);
+      // Direct calculation of the Pearson correlation coefficient 
       _list_m_HH.push_back(m_HH);
       _list_n_Jet.push_back(n_Jet);
       _list_pT_HH.push_back(pT_HH);
