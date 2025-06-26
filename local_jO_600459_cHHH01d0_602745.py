@@ -20,7 +20,7 @@ import os
 rivet.AnalysisPath = os.environ['PWD']
 
 reweightingNr = "602745"  # set 0 for no reweighting. First relevant Nr.: 602744
-reweightingVars = 'pT_HH'  # pT_HH__m_HH or n_Jet
+reweightingVars = '3D_EFT'  # pT_HH__m_HH or n_Jet
 analysis_name = 'MY_HHBBTT_ANALYSIS:INVISIBLES=TRUE:MUONS=TRUE:TRUEBH=TRUE:REWEIGHTING='+reweightingNr+':REWEIGHTINGVARS='+reweightingVars+':IDNR=600459'
 if _test:
     analysis_name += '_test'

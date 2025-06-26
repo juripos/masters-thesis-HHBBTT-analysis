@@ -36,7 +36,8 @@ namespace Rivet {
     std::ofstream _outputCutflow;
     // Vector of input files with the reweighting factors
     bool _reweighting;
-    std::vector<doubles> _reweightingInputValues;
+    std::vector<doubles> _reweightingInputValues;  // std::vector<doubles>
+    map<string,double> _reweightingInputPairs;
     // For the correlations:
     doubles _list_m_HH;
     doubles _list_n_Jet;
@@ -118,15 +119,21 @@ namespace Rivet {
           }
 
           // Reading the reweighting file to the std::vector<double> _reweightingInputValues
-          _outputFileGeneral << "Reweighting values: ";
-          double i;
-          doubles _inputValues;
-          while ( _inputFile >> i ) {
-            _inputValues.push_back(i);
-            _outputFileGeneral << i << " ";
+          if (_variableName == "3D_EFT") {
+            string key;
+            double value;
+            while (_inputFile >> key >> value ) {
+              _reweightingInputPairs[key] = value;
+            }
+          } 
+          else {
+            double i;
+            doubles _inputValues;
+            while (_inputFile >> i) {
+              _inputValues.push_back(i);
+            }
+            _reweightingInputValues.push_back(_inputValues);
           }
-          _outputFileGeneral << std::endl;
-          _reweightingInputValues.push_back(_inputValues);
 
           _inputFile.close();
         }
@@ -188,11 +195,16 @@ namespace Rivet {
       // Last attempt
       // book(_h["m_HH"],                 "m_HH",  {0., 240., 260., 294., 328.75, 350.601, 363.568, 375.227, 385.669, 396.675, 407.563, 418.632, 430.021, 442.308, 455.664, 470.836, 487.574, 507.723, 531.522, 559.657, 598.675, 654.688, 712., 771.67, 847.149, 919.972, 973.179, 1063.85, 1150., 1250., 1350., 1450., 1575., 1700.});
       // Reducing slightly the number of bins between 350 GeV and 500 GeV
-      book(_h["m_HH"],                 "m_HH",  {0., 240., 260., 290., 330., 360.0, 380.0, 400.0, 420., 440., 460., 480., 500., 530., 560., 600., 650., 710., 770., 850., 920., 970., 1060., 1150., 1250., 1350., 1450., 1575., 1700.});
+      // (This was the latest from my own studies)
+      // book(_h["m_HH"],                 "m_HH",  {0., 240., 260., 290., 330., 360.0, 380.0, 400.0, 420., 440., 460., 480., 500., 530., 560., 600., 650., 710., 770., 850., 920., 970., 1060., 1150., 1250., 1350., 1450., 1575., 1700.});
+      book(_h["m_HH"],                 "m_HH",  {250., 270., 290., 310., 330., 350., 370., 390., 410., 430., 450., 490., 530., 570., 610., 650., 700., 750., 800., 850., 900., 1000., 1200., 1400.});
       book(_h["pT_HH_normal"], "pT_HH_normal",  60,   0., 200.);
       // book(_h["pT_HH"],               "pT_HH",  {0.0, 3.0, 6.0, 9.0, 10.0, 11.0, 12.0, 13.0, 14.0, 15.0, 16.0, 17.0, 18.0, 19.0, 20.0, 21.0, 22.0, 23.0, 24.0, 25.0, 26.0, 27.0, 28.0, 29.0, 30.0, 31.0, 32.0, 33.0, 34.0, 35.0, 36.0, 37.0, 38.0, 39.0, 40.0, 41.0, 42.0, 43.0, 44.0, 45.0, 46.0, 47.0, 48.0, 49.0, 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 62.0, 63.0, 64.0, 65.0, 66.0, 67.0, 68.0, 69.0, 70.0, 71.0, 72.0, 73.0, 74.0, 75.0, 78.0, 81.0, 84.0, 87.0, 90.0, 93.0, 96.0, 99.0, 102.0, 105.0, 108.0, 111.0, 114.0, 117.0, 120.0, 123.0, 126.0, 129.0, 132.0, 135.0, 138.0, 141.0, 144.0, 147.0, 150.0, 153.0, 156.0, 159.0, 162.0, 165.0, 168.0, 171.0, 174.0, 177.0, 197.0, 217.0, 237.0, 257.0, 277.0, 297.0, 317.0, 337.0, 357.0, 377.0, 397.0, 417.0, 437.0, 457.0, 477.0, 497.0, 517.0, 567.0, 600.0, 650.0});  // , 700.0, 800.0, 900.0, 1000.});
       // much coarser
-      book(_h["pT_HH"],               "pT_HH",  {0.0, 3., 6., 9., 12., 15., 18., 21., 24., 27., 30.0, 35., 40.0, 50.0, 60.0, 70.0, 87.0, 110.0, 140.0, 170.0, 230.0, 300.0, 400.0, 500.0, 650.0});  // , 600.0,.. , 700.0, 800.0, 900.0, 1000.});
+      // (This was the latest from my own studies) 
+      // book(_h["pT_HH"],               "pT_HH",  {0.0, 3., 6., 9., 12., 15., 18., 21., 24., 27., 30.0, 35., 40.0, 50.0, 60.0, 70.0, 87.0, 110.0, 140.0, 170.0, 230.0, 300.0, 400.0, 500.0, 650.0});  // , 600.0,.. , 700.0, 800.0, 900.0, 1000.});
+      book(_h["pT_HH"],               "pT_HH",  {0., 20., 40., 70., 100., 140., 200., 290., 2500.});
+      book(_h["cos_theta_star"],   "cos_theta_star",  {0., 0.25, 0.5, 0.75, 1.0});
       book(_h["pT_H_lead"],       "pT_H_lead",  60,   0., 500.);
       book(_h["pT_H_sublead"], "pT_H_sublead",  60,   0., 500.);
       book(_h["n_Jet_normal"], "n_Jet_normal",  26, -0.5, 25.5);
@@ -389,9 +401,9 @@ namespace Rivet {
       FourMomentum mom_HH = mom_bb + mom_tautau;
       const double m_HH = mom_HH.mass();
       const double pT_HH = mom_HH.pt();
-      FourMomenta mom_both_higgses = {mom_bb,mom_tautau};
-      mom_both_higgses = sortByPt(mom_both_higgses);
-      const double dR_HH = deltaR(mom_both_higgses[0], mom_both_higgses[1]);
+      FourMomenta mom_both_higgses_by_pT = {mom_bb,mom_tautau};
+      mom_both_higgses_by_pT = sortByPt(mom_both_higgses_by_pT);
+      const double dR_HH = deltaR(mom_both_higgses_by_pT[0], mom_both_higgses_by_pT[1]);
       const double dR_bb = deltaR(b_momenta[0], b_momenta[1]);
       const double dR_tautau = deltaR(tau_momenta[0], tau_momenta[1]);
       const double dR_b1tau1 = deltaR(b_momenta[0],tau_momenta[0]);
@@ -403,11 +415,53 @@ namespace Rivet {
       }
       const double eta_HH = mom_HH.eta();
       const double n_Jet = select(jets,Cuts::pT > 30*GeV).size();
+
+
+      // LorentzTransform boost_to_HH_frame = LorentzTransform::mkFrameTransformFromBeta(mom_HH.betaVec());
+      LorentzTransform boost_to_HH_COM = LorentzTransform::mkFrameTransform(mom_HH);
+      FourMomentum beam_direction = beams().first.mom();
+      FourMomentum beam_antidirection = beams().second.mom();
+      FourMomentum mom_bb_HH_COM = boost_to_HH_COM.transform(mom_bb);
+      FourMomentum mom_tautau_HH_COM = boost_to_HH_COM.transform(mom_tautau);
+      FourVector z_dir(0,0,0,1);
+      FourVector z_light(1,0,0,1);
+      FourVector z_antidir(0,0,0,-1);
+      FourMomentum beam_direction_HH_COM = boost_to_HH_COM.transform(beam_direction);
+      FourMomentum beam_antidirection_HH_COM = boost_to_HH_COM.transform(beam_antidirection);
+      FourVector z_dir_HH_COM = boost_to_HH_COM.transform(z_dir);
+      FourVector z_light_HH_COM = boost_to_HH_COM.transform(z_light);
+      FourVector z_antidir_HH_COM = boost_to_HH_COM.transform(z_antidir);
+      const double theta_star = std::min(angle(z_dir_HH_COM, mom_bb_HH_COM), angle(z_antidir_HH_COM, mom_bb_HH_COM));
+      _outputFileGeneral << "check calculation of minimal angle: "<< angle(z_dir_HH_COM, mom_bb_HH_COM) << theta_star << std::endl;
+      const double cos_theta_star = cos(theta_star);
+      _outputFileGeneral << "some four vectors: " << "mom_HH " << mom_HH << " mom_HH contracted: " << std::sqrt(mom_HH.contract(mom_HH)) << std::endl;
+      _outputFileGeneral << "mom_bb " << mom_bb << " mom_bb contr.:" << std::sqrt(mom_bb.contract(mom_bb)) << " mom_bb_HH_COM " << mom_bb_HH_COM << " mom_bb_HH_COM contr.:" << std::sqrt(mom_bb_HH_COM.contract(mom_bb_HH_COM)) << std::endl;
+      _outputFileGeneral << "z_dir " << z_dir << " z_dir contr.:" << std::setprecision(10) << -std::sqrt(std::abs(z_dir.contract(z_dir))) << " z_dir_HH_COM " << z_dir_HH_COM << " z_dir_HH_COM contr.:" << -std::sqrt(std::abs(z_dir_HH_COM.contract(z_dir_HH_COM))) << std::endl;
+      _outputFileGeneral << "beam_direction " << beam_direction << " beam_direction contr.:" << std::sqrt(beam_direction.contract(beam_direction)) << std::endl << " beam_direction_HH_COM " << beam_direction_HH_COM << " beam_direction_HH_COM contr.:" << std::sqrt(beam_direction_HH_COM.contract(beam_direction_HH_COM)) << std::endl;
+      _outputFileGeneral << "beam_antidirection " << beam_antidirection << " beam_antidirection contr.:" << std::sqrt(beam_antidirection.contract(beam_antidirection)) << std::endl << " beam_antidirection_HH_COM " << beam_antidirection_HH_COM << " beam_antidirection_HH_COM contr.:" << std::sqrt(beam_antidirection_HH_COM.contract(beam_antidirection_HH_COM)) << std::endl;
+      _outputFileGeneral << "check negative sqrt value: " << std::sqrt(-1) << " = -nan ?" << std::endl;
+      _outputFileGeneral << "check angle between light in direction of z-axis (1,0,0,1) and the z-axis (0,0,0,1) before: " << angle(z_light,z_dir) << " and after the boost: " << angle(z_light_HH_COM,z_dir_HH_COM) << std::endl;
+      _outputFileGeneral << "check if the angles are equal (w.r.t. beam direction): (H1, beam_dir_pos): " << angle(beam_direction_HH_COM, mom_bb_HH_COM) << " (H2, beam_dir_neg): " << angle(beam_antidirection_HH_COM, mom_tautau_HH_COM) << std::endl;
+      _outputFileGeneral << "check if the average angle (w.r.t. beam direction): ((H1, beam_dir_pos)+(H2, beam_dir_neg))/2: " << (angle(beam_direction_HH_COM, mom_bb_HH_COM)+angle(beam_antidirection_HH_COM, mom_tautau_HH_COM))/2 << std::endl;
+      _outputFileGeneral << "check if the angles are equal (w.r.t. z direction): (H1, z_dir_pos): " << angle(z_dir_HH_COM, mom_bb_HH_COM) << " (H1, z_dir_neg): " << angle(z_antidir_HH_COM, mom_tautau_HH_COM) << std::endl;
+      _outputFileGeneral << "check beam direction symmetry: " << angle(beam_direction, z_dir) << " " << angle(beam_antidirection, z_antidir) << std::endl;
+      _outputFileGeneral << "check beam direction symmetry in HH_COM: " << angle(beam_direction_HH_COM, z_dir_HH_COM) << " " << angle(beam_antidirection_HH_COM, z_antidir_HH_COM) << std::endl;
+
       
       // Reweighting
       double _reweightingConst = 1.;
       if (_reweighting) {
         auto _name = _reweightingVariableNames.begin();
+        if (*_name == "3D_EFT") {
+          _reweightingConst = getReweightingConst(m_HH, pT_HH, cos_theta_star, _reweightingInputPairs);
+          if (_reweightingConst == 9999.) {              
+            std::cerr << YELLOW "Error: " RESET "some correct bin could not be found in event " << _rawEventCount << ". Or the key was not correct." << std::endl;
+            _reweightingConst = 1.;
+            std::cerr << YELLOW "The Event is vetoed!" RESET << std::endl;
+            vetoEvent;
+          }
+          ++_name;
+        }
         auto _values = _reweightingInputValues.begin();
         for ( ; _name != _reweightingVariableNames.end(); ++_name, ++_values) {
           if (*_name == "m_HH") {
@@ -432,8 +486,9 @@ namespace Rivet {
       // n_Jet > 30GeV (gegen soft divergenz)
       _h["pT_HH_normal"]->fill(pT_HH/GeV, _reweightingConst);
       _h["pT_HH"]->fill(pT_HH/GeV, _reweightingConst);
-      _h["pT_H_lead"]->fill(mom_both_higgses[0].pt()/GeV, _reweightingConst);
-      _h["pT_H_sublead"]->fill(mom_both_higgses[1].pt()/GeV, _reweightingConst);
+      _h["cos_theta_star"]->fill(cos_theta_star, _reweightingConst);
+      _h["pT_H_lead"]->fill(mom_both_higgses_by_pT[0].pt()/GeV, _reweightingConst);
+      _h["pT_H_sublead"]->fill(mom_both_higgses_by_pT[1].pt()/GeV, _reweightingConst);
       _h["n_Jet_normal"]->fill(n_Jet, _reweightingConst);
       _h["n_Jet"]->fill(n_Jet, _reweightingConst);
       
@@ -518,8 +573,8 @@ namespace Rivet {
     void finalize() {
       _outputCSV << "crossSection() " << sumOfWeights() << std::endl;
       _outputCSV << "sumOfWeights() " << crossSection() << std::endl;
-      // scale(_h, crossSection()/sumOfWeights());
-      normalize(_h, 1);
+      scale(_h, crossSection()/sumOfWeights());
+      // normalize(_h, 1);
       
       /// @note By taking the ->path() from _h, the original histogram is replaced with the Estimate one and _e stays empty:
       /// *_e["e_m_HH"] = _h["m_HH"]->mkEstimate(_h["m_HH"]->path(), "stats", true, 1.0);
@@ -748,6 +803,77 @@ namespace Rivet {
       }
       return _reweightingConst;
     }
+
+    /// Returns 9999. if unsuccessfull
+    double getReweightingConst(const double& _m_HH_value, const double& _pT_HH_value, const double& _cos_theta_star_value, std::map<string,double>& _inputValues) {
+
+      // _h[_variableName].binning().edges<0>();  // w/o overflow bins
+      // _h[_variableName].binning().axis<0>().edges();  // w overflow bins
+      // Set the reweighting factor based on the _variableValue
+      double _reweightingConst = 1.;
+      doubles _histogramEdges_m_HH = _h["m_HH"].binning().edges<0>();
+      doubles _histogramEdges_pT_HH = _h["pT_HH"].binning().edges<0>();
+      doubles _histogramEdges_cos_theta_star = _h["cos_theta_star"].binning().edges<0>();
+
+      _outputFileGeneral << "check bin edges m_HH" << _histogramEdges_m_HH << std::endl;
+      _outputFileGeneral << "check bin edges pT_HH" << _histogramEdges_pT_HH << std::endl;
+      _outputFileGeneral << "check bin edges cos_theta_star" << _histogramEdges_cos_theta_star << std::endl;
+
+      string _midpoint_m_HH;
+      string _midpoint_pT_HH;
+      string _midpoint_cos_theta_star;
+
+      auto _it_edges_m_HH = _histogramEdges_m_HH.begin();
+      for ( ; _it_edges_m_HH+1 != _histogramEdges_m_HH.end(); ++_it_edges_m_HH) {
+        if ((*_it_edges_m_HH <= _m_HH_value) && (_m_HH_value <= *(_it_edges_m_HH+1))) {
+          std::stringstream _midpoint_m_HH_stream;
+          _midpoint_m_HH_stream << std::fixed << std::setprecision(3) << (*_it_edges_m_HH + *(_it_edges_m_HH+1))/2;
+          _midpoint_m_HH = _midpoint_m_HH_stream.str();
+          break;
+        }
+      }
+
+      auto _it_edges_pT_HH = _histogramEdges_pT_HH.begin();
+      for ( ; _it_edges_pT_HH+1 != _histogramEdges_pT_HH.end(); ++_it_edges_pT_HH) {
+        if ((*_it_edges_pT_HH <= _pT_HH_value) && (_pT_HH_value <= *(_it_edges_pT_HH+1))) {
+          std::stringstream _midpoint_pT_HH_stream;
+          _midpoint_pT_HH_stream << std::fixed << std::setprecision(3) << (*_it_edges_pT_HH + *(_it_edges_pT_HH+1))/2;
+          _midpoint_pT_HH = _midpoint_pT_HH_stream.str();
+          break;
+        }
+      }
+
+      auto _it_edges_cos_theta_star = _histogramEdges_cos_theta_star.begin();
+      for ( ; _it_edges_cos_theta_star+1 != _histogramEdges_cos_theta_star.end(); ++_it_edges_cos_theta_star) {
+        if ((*_it_edges_cos_theta_star <= _cos_theta_star_value) && (_cos_theta_star_value <= *(_it_edges_cos_theta_star+1))) {
+          std::stringstream _midpoint_cos_theta_star_stream;
+          _midpoint_cos_theta_star_stream << std::fixed << std::setprecision(3) << (*_it_edges_cos_theta_star + *(_it_edges_cos_theta_star+1))/2;
+          _midpoint_cos_theta_star = _midpoint_cos_theta_star_stream.str();
+          break;
+        }
+      }
+
+      if (_midpoint_m_HH.empty() || _midpoint_pT_HH.empty() || _midpoint_cos_theta_star.empty()) {
+        _outputFileGeneral << "variable values: m_HH " << _m_HH_value << " pthh " << _pT_HH_value << " costhetastar " << _cos_theta_star_value << std::endl;
+        _outputFileGeneral << "midpoints: m_HH " << _midpoint_m_HH << " pthh " << _midpoint_pT_HH << " costhetastar " << _midpoint_cos_theta_star << std::endl;
+        return 9999.;
+      }
+
+      std::stringstream _key;
+      _key << _midpoint_m_HH << "__" << _midpoint_pT_HH << "__" << _midpoint_cos_theta_star;
+      // Use this to be sure that no new elements are inserted into the map.
+      // It seemed like using 'const std::map<string,double>&' for the _inputValues is more complicated.
+      if (_inputValues.count(_key.str()) == 1) {
+        _reweightingConst = _inputValues[_key.str()];
+      } 
+      else {
+        _outputFileGeneral << "The key did not exist! key = " << _key.str() << "." << std::endl;
+        return 9999.;
+      }
+
+      return _reweightingConst;
+    }
+
 
     strings splitString(std::string& input_string, const std::string& delimiter) {
       strings result;

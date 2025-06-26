@@ -15,7 +15,7 @@
 #############################################
 
 ### Inputs: #################################
-# $1:  Reference numbers that should be executed (e.g. 0123456 to execute all.)
+# $1:  Reference numbers that should be executed (e.g. 123456 to execute all.)
 # $2:  Reweighting variables (e.g. pT_HH__m_HH)
 
 # OBS: The execution details are ONLY controlled by the local_jOs 
