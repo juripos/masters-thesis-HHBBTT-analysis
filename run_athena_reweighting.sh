@@ -45,14 +45,14 @@ else
     OUTPUTS=()
     # Iterate using indices
     for (( i=0; i<${#input1}; i++ )); do
+        char="${input1:$i:1}"
+        id="identifier"$char
 
         current_jO_file="local_jO_600459_cHHH01d0_${!id%%_*}.py"
 
         sed -i "23d" $current_jO_file
         sed -i "23ireweightingVars = '$2'  # pT_HH__m_HH or n_Jet" $current_jO_file
 
-        char="${input1:$i:1}"
-        id="identifier"$char
         JOBS+=($current_jO_file)
         OUTPUTS+=("athena_output/terminal_out_600459_${!id%%_*}.log")
     done

@@ -37,11 +37,12 @@ namespace Rivet {
     // Vector of input files with the reweighting factors
     bool _reweighting;
     std::vector<doubles> _reweightingInputValues;  // std::vector<doubles>
-    map<string,double> _reweightingInputPairs;
+    std::map<string,double> _reweightingInputPairs;
     // For the correlations:
     doubles _list_m_HH;
     doubles _list_n_Jet;
     doubles _list_pT_HH;
+    std::map<string, doubles> _kinematic_variables;
     
     int _rawEventCount = 0;
     // Analysis Option INVISIBLES: whether to include invisible final state particles (neutrinos) or not
@@ -53,8 +54,9 @@ namespace Rivet {
     // Analysis Option REWEIGHTING: whether  to apply weights (bool) and to which sample (size_t). 
     //                              Designed for a reweighting of the SM sample to some EFT sample w.r.t. some kinematic variable for which a histogram exists.
     size_t _reweightingNr;
-    // Analysis Option REWEIGHTINGVARS: names of all histograms in the correct order that are used for the reweighting
-    //                                  "__" should be used as delimiter (e.g. m_HH__pT_HH)
+    // Analysis Option REWEIGHTINGVARS: names of all histograms in the correct order that are used for the reweighting,
+    //                                  "__" should be used as delimiter (e.g. 3D_EFT__m_HH__pT_HH)
+    ///                                 @note 3D_EFT always needs to be first, if applied
     strings _reweightingVariableNames;
     // Analysis Option IDNR: get the analyzed datasets identification number. 
     //                       Required for the output file naming: expect either "123456" or "123456_test"
@@ -464,43 +466,55 @@ namespace Rivet {
         }
         auto _values = _reweightingInputValues.begin();
         for ( ; _name != _reweightingVariableNames.end(); ++_name, ++_values) {
-          if (*_name == "m_HH") {
-            _reweightingConst *= getReweightingConst(*_name, m_HH, *_values);
-          } else if (*_name == "pT_HH") {
-            _reweightingConst *= getReweightingConst(*_name, pT_HH, *_values);
-          } else if (*_name == "n_Jet") {
-            _reweightingConst *= getReweightingConst(*_name, n_Jet, *_values);
-          }
+          if      (*_name == "m_HH" ) _reweightingConst *= getReweightingConst(*_name,  m_HH, *_values);
+          else if (*_name == "pT_HH") _reweightingConst *= getReweightingConst(*_name, pT_HH, *_values);
+          else if (*_name == "n_Jet") _reweightingConst *= getReweightingConst(*_name, n_Jet, *_values);
         }
       }
       
       
       // Fill the histograms with the two single Higgs boson masses and the mass of the dihiggs system; in GeV
       _h["m_bb"]->fill(m_bb/GeV, _reweightingConst);
+      _kinematic_variables["m_bb"].push_back(m_bb);
       _h["m_tautau"]->fill(m_tautau/GeV, _reweightingConst);
+      _kinematic_variables["m_tautau"].push_back(m_tautau);
       _h["m_HH_normal"]->fill(m_HH/GeV, _reweightingConst);
       _h["m_HH"]->fill(m_HH/GeV, _reweightingConst);
+      _kinematic_variables["m_HH"].push_back(m_HH);
       // pT_HH
       // pT_H_lead
       // pT_H_sublead
       // n_Jet > 30GeV (gegen soft divergenz)
       _h["pT_HH_normal"]->fill(pT_HH/GeV, _reweightingConst);
       _h["pT_HH"]->fill(pT_HH/GeV, _reweightingConst);
+      _kinematic_variables["pT_HH"].push_back(pT_HH);
       _h["cos_theta_star"]->fill(cos_theta_star, _reweightingConst);
+      _kinematic_variables["cos_theta_star"].push_back(cos_theta_star);
       _h["pT_H_lead"]->fill(mom_both_higgses_by_pT[0].pt()/GeV, _reweightingConst);
+      _kinematic_variables["pT_H_lead"].push_back(mom_both_higgses_by_pT[0].pt()/GeV);
       _h["pT_H_sublead"]->fill(mom_both_higgses_by_pT[1].pt()/GeV, _reweightingConst);
+      _kinematic_variables["pT_H_sublead"].push_back(mom_both_higgses_by_pT[1].pt()/GeV);
       _h["n_Jet_normal"]->fill(n_Jet, _reweightingConst);
       _h["n_Jet"]->fill(n_Jet, _reweightingConst);
+      _kinematic_variables["n_Jet"].push_back(n_Jet);
       
       // NEW:
       _h["dR_HH"]->fill(dR_HH, _reweightingConst);
+      _kinematic_variables["dR_HH"].push_back(dR_HH);
       _h["dR_bb"]->fill(dR_bb, _reweightingConst);
+      _kinematic_variables["dR_bb"].push_back(dR_bb);
       _h["dR_tautau"]->fill(dR_tautau, _reweightingConst);
+      _kinematic_variables["dR_tautau"].push_back(dR_tautau);
       _h["dR_b1tau1"]->fill(dR_b1tau1, _reweightingConst);
+      _kinematic_variables["dR_b1tau1"].push_back(dR_b1tau1);
       _h["dR_b2tau2"]->fill(dR_b2tau2, _reweightingConst);
+      _kinematic_variables["dR_b2tau2"].push_back(dR_b2tau2);
       _h["HT_Jets"]->fill(HT_Jets/GeV, _reweightingConst);
+      _kinematic_variables["HT_Jets"].push_back(HT_Jets);
       _h["MET"]->fill(MET/GeV, _reweightingConst);
+      _kinematic_variables["MET"].push_back(MET);
       _h["eta_HH"]->fill(eta_HH, _reweightingConst);
+      _kinematic_variables["eta_HH"].push_back(eta_HH);
       if (!no_bjets.empty()) {
         _h["pT_Jet_lead"]->fill(no_bjets[0].pT()/GeV, _reweightingConst);
       } 
@@ -573,8 +587,9 @@ namespace Rivet {
     void finalize() {
       _outputCSV << "crossSection() " << sumOfWeights() << std::endl;
       _outputCSV << "sumOfWeights() " << crossSection() << std::endl;
-      scale(_h, crossSection()/sumOfWeights());
-      // normalize(_h, 1);
+      // scale(_h, crossSection()/sumOfWeights());
+      // scale(_h, 1./sumOfWeights());
+      normalize(_h, 1);
       
       /// @note By taking the ->path() from _h, the original histogram is replaced with the Estimate one and _e stays empty:
       /// *_e["e_m_HH"] = _h["m_HH"]->mkEstimate(_h["m_HH"]->path(), "stats", true, 1.0);
@@ -593,14 +608,33 @@ namespace Rivet {
         _outputFileGeneral << "edges: " << _histo.binning().edges<0>() << std::endl;
       }
 
-      if (_outputFileGeneral.is_open()) {
+      if (_outputCSV.is_open()) {
         for (const auto& [_histo_name, _histo] : _h) {
           _outputCSV << _histo_name << "_integral " << _histo->integral() << std::endl;
         }
-
-        _outputCSV << "corr_mHH_pTHH " << pearsonCorrelation(_list_m_HH, _list_pT_HH) << std::endl;
-        _outputCSV << "corr_mHH_NJet " << pearsonCorrelation(_list_m_HH, _list_n_Jet) << std::endl;
-        _outputCSV << "corr_pTHH_NJet " << pearsonCorrelation(_list_pT_HH, _list_n_Jet) << std::endl;
+        // _outputCSV << "corr_mHH_pTHH " << pearsonCorrelation(_list_m_HH, _list_pT_HH) << std::endl;
+        // _outputCSV << "corr_mHH_NJet " << pearsonCorrelation(_list_m_HH, _list_n_Jet) << std::endl;
+        // _outputCSV << "corr_pTHH_NJet " << pearsonCorrelation(_list_pT_HH, _list_n_Jet) << std::endl;
+        // _outputCSV << "Debug: check if the three above are the same as the respective ones below" << std::endl;
+        /// @note might later change this to profile1D or so, but for now i already know how to handle histograms
+        book(_p["correlations"], "correlations", _kinematic_variables.size(), 0.5, _kinematic_variables.size()+0.5
+                                               , _kinematic_variables.size(), 0.5, _kinematic_variables.size()+0.5 );
+        //
+        auto _it_map1 = _kinematic_variables.begin();
+        double _counter1 = 0;
+        for ( ; _it_map1 != _kinematic_variables.end(); ++_it_map1) {
+          ++_counter1;
+          _outputCSV << "variable_name " << _it_map1->first << std::endl;
+          double _counter2 = 0;
+          auto _it_map2 = _kinematic_variables.begin();
+          for ( ; _it_map2 != _kinematic_variables.end(); ++_it_map2) {
+            ++_counter2;
+            const auto& [variable_name1, values1] = *_it_map1;
+            const auto& [variable_name2, values2] = *_it_map2;
+            _outputCSV << "corr_" << variable_name1 << "_" << variable_name2 << " " << pearsonCorrelation(values1, values2) << std::endl;
+            _p["correlations"]->fill({_counter1, _counter2, pearsonCorrelation(values1, values2)});
+          }
+        }
       }
 
       _cutflows->binAt("Taus")->normalizeFirst(_rawEventCount);
@@ -918,6 +952,7 @@ namespace Rivet {
     map<string, Histo1DPtr> _h;
     map<string, Estimate1DPtr> _e;
     map<string, Histo2DPtr> _c;
+    map<string, Profile2DPtr> _p;
     CutflowsPtr _cutflows;
     /// @}
 

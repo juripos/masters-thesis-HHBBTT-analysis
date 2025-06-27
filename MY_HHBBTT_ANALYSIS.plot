@@ -43,6 +43,8 @@ OverflowWidthFrac=0.03
 UnderflowWidthFrac=0.03
 # GofLegend=1
 # GofType=naiveChi2
+RatioPlotYMin=0.6
+RatioPlotYMax=3
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_pT_.*
@@ -150,6 +152,11 @@ LegendXPos=0.0
 LegendYPos=0.58
 END PLOT
 
+BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_cos_theta_star
+LegendXPos=0.0
+LegendYPos=0.71
+END PLOT
+
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/corr.*
 LogY=0
 END PLOT
@@ -177,6 +184,12 @@ XLabel=$m_{HH}$ [GeV]
 YLabel=Number of Jets
 XMin=0
 XMax=1600
+END PLOT
+
+BEGIN PLOT /MY_HHBBTT_ANALYSIS/correlations
+LogY=0
+ZMin=-1
+ZMax=1
 END PLOT
 
 BEGIN TEXT /MY_HHBBTT_ANALYSIS/* logo
