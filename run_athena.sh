@@ -54,7 +54,7 @@ else
     # Iterate using indices
     for ((i=0; i<${#JOBS[@]}; i++)); do
         # echo ${JOBS[i]} > ${OUTPUTS[i]} 2>&1 &
-        athena ${JOBS[i]} > ${OUTPUTS[i]} 2>&1 &
+        athena ${JOBS[i]} > ${OUTPUTS[i]} &  # 2>&1
     done
 fi
 

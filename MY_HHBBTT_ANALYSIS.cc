@@ -466,9 +466,14 @@ namespace Rivet {
         }
         auto _values = _reweightingInputValues.begin();
         for ( ; _name != _reweightingVariableNames.end(); ++_name, ++_values) {
-          if      (*_name == "m_HH" ) _reweightingConst *= getReweightingConst(*_name,  m_HH, *_values);
-          else if (*_name == "pT_HH") _reweightingConst *= getReweightingConst(*_name, pT_HH, *_values);
-          else if (*_name == "n_Jet") _reweightingConst *= getReweightingConst(*_name, n_Jet, *_values);
+          if (_h.count(*_name) != 1) {
+            std::cerr << YELLOW "ERROR:" RESET " name of a reweighting variable did not fit any histogram! Check the spelling.";
+            _outputFileGeneral << "ERROR: name of a reweighting variable did not fit any histogram! Check the spelling.";
+          }
+          if      (*_name ==          "m_HH" ) _reweightingConst *= getReweightingConst(*_name,  m_HH, *_values);
+          else if (*_name ==          "pT_HH") _reweightingConst *= getReweightingConst(*_name, pT_HH, *_values);
+          else if (*_name ==          "n_Jet") _reweightingConst *= getReweightingConst(*_name, n_Jet, *_values);
+          else if (*_name == "cos_theta_star") _reweightingConst *= getReweightingConst(*_name, cos_theta_star, *_values);
         }
       }
       

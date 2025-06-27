@@ -22,3 +22,25 @@ rivet-build RivetMY_ANALYSIS.so MY_ANALYSIS.cc
 rivet --pwd --list-analyses | grep MY_ANALYSIS
 athena local_jO.py
 rivet-mkhtml MyOutput.yoda.gz
+
+
+## extract and do reweighting: ##########################################
+plot_rivet_reweighting 1
+save_rivet_plots "My own reweighting:\n  3D reweighting with pT_HH cos_theta_star and m_HH (in this order) was applied." "Costum 3D reweighting [cgghh0p5]"
+python extract_reweighting_factors_m_HH.py
+plot_rivet_reweighting 2
+save_rivet_plots "My own reweighting:\n  3D reweighting with pT_HH cos_theta_star and m_HH (in this order) was applied." "Costum 3D reweighting [cgghh1p0]"
+python extract_reweighting_factors_m_HH.py
+plot_rivet_reweighting 3
+save_rivet_plots "My own reweighting:\n  3D reweighting with pT_HH cos_theta_star and m_HH (in this order) was applied." "Costum 3D reweighting [cgghhm0p5]"
+python extract_reweighting_factors_m_HH.py
+plot_rivet_reweighting 4
+save_rivet_plots "My own reweighting:\n  3D reweighting with pT_HH cos_theta_star and m_HH (in this order) was applied." "Costum 3D reweighting [ctthh0p5]"
+python extract_reweighting_factors_m_HH.py
+plot_rivet_reweighting 5
+save_rivet_plots "My own reweighting:\n  3D reweighting with pT_HH cos_theta_star and m_HH (in this order) was applied." "Costum 3D reweighting [ctthh1p0]"
+python extract_reweighting_factors_m_HH.py
+plot_rivet_reweighting 6
+save_rivet_plots "My own reweighting:\n  3D reweighting with pT_HH cos_theta_star and m_HH (in this order) was applied." "Costum 3D reweighting [ctthhm0p5]"
+python extract_reweighting_factors_m_HH.py
+
