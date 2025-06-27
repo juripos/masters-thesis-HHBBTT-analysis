@@ -43,8 +43,8 @@ OverflowWidthFrac=0.03
 UnderflowWidthFrac=0.03
 # GofLegend=1
 # GofType=naiveChi2
-RatioPlotYMin=0.6
-RatioPlotYMax=3
+RatioPlotYMin=0.
+RatioPlotYMax=2.
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_pT_.*
@@ -187,9 +187,12 @@ XMax=1600
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/correlations
+XMajorTicksAngle=45
 LogY=0
 ZMin=-1
 ZMax=1
+BottomMargin=2
+LeftMargin=1.5
 END PLOT
 
 BEGIN TEXT /MY_HHBBTT_ANALYSIS/* logo
