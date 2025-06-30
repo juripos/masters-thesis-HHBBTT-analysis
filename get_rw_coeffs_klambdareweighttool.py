@@ -19,7 +19,7 @@ results_by_id = defaultdict(dict)
 # results_by_id = defaultdict(list)
 
 sample_ids = ["602744", "602745", "602746", "602747", "602748", "602749"]
-coefficients_list = ["0 0 0 0 0.5", "0 0 0 0 1", "0 0 0 0 -0.5", "0 0 0.5 0 0", "0 0 1 0 0", "0 0 -0.5 0 0"]
+coefficients_list = ["1 1 0 0 0.5", "1 1 0 0 1", "1 1 0 0 -0.5", "1 1 0.5 0 0", "1 1 1 0 0", "1 1 -0.5 0 0"]
 
 processes = []
 for id, coefficients in zip(sample_ids, coefficients_list):
