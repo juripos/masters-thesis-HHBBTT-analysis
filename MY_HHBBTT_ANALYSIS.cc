@@ -457,7 +457,7 @@ namespace Rivet {
         if (*_name == "3D_EFT") {
           _reweightingConst = getReweightingConst(m_HH, pT_HH, cos_theta_star, _reweightingInputPairs);
           if (_reweightingConst == 9999.) {              
-            std::cerr << YELLOW "Error: " RESET "some correct bin could not be found in event " << _rawEventCount << ". Or the key was not correct." << std::endl;
+            std::cerr << YELLOW "Error: " RESET "some correct bin could not be found in event " << _rawEventCount << ". Or the key was not correct. m_HH = " << m_HH << std::endl;
             _reweightingConst = 1.;
             std::cerr << YELLOW "The Event is vetoed!" RESET << std::endl;
             vetoEvent;
