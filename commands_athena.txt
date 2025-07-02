@@ -26,15 +26,15 @@ rivet-mkhtml MyOutput.yoda.gz
 
 ## extract and do reweighting: ##########################################
 plot_rivet_reweighting 1
-save_rivet_plots "Result of the reweighting for the 1st sample.\n  The overflow bin is reweighted by the same factor as the last regular bin.\n  And, as usual, it is also scaled according to the width of the last regular bin" "3D reweighting form the paper [cgghh0p5]"
+save_rivet_plots "Result of the reweighting for the 1st sample.\n  Same as the run above (earlyer this day), but histograms are scaled by Run 2 luminosity*crossSection/sumOfWeights" "3D reweighting form the paper [cgghh0p5]"
 plot_rivet_reweighting 2
-save_rivet_plots "Result of the reweighting for the 2st sample.\n  The overflow bin is reweighted by the same factor as the last regular bin.\n  And, as usual, it is also scaled according to the width of the last regular bin" "3D reweighting form the paper [cgghh1p0]"
+save_rivet_plots "Result of the reweighting for the 2st sample.\n  Same as the run above (earlyer this day), but histograms are scaled by Run 2 luminosity*crossSection/sumOfWeights" "3D reweighting form the paper [cgghh1p0]"
 plot_rivet_reweighting 3
-save_rivet_plots "Result of the reweighting for the 3st sample.\n  The overflow bin is reweighted by the same factor as the last regular bin.\n  And, as usual, it is also scaled according to the width of the last regular bin" "3D reweighting form the paper [cgghhm0p5]"
+save_rivet_plots "Result of the reweighting for the 3st sample.\n  Same as the run above (earlyer this day), but histograms are scaled by Run 2 luminosity*crossSection/sumOfWeights" "3D reweighting form the paper [cgghhm0p5]"
 plot_rivet_reweighting 4
-save_rivet_plots "Result of the reweighting for the 4st sample.\n  The overflow bin is reweighted by the same factor as the last regular bin.\n  And, as usual, it is also scaled according to the width of the last regular bin" "3D reweighting form the paper [ctthh0p5]"
+save_rivet_plots "Result of the reweighting for the 4st sample.\n  Same as the run above (earlyer this day), but histograms are scaled by Run 2 luminosity*crossSection/sumOfWeights" "3D reweighting form the paper [ctthh0p5]"
 plot_rivet_reweighting 5
-save_rivet_plots "Result of the reweighting for the 5st sample.\n  The overflow bin is reweighted by the same factor as the last regular bin.\n  And, as usual, it is also scaled according to the width of the last regular bin" "3D reweighting form the paper [ctthh1p0]"
+save_rivet_plots "Result of the reweighting for the 5st sample.\n  Same as the run above (earlyer this day), but histograms are scaled by Run 2 luminosity*crossSection/sumOfWeights" "3D reweighting form the paper [ctthh1p0]"
 plot_rivet_reweighting 6
-save_rivet_plots "Result of the reweighting for the 6st sample.\n  The overflow bin is reweighted by the same factor as the last regular bin.\n  And, as usual, it is also scaled according to the width of the last regular bin" "3D reweighting form the paper [ctthhm0p5]"
+save_rivet_plots "Result of the reweighting for the 6st sample.\n  Same as the run above (earlyer this day), but histograms are scaled by Run 2 luminosity*crossSection/sumOfWeights" "3D reweighting form the paper [ctthhm0p5]"
 

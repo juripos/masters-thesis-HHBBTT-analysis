@@ -1,6 +1,6 @@
 legend_handles = dict() # keep track of handles for the legend
 # reference data in main panel
-cmap = 'Blues'
+cmap = 'coolwarm' # 'Blues'
 # xbin_cent = np.unique(dataf['xpoints'])
 X = np.unique(dataf['xpoints'])
 # ybin_cent = np.unique(dataf['ypoints'])

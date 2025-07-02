@@ -45,6 +45,8 @@ namespace Rivet {
     std::map<string, doubles> _kinematic_variables;
     
     int _rawEventCount = 0;
+    double _run2Luminosity = 140068.94;
+
     // Analysis Option INVISIBLES: whether to include invisible final state particles (neutrinos) or not
     bool _includeInvisibles = false;
     // Analysis Option MUONS: whether to include Muons in jet reco or not; could be removed and instead included by default
@@ -591,28 +593,9 @@ namespace Rivet {
 
     /// Normalise histograms etc., after the run
     void finalize() {
-      _outputCSV << "crossSection() " << sumOfWeights() << std::endl;
-      _outputCSV << "sumOfWeights() " << crossSection() << std::endl;
-      // scale(_h, crossSection()/sumOfWeights());
-      // scale(_h, 1./sumOfWeights());
-      normalize(_h, 1);
-      
-      /// @note By taking the ->path() from _h, the original histogram is replaced with the Estimate one and _e stays empty:
-      /// *_e["e_m_HH"] = _h["m_HH"]->mkEstimate(_h["m_HH"]->path(), "stats", true, 1.0);
-      /// On the other hand, taking the ->path() from _e would store the new histogram in _e. 
-      /// *_e["e_m_HH"] = _h["m_HH"]->mkEstimate(_e["e_m_HH"]->path(), "stats", true, 1.0);
-      /// It turns out: the first option does not quite work, though I do not knwo why.
-      /// Hence: create one dummy histo for each original histo and store it in the path of _e
-      /// Doc: pre last option:  bool:  divbyvol
-      ///      last option:     float:  width of the displayed overflowbin (in units of the resp. histogram). Matches the width of the last regular bin.
-      for (const auto& [_histo_name, _histo] : _h) {
-        const double _width_of_last_bin = _histo.binning().widths<0>().back();
-        *_e["e_"s+_histo_name] = _histo->mkEstimate(_e["e_"s+_histo_name]->path(), "stats", true, _width_of_last_bin);
-        
-        _outputFileGeneral << "histo name: " << _histo_name << std::endl;
-        _outputFileGeneral << "histo binning check, widths: " << _histo.binning().widths<0>() << std::endl;
-        _outputFileGeneral << "edges: " << _histo.binning().edges<0>() << std::endl;
-      }
+      _outputCSV << "crossSection " << crossSection() << std::endl;
+      _outputCSV << "sumOfWeights " << sumOfWeights() << std::endl;
+      scale(_h, _run2Luminosity*crossSection()/sumOfWeights());
 
       if (_outputCSV.is_open()) {
         for (const auto& [_histo_name, _histo] : _h) {
@@ -643,14 +626,35 @@ namespace Rivet {
         }
       }
 
+      // normalize(_h, 1);
+
+      // Generate estimates that contain the overflow bins:
+      /// @note By taking the ->path() from _h, the original histogram is replaced with the Estimate one and _e stays empty:
+      /// *_e["e_m_HH"] = _h["m_HH"]->mkEstimate(_h["m_HH"]->path(), "stats", true, 1.0);
+      /// On the other hand, taking the ->path() from _e would store the new histogram in _e. 
+      /// *_e["e_m_HH"] = _h["m_HH"]->mkEstimate(_e["e_m_HH"]->path(), "stats", true, 1.0);
+      /// It turns out: the first option does not quite work, though I do not knwo why.
+      /// Hence: create one dummy histo for each original histo and store it in the path of _e
+      /// Doc: pre last option:  bool:  divbyvol
+      ///      last option:     float:  width of the displayed overflowbin (in units of the resp. histogram). Matches the width of the last regular bin.
+      for (const auto& [_histo_name, _histo] : _h) {
+        const double _width_of_last_bin = _histo.binning().widths<0>().back();
+        *_e["e_"s+_histo_name] = _histo->mkEstimate(_e["e_"s+_histo_name]->path(), "stats", true, _width_of_last_bin);
+        
+        _outputFileGeneral << "histo name: " << _histo_name << std::endl;
+        _outputFileGeneral << "histo binning check, widths: " << _histo.binning().widths<0>() << std::endl;
+        _outputFileGeneral << "edges: " << _histo.binning().edges<0>() << std::endl;
+      }
+
+
       _cutflows->binAt("Taus")->normalizeFirst(_rawEventCount);
       _cutflows->binAt("Bjets")->normalizeFirst(_rawEventCount);
       // MSG_INFO("CUTFLOWS:\n\n" << _cutflows);
       _cutflows->print(_outputCutflow);
 
+      /// @note closing _outputFiles here also implies that things can only be written to it in the first call of finalize()
       if (_outputFileGeneral.is_open()) _outputFileGeneral.close();
       if (_outputCutflow.is_open()) _outputCutflow.close();
-      /// @note closing _outputCSV here also implies that things can only be written to it in the first call of finalize()
       if (_outputCSV.is_open()) _outputCSV.close();
     }
 
