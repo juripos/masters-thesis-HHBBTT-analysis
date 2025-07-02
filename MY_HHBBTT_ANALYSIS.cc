@@ -433,9 +433,10 @@ namespace Rivet {
       FourVector z_dir_HH_COM = boost_to_HH_COM.transform(z_dir);
       FourVector z_light_HH_COM = boost_to_HH_COM.transform(z_light);
       FourVector z_antidir_HH_COM = boost_to_HH_COM.transform(z_antidir);
-      const double theta_star = std::min(angle(z_dir_HH_COM, mom_bb_HH_COM), angle(z_antidir_HH_COM, mom_bb_HH_COM));
+      // const double theta_star = std::min(angle(z_dir_HH_COM, mom_bb_HH_COM), angle(z_antidir_HH_COM, mom_bb_HH_COM));  // old
+      const double theta_star = angle(z_dir_HH_COM, mom_bb_HH_COM);
       _outputFileGeneral << "check calculation of minimal angle: "<< angle(z_dir_HH_COM, mom_bb_HH_COM) << theta_star << std::endl;
-      const double cos_theta_star = cos(theta_star);
+      const double cos_theta_star = std::abs(cos(theta_star));  // new
       _outputFileGeneral << "some four vectors: " << "mom_HH " << mom_HH << " mom_HH contracted: " << std::sqrt(mom_HH.contract(mom_HH)) << std::endl;
       _outputFileGeneral << "mom_bb " << mom_bb << " mom_bb contr.:" << std::sqrt(mom_bb.contract(mom_bb)) << " mom_bb_HH_COM " << mom_bb_HH_COM << " mom_bb_HH_COM contr.:" << std::sqrt(mom_bb_HH_COM.contract(mom_bb_HH_COM)) << std::endl;
       _outputFileGeneral << "z_dir " << z_dir << " z_dir contr.:" << std::setprecision(10) << -std::sqrt(std::abs(z_dir.contract(z_dir))) << " z_dir_HH_COM " << z_dir_HH_COM << " z_dir_HH_COM contr.:" << -std::sqrt(std::abs(z_dir_HH_COM.contract(z_dir_HH_COM))) << std::endl;
