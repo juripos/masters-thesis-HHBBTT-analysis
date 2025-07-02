@@ -835,6 +835,125 @@
   3D reweighting with pT_HH cos_theta_star and m_HH (in this order) was applied.
 </pre></p>
 
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-06-27_19/index.html" style="text-decoration:none;">Costum 3D reweighting [ctthhm0p5]</a></h2>
+<a  href='MY_HHBBTT_ANALYSIS_2025-06-27_19/e_m_HH.pdf' ><img src='MY_HHBBTT_ANALYSIS_2025-06-27_19/e_m_HH.png' alt='e_m_HH' style='height:200px; float:right; margin-top:-55px; margin-left:15px;'/></a>
+<p></p>
+<p id="timestamp">Generated at Friday, 27. June 2025 03:56PM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_600459_cHHH01d0_TTT_602749.yoda.gz:Title=SM_rw_ctthhm0p5 MyOutput_HHBBTT_602749_ctthhm0p5_TTT.yoda.gz:Title=ctthhm0p5
+</pre></p><p id=command>Description: <pre>
+  My own reweighting:
+  3D reweighting with pT_HH cos_theta_star and m_HH (in this order) was applied.
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-06-30/index.html" style="text-decoration:none;">3D reweighting form the paper [cgghh0p5]</a></h2>
+<a  href='MY_HHBBTT_ANALYSIS_2025-06-30/e_m_HH.pdf' ><img src='MY_HHBBTT_ANALYSIS_2025-06-30/e_m_HH.png' alt='e_m_HH' style='height:200px; float:right; margin-top:-55px; margin-left:15px;'/></a>
+<p></p>
+<p id="timestamp">Generated at Monday, 30. June 2025 12:01PM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_600459_cHHH01d0_TTT_602744.yoda.gz:Title=SM_rw_cgghh0p5 MyOutput_HHBBTT_602744_cgghh0p5_TTT.yoda.gz:Title=cgghh0p5
+</pre></p><p id=command>Description: <pre>
+  Result of the reweighting for the 1st sample
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-06-30_1/index.html" style="text-decoration:none;">3D reweighting form the paper [cgghh1p0]</a></h2>
+<a  href='MY_HHBBTT_ANALYSIS_2025-06-30_1/e_m_HH.pdf' ><img src='MY_HHBBTT_ANALYSIS_2025-06-30_1/e_m_HH.png' alt='e_m_HH' style='height:200px; float:right; margin-top:-55px; margin-left:15px;'/></a>
+<p></p>
+<p id="timestamp">Generated at Monday, 30. June 2025 12:20PM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_600459_cHHH01d0_TTT_602745.yoda.gz:Title=SM_rw_cgghh1p0 MyOutput_HHBBTT_602745_cgghh1p0_TTT.yoda.gz:Title=cgghh1p0
+</pre></p><p id=command>Description: <pre>
+  Result of the reweighting for the 2nd sample
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-06-30_2/index.html" style="text-decoration:none;">3D reweighting form the paper [cgghhm0p5]</a></h2>
+<a  href='MY_HHBBTT_ANALYSIS_2025-06-30_2/e_m_HH.pdf' ><img src='MY_HHBBTT_ANALYSIS_2025-06-30_2/e_m_HH.png' alt='e_m_HH' style='height:200px; float:right; margin-top:-55px; margin-left:15px;'/></a>
+<p></p>
+<p id="timestamp">Generated at Monday, 30. June 2025 12:20PM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_600459_cHHH01d0_TTT_602746.yoda.gz:Title=SM_rw_cgghhm0p5 MyOutput_HHBBTT_602746_cgghhm0p5_TTT.yoda.gz:Title=cgghhm0p5
+</pre></p><p id=command>Description: <pre>
+  Result of the reweighting for the 3rd sample
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-06-30_3/index.html" style="text-decoration:none;">3D reweighting form the paper [ctthh0p5]</a></h2>
+<a  href='MY_HHBBTT_ANALYSIS_2025-06-30_3/e_m_HH.pdf' ><img src='MY_HHBBTT_ANALYSIS_2025-06-30_3/e_m_HH.png' alt='e_m_HH' style='height:200px; float:right; margin-top:-55px; margin-left:15px;'/></a>
+<p></p>
+<p id="timestamp">Generated at Monday, 30. June 2025 12:20PM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_600459_cHHH01d0_TTT_602747.yoda.gz:Title=SM_rw_ctthh0p5 MyOutput_HHBBTT_602747_ctthh0p5_TTT.yoda.gz:Title=ctthh0p5
+</pre></p><p id=command>Description: <pre>
+  Result of the reweighting for the 4th sample
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-06-30_4/index.html" style="text-decoration:none;">3D reweighting form the paper [ctthh1p0]</a></h2>
+<a  href='MY_HHBBTT_ANALYSIS_2025-06-30_4/e_m_HH.pdf' ><img src='MY_HHBBTT_ANALYSIS_2025-06-30_4/e_m_HH.png' alt='e_m_HH' style='height:200px; float:right; margin-top:-55px; margin-left:15px;'/></a>
+<p></p>
+<p id="timestamp">Generated at Monday, 30. June 2025 12:21PM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_600459_cHHH01d0_TTT_602748.yoda.gz:Title=SM_rw_ctthh1p0 MyOutput_HHBBTT_602748_ctthh1p0_TTT.yoda.gz:Title=ctthh1p0
+</pre></p><p id=command>Description: <pre>
+  Result of the reweighting for the 5th sample
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-06-30_5/index.html" style="text-decoration:none;">3D reweighting form the paper [ctthhm0p5]</a></h2>
+<a  href='MY_HHBBTT_ANALYSIS_2025-06-30_5/e_m_HH.pdf' ><img src='MY_HHBBTT_ANALYSIS_2025-06-30_5/e_m_HH.png' alt='e_m_HH' style='height:200px; float:right; margin-top:-55px; margin-left:15px;'/></a>
+<p></p>
+<p id="timestamp">Generated at Monday, 30. June 2025 12:21PM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_600459_cHHH01d0_TTT_602749.yoda.gz:Title=SM_rw_ctthhm0p5 MyOutput_HHBBTT_602749_ctthhm0p5_TTT.yoda.gz:Title=ctthhm0p5
+</pre></p><p id=command>Description: <pre>
+  Result of the reweighting for the 6th sample
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-07-02/index.html" style="text-decoration:none;">3D reweighting form the paper [cgghh0p5]</a></h2>
+<a  href='MY_HHBBTT_ANALYSIS_2025-07-02/e_m_HH.pdf' ><img src='MY_HHBBTT_ANALYSIS_2025-07-02/e_m_HH.png' alt='e_m_HH' style='height:200px; float:right; margin-top:-55px; margin-left:15px;'/></a>
+<p></p>
+<p id="timestamp">Generated at Wednesday, 02. July 2025 11:58AM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_600459_cHHH01d0_TTT_602744.yoda.gz:Title=SM_rw_cgghh0p5 MyOutput_HHBBTT_602744_cgghh0p5_TTT.yoda.gz:Title=cgghh0p5
+</pre></p><p id=command>Description: <pre>
+  Result of the reweighting for the 1st sample.
+  The overflow bin is reweighted by the same factor as the last regular bin.
+  And, as usual, it is also scaled according to the width of the last regular bin
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-07-02_1/index.html" style="text-decoration:none;">3D reweighting form the paper [cgghh1p0]</a></h2>
+<a  href='MY_HHBBTT_ANALYSIS_2025-07-02_1/e_m_HH.pdf' ><img src='MY_HHBBTT_ANALYSIS_2025-07-02_1/e_m_HH.png' alt='e_m_HH' style='height:200px; float:right; margin-top:-55px; margin-left:15px;'/></a>
+<p></p>
+<p id="timestamp">Generated at Wednesday, 02. July 2025 12:54PM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_600459_cHHH01d0_TTT_602745.yoda.gz:Title=SM_rw_cgghh1p0 MyOutput_HHBBTT_602745_cgghh1p0_TTT.yoda.gz:Title=cgghh1p0
+</pre></p><p id=command>Description: <pre>
+  Result of the reweighting for the 2st sample.
+  The overflow bin is reweighted by the same factor as the last regular bin.
+  And, as usual, it is also scaled according to the width of the last regular bin
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-07-02_2/index.html" style="text-decoration:none;">3D reweighting form the paper [cgghhm0p5]</a></h2>
+<a  href='MY_HHBBTT_ANALYSIS_2025-07-02_2/e_m_HH.pdf' ><img src='MY_HHBBTT_ANALYSIS_2025-07-02_2/e_m_HH.png' alt='e_m_HH' style='height:200px; float:right; margin-top:-55px; margin-left:15px;'/></a>
+<p></p>
+<p id="timestamp">Generated at Wednesday, 02. July 2025 12:54PM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_600459_cHHH01d0_TTT_602746.yoda.gz:Title=SM_rw_cgghhm0p5 MyOutput_HHBBTT_602746_cgghhm0p5_TTT.yoda.gz:Title=cgghhm0p5
+</pre></p><p id=command>Description: <pre>
+  Result of the reweighting for the 3st sample.
+  The overflow bin is reweighted by the same factor as the last regular bin.
+  And, as usual, it is also scaled according to the width of the last regular bin
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-07-02_3/index.html" style="text-decoration:none;">3D reweighting form the paper [ctthh0p5]</a></h2>
+<a  href='MY_HHBBTT_ANALYSIS_2025-07-02_3/e_m_HH.pdf' ><img src='MY_HHBBTT_ANALYSIS_2025-07-02_3/e_m_HH.png' alt='e_m_HH' style='height:200px; float:right; margin-top:-55px; margin-left:15px;'/></a>
+<p></p>
+<p id="timestamp">Generated at Wednesday, 02. July 2025 12:55PM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_600459_cHHH01d0_TTT_602747.yoda.gz:Title=SM_rw_ctthh0p5 MyOutput_HHBBTT_602747_ctthh0p5_TTT.yoda.gz:Title=ctthh0p5
+</pre></p><p id=command>Description: <pre>
+  Result of the reweighting for the 4st sample.
+  The overflow bin is reweighted by the same factor as the last regular bin.
+  And, as usual, it is also scaled according to the width of the last regular bin
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-07-02_4/index.html" style="text-decoration:none;">3D reweighting form the paper [ctthh1p0]</a></h2>
+<a  href='MY_HHBBTT_ANALYSIS_2025-07-02_4/e_m_HH.pdf' ><img src='MY_HHBBTT_ANALYSIS_2025-07-02_4/e_m_HH.png' alt='e_m_HH' style='height:200px; float:right; margin-top:-55px; margin-left:15px;'/></a>
+<p></p>
+<p id="timestamp">Generated at Wednesday, 02. July 2025 12:55PM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_600459_cHHH01d0_TTT_602748.yoda.gz:Title=SM_rw_ctthh1p0 MyOutput_HHBBTT_602748_ctthh1p0_TTT.yoda.gz:Title=ctthh1p0
+</pre></p><p id=command>Description: <pre>
+  Result of the reweighting for the 5st sample.
+  The overflow bin is reweighted by the same factor as the last regular bin.
+  And, as usual, it is also scaled according to the width of the last regular bin
+</pre></p>
+
 <p></p>
 <footer>
 </footer>

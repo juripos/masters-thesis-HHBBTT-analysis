@@ -844,7 +844,7 @@ namespace Rivet {
     }
 
     /// Returns 9999. if unsuccessfull
-    double getReweightingConst(const double& _m_HH_value, const double& _pT_HH_value, const double& _cos_theta_star_value, std::map<string,double>& _inputValues) {
+    double getReweightingConst(double _m_HH_value, double _pT_HH_value, double _cos_theta_star_value, std::map<string,double> _inputValues) {
 
       // _h[_variableName].binning().edges<0>();  // w/o overflow bins
       // _h[_variableName].binning().axis<0>().edges();  // w overflow bins
@@ -863,6 +863,9 @@ namespace Rivet {
       string _midpoint_cos_theta_star;
 
       auto _it_edges_m_HH = _histogramEdges_m_HH.begin();
+      if (_m_HH_value > _histogramEdges_m_HH.back()) {
+        _m_HH_value = _histogramEdges_m_HH.back();
+      }
       for ( ; _it_edges_m_HH+1 != _histogramEdges_m_HH.end(); ++_it_edges_m_HH) {
         if ((*_it_edges_m_HH <= _m_HH_value) && (_m_HH_value <= *(_it_edges_m_HH+1))) {
           std::stringstream _midpoint_m_HH_stream;
@@ -873,6 +876,9 @@ namespace Rivet {
       }
 
       auto _it_edges_pT_HH = _histogramEdges_pT_HH.begin();
+      if (_pT_HH_value > _histogramEdges_pT_HH.back()) {
+        _pT_HH_value = _histogramEdges_pT_HH.back();
+      }
       for ( ; _it_edges_pT_HH+1 != _histogramEdges_pT_HH.end(); ++_it_edges_pT_HH) {
         if ((*_it_edges_pT_HH <= _pT_HH_value) && (_pT_HH_value <= *(_it_edges_pT_HH+1))) {
           std::stringstream _midpoint_pT_HH_stream;
@@ -883,6 +889,9 @@ namespace Rivet {
       }
 
       auto _it_edges_cos_theta_star = _histogramEdges_cos_theta_star.begin();
+      if (_cos_theta_star_value > _histogramEdges_cos_theta_star.back()) {
+        _cos_theta_star_value = _histogramEdges_cos_theta_star.back();
+      }
       for ( ; _it_edges_cos_theta_star+1 != _histogramEdges_cos_theta_star.end(); ++_it_edges_cos_theta_star) {
         if ((*_it_edges_cos_theta_star <= _cos_theta_star_value) && (_cos_theta_star_value <= *(_it_edges_cos_theta_star+1))) {
           std::stringstream _midpoint_cos_theta_star_stream;
