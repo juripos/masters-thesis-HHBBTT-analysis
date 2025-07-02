@@ -332,28 +332,28 @@ namespace Rivet {
 
         // Validate the Higgs boson
         if (!isHiggs(higgs_from_bjets)) {  //  || !isBottom(higgs_from_bjets.children()[0]) is checked further down
-          std::cerr << YELLOW "Warning: " RESET "Higgs was not found, event " << _rawEventCount << " is vetoed!" << std::endl;
+          std::cerr << YELLOW "Warning: " RESET "Higgs was not found, event " << _rawEventCount << " is vetoed! (Sample nr.: " << _dataIdNr << ")" << std::endl;
           vetoEvent;
         }
 
         // Check if the Higgs is the correct one
         if (higgs_from_bjets.children()[0].abspid() != PID::BQUARK) {
-          std::cerr << YELLOW "Warning: " RESET "bH is actually the mother of taus, event " << _rawEventCount << " is vetoed!" << std::endl;
+          std::cerr << YELLOW "Warning: " RESET "bH is actually the mother of taus, event " << _rawEventCount << " is vetoed! (Sample nr.: " << _dataIdNr << ")" << std::endl;
           vetoEvent;
         }
         
         if (!_cutflows->fillnext("Taus",(taus.size() == 2) && isHiggs(higgs_from_bjets))) {
-          std::cerr << YELLOW "WARNING:" RESET " an event is vetoed because of the Taus cutflow" << std::endl;
+          std::cerr << YELLOW "WARNING:" RESET " an event is vetoed because of the Taus cutflow. Event: " << _rawEventCount << ", Sample: " << _dataIdNr << std::endl;
           vetoEvent;
         };  // "bb$\\tau\\tau$"
         if (!_cutflows->fillnext("Bjets",(taus.size() == 2) && isHiggs(higgs_from_bjets))) {
-          std::cerr << YELLOW "WARNING:" RESET " an event is vetoed because of the Bjets cutflow" << std::endl;
+          std::cerr << YELLOW "WARNING:" RESET " an event is vetoed because of the Bjets cutflow. Event: " << _rawEventCount << ", Sample: " << _dataIdNr << std::endl;
           vetoEvent;
         };  // "bb$\\tau\\tau$"
       }
       else {
         if (!_cutflows->groupfillnext((taus.size() == 2) && (bjets.size() >= 2))) {
-          std::cerr << YELLOW "WARNING:" RESET " groupfillnext has been vetoed" << std::endl;
+          std::cerr << YELLOW "WARNING:" RESET " groupfillnext has been vetoed. Event: " << _rawEventCount << ", Sample: " << _dataIdNr << std::endl;
           vetoEvent;
         };  // "bb$\\tau\\tau$"
       }
@@ -458,7 +458,7 @@ namespace Rivet {
         if (*_name == "3D_EFT") {
           _reweightingConst = getReweightingConst(m_HH, pT_HH, cos_theta_star, _reweightingInputPairs);
           if (_reweightingConst == 9999.) {              
-            std::cerr << YELLOW "Error: " RESET "some correct bin could not be found in event " << _rawEventCount << ". Or the key was not correct. m_HH = " << m_HH << std::endl;
+            std::cerr << YELLOW "Error: " RESET "some correct bin could not be found in event " << _rawEventCount << ". m_HH = " << m_HH << " Sample: " << _dataIdNr << std::endl;
             _reweightingConst = 1.;
             std::cerr << YELLOW "The Event is vetoed!" RESET << std::endl;
             vetoEvent;
