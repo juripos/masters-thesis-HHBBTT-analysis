@@ -41,8 +41,8 @@ LogY=0
 IncludeOverflows=1
 OverflowWidthFrac=0.03
 UnderflowWidthFrac=0.03
-# GofLegend=1
-# GofType=naiveChi2
+GofLegend=1
+GofType=naiveChi2
 RatioPlotYMin=0.
 RatioPlotYMax=2.
 END PLOT
@@ -109,18 +109,18 @@ LegendYPos=0.71
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_MET
+Title=Missing transverse momentum
+XLabel=$p_\text{T}^\text{miss}$ [GeV]
+YLabel=$\text{d}\sigma/\text{d}p_\text{T}^\text{miss}$ [events / GeV]
 LegendXPos=0.55
 LegendYPos=0.71
 YMin=0.0
 END PLOT
 
-BEGIN PLOT /MY_HHBBTT_ANALYSIS/MET
-LegendXPos=0.55
-LegendYPos=0.71
-YMin=0.000001
-END PLOT
-
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_HT_Jets
+Title=Scalar sum of jet-$p_\text{T} > 30$ GeV
+XLabel=$H_\text{T}$ [GeV]
+YLabel=$\text{d}\sigma/\text{d}H_\text{T}$ [events / GeV]
 LegendXPos=0.55
 LegendYPos=0.71
 END PLOT

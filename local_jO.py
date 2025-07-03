@@ -31,7 +31,7 @@ output_name += "T" if  (analysis_name.find("TRUEBH=TRUE") != -1) else "F"  # .fi
 if _test:
     output_name += "_test.yoda.gz"
 else:
-    output_name += ".yoda.gz"
+    output_name += (str(theApp.EvtMax) + ".yoda.gz")
 subprocess.run(["cp", output_name, output_name+".last"])
 rivet.HistoFile = output_name
 # rivet.CrossSection = 1.0  # ?

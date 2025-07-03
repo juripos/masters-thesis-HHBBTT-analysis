@@ -91,6 +91,11 @@ else
 
     rm tmp_fragment.html
 
+    # Add the same header and description also to the top of the webside where plots are displayed
+    # The pattern "<h2>MY_HHBBTT_ANALYSIS</h2>" occurs exactly once, so this is unambiguous.
+    sed -i "s|<h2>MY_HHBBTT_ANALYSIS</h2>|<h2>$2</h2>\n <p id=description>Description: <pre>\n  $1\n</pre></p>|" rivet_plots_saved/$NEW_FOLDER_NAME/index.html
+
+
     # create a dummy file that indicates the plos have been saved
     echo "Plots have been saved" > rivet_plots/saved.bak
 

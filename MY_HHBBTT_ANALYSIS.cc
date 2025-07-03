@@ -417,6 +417,8 @@ namespace Rivet {
         _outputFileGeneral << "jet_pT check: " << _jet.pT() << std::endl;
         HT_Jets += _jet.pT();
       }
+      // this version is anoying because of VS-Code IntelliSense, but it works:
+      // const double HT_Jets = sum(select(jets, Cuts::pT > 30*GeV), Kin::pT, 0.0);
       const double eta_HH = mom_HH.eta();
       const double n_Jet = select(jets,Cuts::pT > 30*GeV).size();
 
@@ -595,8 +597,9 @@ namespace Rivet {
     void finalize() {
       _outputCSV << "crossSection " << crossSection() << std::endl;
       _outputCSV << "sumOfWeights " << sumOfWeights() << std::endl;
+      // scale(_h, crossSection()/sumOfWeights());
       scale(_h, _run2Luminosity*crossSection()/sumOfWeights());
-
+      
       if (_outputCSV.is_open()) {
         for (const auto& [_histo_name, _histo] : _h) {
           _outputCSV << _histo_name << "_integral " << _histo->integral() << std::endl;
@@ -626,7 +629,8 @@ namespace Rivet {
         }
       }
 
-      // normalize(_h, 1);
+      // scale(_h, 1./sumOfWeights());
+      // normalize(_h, 1.);
 
       // Generate estimates that contain the overflow bins:
       /// @note By taking the ->path() from _h, the original histogram is replaced with the Estimate one and _e stays empty:
