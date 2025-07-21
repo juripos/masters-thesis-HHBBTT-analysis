@@ -53,28 +53,30 @@ LogY=1
 UnderflowWidthFrac=0.001
 END PLOT
 
-BEGIN PLOT /MY_HHBBTT_ANALYSIS/.*m_tautau
-Title=Ditau invariant mass spectrum ($\rightarrow m_H$)
+BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_m_tautau
+Title=Ditau invariant mass spectrum ($m_H$)
 # XMinorTickMarks=0
 XLabel=$m_{\tau\tau}$ [GeV]
 LogY=0
-YLabel=$\text{d}\sigma/\text{d}m_{\tau\tau}$ [a.u.]
+YLabel=$\text{d}\sigma/\text{d}m_{\tau\tau}$ [events/GeV]
 # LegendAnchor=upper left
+YLabelSep=-0.13
 END PLOT
 
-BEGIN PLOT /MY_HHBBTT_ANALYSIS/.*m_bb
-Title=Dibjet invariant mass spectrum ($\rightarrow m_H$)
+BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_m_bb
+Title=Dibjet invariant mass spectrum ($m_H$)
 XLabel=$m_{bb}$ [GeV]
+YLabel=$\text{d}\sigma/\text{d}m_{bb}$ [events/GeV]
 LogY=0
-YLabel=$\text{d}\sigma/\text{d}m_{\tau\tau}$ [a.u.]
 # LegendAnchor=upper left
+YLabelSep=-0.13
 END PLOT
 
-BEGIN PLOT /MY_HHBBTT_ANALYSIS/.*m_HH.*
+BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_m_HH
 Title=Di-Higgs invariant mass spectrum
 XLabel=$m_{HH}$ [GeV]
 LogY=0
-YLabel=$\text{d}\sigma/\text{d}m_{HH}$ [a.u.]
+YLabel=$\text{d}\sigma/\text{d}m_{HH}$ [events/GeV]
 LegendXPos=0.55
 LegendYPos=0.71
 # XMin=0
@@ -90,22 +92,52 @@ UnderflowWidthFrac=0.001
 # RatioPlotLogY=1
 END PLOT
 
-BEGIN PLOT /MY_HHBBTT_ANALYSIS/.*n_Jet
-Title=Dibjet invariant mass spectrum ($\rightarrow m_H$)
-XLabel=Number of jets
-YLabel=[a.u.]
+BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_m_HH_normal
+Title=Di-Higgs invariant mass spectrum (equidistant bins)
+XLabel=$m_{HH}$ [GeV]
+LogY=0
+YLabel=$\text{d}\sigma/\text{d}m_{HH}$ [events/GeV]
 LegendXPos=0.55
 LegendYPos=0.71
+# XMin=0
+UnderflowWidthFrac=0.001
+# LegendAnchor=upper left
+# RatioPlot=1
+# RatioPlot1=1
+# RatioPlot1YMin=0
+# RatioPlot1YMax=10
+# RatioPlot1LogY=1
+# RatioPlotYMin=0
+# RatioPlotYMax=10
+# RatioPlotLogY=1
+END PLOT
+
+BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_n_Jet.*
+Title=Jet multiplicity
+XLabel=$N_\text{jet}$
+#Number of jets
+YLabel=$\text{d}\sigma/\text{d}N_\text{jet}$ [events]
+LegendXPos=0.55
+LegendYPos=0.71
+YLabelSep=-0.12
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_dR_tautau
+Title=Angular distance $\Delta R_{\tau\tau}$
+XLabel=$\Delta R_{\tau\tau}$
+YLabel=$\text{d}\sigma/\text{d}\Delta R_{\tau\tau}$ [events]
 LegendXPos=0.55
 LegendYPos=0.71
+YLabelSep=-0.13
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_dR_bb
+Title=Angular distance $\Delta R_{bb}$
+XLabel=$\Delta R_{bb}$
+YLabel=$\text{d}\sigma/\text{d}\Delta R_{bb}$ [events]
 LegendXPos=0.55
 LegendYPos=0.71
+YLabelSep=-0.13
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_MET
@@ -130,13 +162,29 @@ LegendXPos=0.05
 LegendYPos=0.58
 END PLOT
 
-BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_pT_HH
+BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_pT_H_lead
+Title=Transverse momentum of the leading Higgs Boson
+XLabel=$p^{T}_{H,\text{lead}}$ [GeV]
+YLabel=$\text{d}\sigma/\text{d}p^{T}_{H}$ [events/GeV]
+END PLOT
+
+BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_pT_H_sublead
+Title=Transverse momentum of the sub-leading Higgs Boson
+XLabel=$p^\text{T}_{H,\text{sub-lead}}$ [GeV]
+YLabel=$\text{d}\sigma/\text{d}p^\text{T}_{H}$ [events/GeV]
+END PLOT
+
+BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_pT_HH.*
+Title=Transverse momentum of the Di-Higgs system
+XLabel=$p^T_{HH}$ [GeV]
+YLabel=$\text{d}\sigma/\text{d}p^T_{HH}$ [events/GeV]
 LegendXPos=0.22
 LegendYPos=0.97
 # YMin=0.0000001
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_pT_HH_normal
+Title=Transverse momentum of the Di-Higgs system (equidistant bins)
 LegendXPos=0.0
 LegendYPos=0.58
 # YMin=0.000001
@@ -147,14 +195,56 @@ LegendXPos=0.1
 LegendYPos=0.58
 END PLOT
 
+BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_pT_Jet_lead
+Title=Leading jet transverse momentum
+XLabel=$p^T_\text{jet, lead}$ [GeV]
+YLabel=$\text{d}\sigma/\text{d}p^T_\text{jet}$ [events/GeV]
+END PLOT
+
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_pT_Jet_sublead
+Title=Sub-leading jet transverse momentum
+XLabel=$p^T_\text{jet, sub-lead}$ [GeV]
+YLabel=$\text{d}\sigma/\text{d}p^T_\text{jet}$ [events/GeV]
 LegendXPos=0.0
 LegendYPos=0.58
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_cos_theta_star
+Title=Di-Higgs decay orientation
+# Title=Orientation of the Di-Higgs decay
+XLabel=$|cos(\theta^*)|$
+YLabel=$\text{d}\sigma/\text{d}|\cos(\theta^*)|$ [events]
 LegendXPos=0.0
 LegendYPos=0.71
+YLabelSep=-0.13
+END PLOT
+
+BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_dR_HH
+Title=Angular distance $\Delta R_{HH}$
+XLabel=$\Delta R_{HH}$
+YLabel=$\text{d}\sigma/\text{d}\Delta R_{HH}$ [events]
+YLabelSep=-0.12
+END PLOT
+
+BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_dR_b1tau1
+Title=Angular distance of leading $b$ and $\tau$
+XLabel=$\Delta R_{b_\text{lead}\tau_\text{lead}}$
+YLabel=$\text{d}\sigma/\text{d}\Delta R$ [events]
+YLabelSep=-0.13
+END PLOT
+
+BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_dR_b2tau2
+Title=Angular distance of sub-leading $b$ and $\tau$
+XLabel=$\Delta R_{b_\text{sub-lead}\tau_\text{sub-lead}}$
+YLabel=$\text{d}\sigma/\text{d}\Delta R$ [events]
+YLabelSep=-0.13
+END PLOT
+
+BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_eta_HH
+Title=Pseudorapidity of the Di-Higgs system
+XLabel=$\eta_{HH}$
+YLabel=$\text{d}\sigma/\text{d}\eta_{HH}$ [events]
+YLabelSep=-0.12
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/corr.*
@@ -162,7 +252,7 @@ LogY=0
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/corr_pTHH_NJet
-Title=Correlation of $p^T_{HH}$ and $N_\mathrm{Jet}$
+Title=Correlation of $p^T_{HH}$ and $N_\mathrm{jet}$
 #": R ="
 XLabel=$p^T_{HH}$ [GeV]
 YLabel=Number of Jets
@@ -178,7 +268,7 @@ XMax=1600
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/corr_mHH_NJet
-Title=Correlation of $m_{HH}$ and $N_\mathrm{Jet}$
+Title=Correlation of $m_{HH}$ and $N_\mathrm{jet}$
 #": R ="
 XLabel=$m_{HH}$ [GeV]
 YLabel=Number of Jets

@@ -26,15 +26,15 @@ rivet-mkhtml MyOutput.yoda.gz
 
 ## extract and do reweighting: ##########################################
 plot_rivet_reweighting 1
-save_rivet_plots "Result of the reweighting for the 1st sample.\n  Same as the run above (earlyer this day), but histograms are scaled by Run 2 luminosity*crossSection/sumOfWeights" "3D reweighting form the paper [cgghh0p5]"
+save_rivet_plots "Test results from the additional m_HH reweighting" "Result: 3D reweighting form the paper + m_HH reweighting [cgghh0p5]"
 plot_rivet_reweighting 2
-save_rivet_plots "Result of the reweighting for the 2st sample.\n  Same as the run above (earlyer this day), but histograms are scaled by Run 2 luminosity*crossSection/sumOfWeights" "3D reweighting form the paper [cgghh1p0]"
+save_rivet_plots "Test results from the additional m_HH reweighting" "Result: 3D reweighting form the paper + m_HH reweighting [cgghh1p0]"
 plot_rivet_reweighting 3
-save_rivet_plots "Result of the reweighting for the 3st sample.\n  Same as the run above (earlyer this day), but histograms are scaled by Run 2 luminosity*crossSection/sumOfWeights" "3D reweighting form the paper [cgghhm0p5]"
+save_rivet_plots "Test results from the additional m_HH reweighting" "Result: 3D reweighting form the paper + m_HH reweighting [cgghhm0p5]"
 plot_rivet_reweighting 4
-save_rivet_plots "Result of the reweighting for the 4st sample.\n  Same as the run above (earlyer this day), but histograms are scaled by Run 2 luminosity*crossSection/sumOfWeights" "3D reweighting form the paper [ctthh0p5]"
+save_rivet_plots "Test results from the additional m_HH reweighting" "Result: 3D reweighting form the paper + m_HH reweighting [ctthh0p5]"
 plot_rivet_reweighting 5
-save_rivet_plots "Result of the reweighting for the 5st sample.\n  Same as the run above (earlyer this day), but histograms are scaled by Run 2 luminosity*crossSection/sumOfWeights" "3D reweighting form the paper [ctthh1p0]"
+save_rivet_plots "Test results from the additional m_HH reweighting" "Result: 3D reweighting form the paper + m_HH reweighting [ctthh1p0]"
 plot_rivet_reweighting 6
-save_rivet_plots "Result of the reweighting for the 6st sample.\n  Same as the run above (earlyer this day), but histograms are scaled by Run 2 luminosity*crossSection/sumOfWeights" "3D reweighting form the paper [ctthhm0p5]"
+save_rivet_plots "Test results from the additional m_HH reweighting" "Result: 3D reweighting form the paper + m_HH reweighting [ctthhm0p5]"
 

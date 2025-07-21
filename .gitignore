@@ -11,6 +11,7 @@ outputCutflow.txt
 _outputCutflow.txt
 !rivet_plots_saved/MY*ANALYSIS*/outputCutflow.txt
 *.so
+*__pycache__*
 trashbin/
 plotting_outputs/
 athena_output/

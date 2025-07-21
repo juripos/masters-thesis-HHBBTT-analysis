@@ -59,6 +59,7 @@ namespace Rivet {
     // Analysis Option REWEIGHTINGVARS: names of all histograms in the correct order that are used for the reweighting,
     //                                  "__" should be used as delimiter (e.g. 3D_EFT__m_HH__pT_HH)
     ///                                 @note 3D_EFT always needs to be first, if applied
+    ///                                       Options: 3D_EFT, m_HH, pT_HH, cos_theta_star, n_Jet
     strings _reweightingVariableNames;
     // Analysis Option IDNR: get the analyzed datasets identification number. 
     //                       Required for the output file naming: expect either "123456" or "123456_test"
@@ -86,11 +87,22 @@ namespace Rivet {
         std::exit(EXIT_FAILURE);
       }
 
+      // If reweighting should be performed, check first if the current dataset is the SM (which schould always be the one that is reweighted)
+      if (_reweighting && (_dataIdNr.substr(0, 6) != "600459")) {
+        std::cerr << YELLOW "Warning: " RESET "You tried to reweight a non SM sample." << std::endl;
+        std::cerr <<        "         "       "-> This will be ignored!" << std::endl;
+        _reweighting = false;
+      }
+
       // Open output files
       if (!_outputFileGeneral.is_open()) _outputFileGeneral.open("outputGeneral.txt");
       if (!_outputCutflow.is_open()) _outputCutflow.open("outputCutflow.txt");
       std::stringstream _fileName;
-      _fileName << "./plotting_outputs/plotting_output_" << _dataIdNr << ".csv";
+      _fileName << "./plotting_outputs/plotting_output_" << _dataIdNr;
+      if (_reweighting) {
+        _fileName << "_" << _reweightingNr;
+      }
+      _fileName << ".csv";
       if (!_outputCSV.is_open()) _outputCSV.open(_fileName.str());
       if (!(_outputFileGeneral.is_open() && _outputCutflow.is_open() && _outputCSV.is_open())) {
         std::cerr << YELLOW "Error: " RESET "One of the files 'outputGeneral.txt', 'outputCutflow.txt' or '" << _fileName.str() << "' could not be opened." << std::endl;
@@ -98,12 +110,6 @@ namespace Rivet {
       }
 
       // Open the reweighting input file, if applicable
-      // And check first if the current dataset is the SM (which schould always be the one that is reweighted)
-      if (_reweighting && (_dataIdNr.substr(0, 6) != "600459")) {
-        std::cerr << YELLOW "Warning: " RESET "You tried to reweight a non SM sample." << std::endl;
-        std::cerr <<        "         "       "-> This will be ignored!" << std::endl;
-        _reweighting = false;
-      }
       if (_reweighting) {
         // Extract all reweighting variables
         _reweightingVariableNames = splitString(_reweightingVariablesInput, "__");
@@ -402,6 +408,7 @@ namespace Rivet {
         m_bb = mom_bb.mass();
       }
 
+      // Fourmomentum of the Di-Higgs system
       FourMomentum mom_HH = mom_bb + mom_tautau;
       const double m_HH = mom_HH.mass();
       const double pT_HH = mom_HH.pt();
