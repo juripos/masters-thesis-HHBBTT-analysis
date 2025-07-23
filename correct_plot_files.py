@@ -1,6 +1,6 @@
 import re
 import subprocess
-import numpy as np  ## double marked linse have been changed, w.r.t. correct_plot_files.py
+import numpy as np
 from chi2utils import *
 
 histo_names = ["e_m_bb","e_m_tautau","e_m_HH","e_pT_HH","e_pT_H_lead","e_pT_H_sublead","e_n_Jet","e_dR_HH",
@@ -13,13 +13,14 @@ correction_2DPlots_filename_wrong   = "./correcting_plots/2DPlots_wrong_pattern.
 correction_2DCorrelationPlot_filename_correct = "./correcting_plots/2DCorrelationPlot_correct_pattern.txt"
 correction_2DCorrelationPlot_filename_wrong   = "./correcting_plots/2DCorrelationPlot_wrong_pattern.txt"
 
-print("- ' [TRUEBH=TRUE]' im 'legende'-Block werden gelöscht,\n- 2D Plots werden korrigiert,\n- der Ankerpunkt von um 45° rotierten labels wird korrigiert\n... und die Dateien werden aktualisiert:\n")
+print("- ' [TRUEBH=TRUE]' im 'legende'-Block werden gelöscht,\n- 2D Plots werden korrigiert,\n- der Ankerpunkt von um 45° " \
+      "rotierten labels wird korrigiert,\n- Chi2 lables werden korrigiert, falls vorhanden\n... und die Dateien werden aktualisiert:\n")
 
 # for executing the python files in parallel after modifying the labels
 processes = []
 for histo_name in histo_names:
     dateiname = "rivet_plots/MY_HHBBTT_ANALYSIS/" + histo_name + ".py"
-    dateiname__data = "rivet_plots/MY_HHBBTT_ANALYSIS/" + histo_name + "__data.py"  ##
+    dateiname__data = "rivet_plots/MY_HHBBTT_ANALYSIS/" + histo_name + "__data.py"
 
     # Histogram plot datei einlesen
     with open(dateiname, "r") as f:
@@ -61,20 +62,20 @@ for histo_name in histo_names:
         # Ersetze alle alten Bausteine durch den neuen
         text = text.replace(block, new_block)
 
-    # Check if chi2 annotation exists:  ##
-    pattern_chi2 = r', \$\\chi\^2=.*?\$'  ##
-    match_chi2 = re.search(pattern_chi2, text)  ##
-    if match_chi2:  ##
+    # Check if chi2 annotation exists:
+    pattern_chi2 = r', \$\\chi\^2=.*?\$'
+    match_chi2 = re.search(pattern_chi2, text)
+    if match_chi2:
         # Speicher den block
-        block_chi2 = match_chi2.group(0)  ##
+        block_chi2 = match_chi2.group(0)
 
-        # Berechne chi2 neu  ##
-        # Histogram yvals und yerrs einlesen um chi2 berechnen zu können  ##
-        yvals_dict, yerrs_dict = import_data_and_err_dicts(dateiname__data)  ##
+        # Berechne chi2 neu
+        # Histogram yvals und yerrs einlesen um chi2 berechnen zu können
+        yvals_dict, yerrs_dict = import_data_and_err_dicts(dateiname__data)
 
-        # Sammle die Daten und Fehler arrays:  ##
-        values_and_errors = []  ##
-        for key in yvals_dict.keys():  ##
+        # Sammle die Daten und Fehler arrays:
+        values_and_errors = []
+        for key in yvals_dict.keys():
 
             # check first if the errors are symmetric
             if not (np.array(yerrs_dict[key])[0] == np.array(yerrs_dict[key])[1]).all():
@@ -83,27 +84,25 @@ for histo_name in histo_names:
             values_and_errors.append(np.array(yvals_dict[key]))
             values_and_errors.append(np.array(yerrs_dict[key][0]))
         
-        try:  ##
+        try:
             chi2_red = my_chi2(*values_and_errors)
-        except TypeError as err:  ##
+        except TypeError as err:
             print(err)
             print("Too many graphs in the histogram, the chi2 correction was skipped.")
         else:
-            # pattern = r', \$\\chi\^2=.*?\$'  ##
-            pattern_annotation = r'\\\\fontsize{10pt}{10pt}\\\\selectfont \$\\sqrt{s}\$ = .*? TeV, .*? fb\$\^{-1}\$'  ##
-            match_annotation = re.search(pattern_annotation, text)  ##
+            pattern_annotation = r'\\\\fontsize{10pt}{10pt}\\\\selectfont \$\\sqrt{s}\$ = .*? TeV, .*? fb\$\^{-1}\$'
+            match_annotation = re.search(pattern_annotation, text)
             if match_annotation:
                 block_annotation = match_annotation.group(0)
-                print("success : ", block_annotation)
 
                 # Ersetelle den neuen Baustein
-                new_block_annotation = block_annotation + "\\n$\\chi^2_\\mathrm{red} = " + "{:.2f}$".format(chi2_red)
-                print("newblock: ",new_block_annotation)
+                new_block_annotation = block_annotation + "\\n$\\chi^2/\\mathrm{ndf} = " + "{:.2f}$".format(chi2_red)
 
-                text = text.replace(block_chi2, "")
-                text = text.replace(block_annotation, new_block_annotation)
+                text = text.replace(block_chi2, "")  # remove the old and broken chi2 label
+                text = text.replace(block_annotation, new_block_annotation)  # add the new chi2 annotation to the ATLAS logo text
+                text = text.replace('ax.text(0.63, 0.81', 'ax.text(0.63, 0.74')  # adjust the ATLAS logo location to the new amount of text
             else:
-                text = text.replace(block_chi2, ", $\\chi^2_\\mathrm{red} = " + "{:.2f}$".format(chi2_red))
+                text = text.replace(block_chi2, ", $\\chi^2/\\mathrm{ndf} = " + "{:.2f}$".format(chi2_red))
 
 
     # Überschreibe die originaldatei mit dem modifizierten Text
