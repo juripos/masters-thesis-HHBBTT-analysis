@@ -1349,6 +1349,61 @@
   Test results from the additional m_HH reweighting
 </pre></p>
 
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-07-18/index.html" style="text-decoration:none;">Validation of the newly generated samples [2]</a></h2>
+<a  href='MY_HHBBTT_ANALYSIS_2025-07-18/e_m_HH.pdf' ><img src='MY_HHBBTT_ANALYSIS_2025-07-18/e_m_HH.png' alt='e_m_HH' style='height:200px; float:right; margin-top:-55px; margin-left:15px;'/></a>
+<p></p>
+<p id="timestamp">Generated at Friday, 18. July 2025 03:14PM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_602748_ctthh1p0_TTT.yoda.gz:Title=602748_ctthh1p0:LineColor=#ffa90d MyOutput_HHBBTT_MCGen_TTT_test.yoda.gz:Title=MCGen_test:LineColor=#3f90da
+</pre></p><p id=command>Description: <pre>
+  Yellow: the usual ctthh1.0 sample
+  Blue the self generated sample, with about 1/4 of the statistics from the yellow
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-07-21/index.html" style="text-decoration:none;">3D Reweighting [cgghh0p5]</a></h2>
+<a  href='MY_HHBBTT_ANALYSIS_2025-07-21/e_m_HH.pdf' ><img src='MY_HHBBTT_ANALYSIS_2025-07-21/e_m_HH.png' alt='e_m_HH' style='height:200px; float:right; margin-top:-55px; margin-left:15px;'/></a>
+<p></p>
+<p id="timestamp">Generated at Monday, 21. July 2025 01:04PM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_600459_cHHH01d0_TTT_602744.yoda.gz:Title=SM_rw_cgghh0p5:LineColor=#3f90da MyOutput_HHBBTT_602744_cgghh0p5_TTT.yoda.gz:Title=cgghh0p5:LineColor=#ffa90d
+</pre></p><p id=command>Description: <pre>
+  3D reweighting from the paper
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-07-21_1/index.html" style="text-decoration:none;">3D Reweighting [cgghh1p0]</a></h2>
+<a  href='MY_HHBBTT_ANALYSIS_2025-07-21_1/e_m_HH.pdf' ><img src='MY_HHBBTT_ANALYSIS_2025-07-21_1/e_m_HH.png' alt='e_m_HH' style='height:200px; float:right; margin-top:-55px; margin-left:15px;'/></a>
+<p></p>
+<p id="timestamp">Generated at Monday, 21. July 2025 01:31PM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_600459_cHHH01d0_TTT_602745.yoda.gz:Title=SM_rw_cgghh1p0:LineColor=#3f90da MyOutput_HHBBTT_602745_cgghh1p0_TTT.yoda.gz:Title=cgghh1p0:LineColor=#ffa90d
+</pre></p><p id=command>Description: <pre>
+  3D reweighting from the paper
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-07-21_2/index.html" style="text-decoration:none;">3D Reweighting [cgghhm0p5]</a></h2>
+<a  href='MY_HHBBTT_ANALYSIS_2025-07-21_2/e_m_HH.pdf' ><img src='MY_HHBBTT_ANALYSIS_2025-07-21_2/e_m_HH.png' alt='e_m_HH' style='height:200px; float:right; margin-top:-55px; margin-left:15px;'/></a>
+<p></p>
+<p id="timestamp">Generated at Monday, 21. July 2025 01:31PM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_600459_cHHH01d0_TTT_602746.yoda.gz:Title=SM_rw_cgghhm0p5:LineColor=#3f90da MyOutput_HHBBTT_602746_cgghhm0p5_TTT.yoda.gz:Title=cgghhm0p5:LineColor=#ffa90d
+</pre></p><p id=command>Description: <pre>
+  3D reweighting from the paper
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-07-21_3/index.html" style="text-decoration:none;">3D Reweighting [ctthh0p5]</a></h2>
+<a  href='MY_HHBBTT_ANALYSIS_2025-07-21_3/e_m_HH.pdf' ><img src='MY_HHBBTT_ANALYSIS_2025-07-21_3/e_m_HH.png' alt='e_m_HH' style='height:200px; float:right; margin-top:-55px; margin-left:15px;'/></a>
+<p></p>
+<p id="timestamp">Generated at Monday, 21. July 2025 01:31PM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_600459_cHHH01d0_TTT_602747.yoda.gz:Title=SM_rw_ctthh0p5:LineColor=#3f90da MyOutput_HHBBTT_602747_ctthh0p5_TTT.yoda.gz:Title=ctthh0p5:LineColor=#ffa90d
+</pre></p><p id=command>Description: <pre>
+  3D reweighting from the paper
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-07-21_4/index.html" style="text-decoration:none;">3D Reweighting [ctthh1p0]</a></h2>
+<a  href='MY_HHBBTT_ANALYSIS_2025-07-21_4/e_m_HH.pdf' ><img src='MY_HHBBTT_ANALYSIS_2025-07-21_4/e_m_HH.png' alt='e_m_HH' style='height:200px; float:right; margin-top:-55px; margin-left:15px;'/></a>
+<p></p>
+<p id="timestamp">Generated at Monday, 21. July 2025 01:32PM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_600459_cHHH01d0_TTT_602748.yoda.gz:Title=SM_rw_ctthh1p0:LineColor=#3f90da MyOutput_HHBBTT_602748_ctthh1p0_TTT.yoda.gz:Title=ctthh1p0:LineColor=#ffa90d
+</pre></p><p id=command>Description: <pre>
+  3D reweighting from the paper
+</pre></p>
+
 <p></p>
 <footer>
 </footer>

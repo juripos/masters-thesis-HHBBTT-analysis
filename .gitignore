@@ -9,7 +9,7 @@ outputGeneral*
 hostnamelookup.tmp
 outputCutflow.txt
 _outputCutflow.txt
-!rivet_plots_saved/MY*ANALYSIS*/outputCutflow.txt
+# !rivet_plots_saved/MY*ANALYSIS*/outputCutflow.txt
 *.so
 *__pycache__*
 trashbin/
@@ -21,13 +21,55 @@ rivet_plots/
 rivet_plots_old/
 rivet_plots_export/
 # rivet_plots_saved/index.html.bak
-rivet_plots_saved/MY*ANALYSIS*/*.pdf
+
+# Ignore everything in these directories
 rivet_plots_saved/MY_HHBBTT_ANALYSIS*
-rivet_plots_saved/MY_HHBBTT_ANALYSIS_2025-04*
-rivet_plots_saved/MY_HHBBTT_ANALYSIS_2025-02*
-rivet_plots_saved/MY_HHBBTT_ANALYSIS_2025-01*
-rivet_plots_saved/MY_HHBBTT_ANALYSIS_2025-05-08*
 rivet_plots_saved/MY_TRUEHH_ANALYSIS_2025-04-04
-# rivet_plots_saved/MY*ANALYSIS*/*.py
-# rivet_plots_saved/MY*ANALYSIS*/*.png
-# rivet_plots_saved/MY*ANALYSIS*/*.txt
+
+# # Un-ignore directories from July 21st onwards
+# # !rivet_plots_saved/
+# !rivet_plots_saved/MY_HHBBTT_ANALYSIS_2025-07-21*/
+# !rivet_plots_saved/MY_HHBBTT_ANALYSIS_2025-07-21_*/
+# !rivet_plots_saved/MY_HHBBTT_ANALYSIS_2025-0[8-9]*/
+# !rivet_plots_saved/MY_HHBBTT_ANALYSIS_2025-1[0-2]*/
+
+# # Un-ignore specific file types for July 21st
+# rivet_plots_saved/MY_HHBBTT_ANALYSIS_2025-07-21*/*.pdf
+# rivet_plots_saved/MY_HHBBTT_ANALYSIS_2025-07-21*/*.py
+# rivet_plots_saved/MY_HHBBTT_ANALYSIS_2025-07-21*/*.png
+# !rivet_plots_saved/MY_HHBBTT_ANALYSIS_2025-07-21*/e_*.pdf
+# !rivet_plots_saved/MY_HHBBTT_ANALYSIS_2025-07-21*/e_*.py
+# !rivet_plots_saved/MY_HHBBTT_ANALYSIS_2025-07-21*/corr*.pdf
+# !rivet_plots_saved/MY_HHBBTT_ANALYSIS_2025-07-21*/corr*.py
+# !rivet_plots_saved/MY_HHBBTT_ANALYSIS_2025-07-21*/Bjets*.py
+# !rivet_plots_saved/MY_HHBBTT_ANALYSIS_2025-07-21*/Bjets*.pdf
+# !rivet_plots_saved/MY_HHBBTT_ANALYSIS_2025-07-21*/Taus*.py
+# !rivet_plots_saved/MY_HHBBTT_ANALYSIS_2025-07-21*/Taus*.pdf
+
+# # Un-ignore specific file types for August onwards
+# rivet_plots_saved/MY_HHBBTT_ANALYSIS_2025-0[8-9]*/*.pdf
+# rivet_plots_saved/MY_HHBBTT_ANALYSIS_2025-0[8-9]*/*.py
+# rivet_plots_saved/MY_HHBBTT_ANALYSIS_2025-0[8-9]*/*.png
+# !rivet_plots_saved/MY_HHBBTT_ANALYSIS_2025-0[8-9]*/e_*.pdf
+# !rivet_plots_saved/MY_HHBBTT_ANALYSIS_2025-0[8-9]*/e_*.py
+# !rivet_plots_saved/MY_HHBBTT_ANALYSIS_2025-0[8-9]*/corr*.pdf
+# !rivet_plots_saved/MY_HHBBTT_ANALYSIS_2025-0[8-9]*/corr*.py
+# !rivet_plots_saved/MY_HHBBTT_ANALYSIS_2025-0[8-9]*/Bjets*.py
+# !rivet_plots_saved/MY_HHBBTT_ANALYSIS_2025-0[8-9]*/Bjets*.pdf
+# !rivet_plots_saved/MY_HHBBTT_ANALYSIS_2025-0[8-9]*/Taus*.py
+# !rivet_plots_saved/MY_HHBBTT_ANALYSIS_2025-0[8-9]*/Taus*.pdf
+# !rivet_plots_saved/MY_HHBBTT_ANALYSIS_2025-0[8-9]*/*.html
+
+# rivet_plots_saved/MY_HHBBTT_ANALYSIS_2025-1[0-2]*/*.pdf
+# rivet_plots_saved/MY_HHBBTT_ANALYSIS_2025-1[0-2]*/*.py
+# rivet_plots_saved/MY_HHBBTT_ANALYSIS_2025-1[0-2]*/*.png
+# !rivet_plots_saved/MY_HHBBTT_ANALYSIS_2025-1[0-2]*/e_*.pdf
+# !rivet_plots_saved/MY_HHBBTT_ANALYSIS_2025-1[0-2]*/e_*.py
+# !rivet_plots_saved/MY_HHBBTT_ANALYSIS_2025-1[0-2]*/corr*.pdf
+# !rivet_plots_saved/MY_HHBBTT_ANALYSIS_2025-1[0-2]*/corr*.py
+# !rivet_plots_saved/MY_HHBBTT_ANALYSIS_2025-1[0-2]*/Bjets*.py
+# !rivet_plots_saved/MY_HHBBTT_ANALYSIS_2025-1[0-2]*/Bjets*.pdf
+# !rivet_plots_saved/MY_HHBBTT_ANALYSIS_2025-1[0-2]*/Taus*.py
+# !rivet_plots_saved/MY_HHBBTT_ANALYSIS_2025-1[0-2]*/Taus*.pdf
+# !rivet_plots_saved/MY_HHBBTT_ANALYSIS_2025-1[0-2]*/*.html
+
