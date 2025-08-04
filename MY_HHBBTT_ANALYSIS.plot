@@ -228,14 +228,14 @@ END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_dR_b1tau1
 Title=Angular distance of leading $b$ and $\tau$
-XLabel=$\Delta R_{b_\text{lead}\tau_\text{lead}}$
+XLabel=$\Delta R({b_\text{lead},\tau_\text{lead}})$
 YLabel=$\text{d}\sigma/\text{d}\Delta R$ [events]
 YLabelSep=-0.13
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_dR_b2tau2
 Title=Angular distance of sub-leading $b$ and $\tau$
-XLabel=$\Delta R_{b_\text{sub-lead}\tau_\text{sub-lead}}$
+XLabel=$\Delta R({b_\text{sub-lead},\tau_\text{sub-lead}})$
 YLabel=$\text{d}\sigma/\text{d}\Delta R$ [events]
 YLabelSep=-0.13
 END PLOT
