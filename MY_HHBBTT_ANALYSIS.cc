@@ -192,10 +192,10 @@ namespace Rivet {
       /// see also: YODA Repository (release-2-0-x) /data/texmf/tex/latex/SIunits/SIunits.sty
       ///       or: YODA Repository (release-2-0-x) /data/texmf/tex/latex/sfmath/sfmath.sty
       /// possible solution: replace all '\mathrm' in the Histogram.py files by '\text'
-      const strings cfnames_Taus = {"Taus and Jets", "Higgs as parent", "Basic cuts (JHEP07(2023)040)", "bb$\\tau\\tau$", "110 GeV $\\leq m_{\\tau\\tau} \\leq 140$ GeV"};
-      const strings cfnames_Bjets_trueH = {"Taus and Jets", "Bjets", "Basic cuts (JHEP07(2023)040)", "bb$\\tau\\tau$", "110 GeV $\\leq m_\\text{bb} \\leq 140$ GeV"};  // "Higgs Boson from Bjet",
-      const strings cfnames_Bjets = {"Taus and Jets", "Bjets", "Basic cuts (JHEP07(2023)040)", "bb$\\tau\\tau$", "110 GeV $\\leq m_\\text{bb} \\leq 140$ GeV"};
-      book(_cutflows, cfheaders, {cfnames_Taus, _trueHFromBjet ? cfnames_Bjets_trueH : cfnames_Bjets});
+      const strings cfnames_Taus = {"Taus and Jets", "Higgs as parent", "bb$\\tau\\tau$", "Basic cuts (JHEP07(2023)040)", "110 GeV $\\leq m_{\\tau\\tau} \\leq 140$ GeV"};
+      // const strings cfnames_Bjets_trueH = {"Taus and Jets", "Bjets", "bb$\\tau\\tau$", "Basic cuts (JHEP07(2023)040)", "110 GeV $\\leq m_\\text{bb} \\leq 140$ GeV"};  // "Higgs Boson from Bjet",
+      const strings cfnames_Bjets = {"Taus and Jets", "Bjets", "bb$\\tau\\tau$", "Basic cuts (JHEP07(2023)040)", "110 GeV $\\leq m_\\text{bb} \\leq 140$ GeV"};
+      book(_cutflows, cfheaders, {cfnames_Taus, cfnames_Bjets});  // _trueHFromBjet ? cfnames_Bjets_trueH : cfnames_Bjets
 
       // Book histograms
       book(_h["m_tautau"],         "m_tautau",  60,  _includeInvisibles ? 115. : 0., _includeInvisibles ? 135. : 250);
@@ -267,6 +267,7 @@ namespace Rivet {
       
       // Retrieve taus, sorted by pT
       Particles taus = apply<TauFinder>(event, "Taus").particlesByPt();
+
       
       /// @todo why does the following always return false?
       // if (_cutflows->groupfillnext((taus.size()>0 && jets.size()>0))) vetoEvent;  // "Taus and Jets",
@@ -280,8 +281,9 @@ namespace Rivet {
         std::cerr << YELLOW "Warning: " RESET "somethinng vetoed 0" << std::endl;
         vetoEvent;
       };
+
       
-      // Filter for the the correct taus descending from a Higgs
+      // Filter for the correct taus that are descending from a Higgs Boson
       Particles taus_filtered;
       for (const Particle& tau : taus) {
         if (hasHiggsParent(tau)) {
@@ -291,7 +293,7 @@ namespace Rivet {
       // Replace taus with taus_filtered
       taus = taus_filtered;
       
-      // Retreive and dress visible or invisible taus based on the Analysis Option INVISIBLES
+      // Calculate the momentum and dress visible or invisible taus based on the Analysis Option INVISIBLES
       for (Particle& tau : taus) {
         FourMomentum correct_tau_momentum;
         // Sum up the momentum of all descendants
@@ -306,24 +308,15 @@ namespace Rivet {
         correct_tau_momentum += totalRadiatedPhotonMomentum(tau);
         tau.setMomentum(correct_tau_momentum);
       }
-      
       _cutflows->fillnext("Taus",taus.size()>1);  // "Higgs as parent"
+
       
       // Find bjets:
       // Select jets ghost-associated to B-hadrons with a certain fiducial selection
       /// @note other analyses often apply cuts here (e.g. Cuts::abseta < 2.5)
       Jets bjets = select(jets, hasBTag());
       _cutflows->fillnext("Bjets");  // , bjets.size()>1  // "Bjets"
-
       Jets no_bjets = select(jets, !hasBTag());
-      _outputFileGeneral << "check number of jets: " << jets.size() << " = " << bjets.size()+no_bjets.size() << " ?" << std::endl;
-      
-      // Apply basic cuts on taus and bjets:
-      /// @todo Double check the cuts w.r.t. to the paper JHEP07(2023)040. Make it an Analysis Option
-      // bjets = select(bjets, (Cuts::pT > 20*GeV && Cuts::abseta < 2.5) || (Cuts::pT > 30*GeV && Cuts::abseta > 2.5 && Cuts::abseta < 4.5));
-      // taus = select(taus, Cuts::pT > 20*GeV && Cuts::abseta < 2.5 && !(Cuts::abseta > 1.37 && Cuts::abseta < 1.52));
-      _cutflows->fillnext("Taus", taus.size()>1);  // "Basic cuts (JHEP07(2023)040)"
-      _cutflows->fillnext("Bjets");  // , bjets.size()>1  // "Basic cuts (JHEP07(2023)040)"
       
       // Retreive the true Higgs from the bjets based on the Analysis Option TRUEBH
       // And discard all events with too little bjets or #taus != 2 or where retreiving the true Higgs failed
@@ -350,40 +343,48 @@ namespace Rivet {
           vetoEvent;
         }
         
-        if (!_cutflows->fillnext("Taus",(taus.size() == 2) && isHiggs(higgs_from_bjets))) {
+      }
+      
+      
+      // Apply basic cuts on taus and bjets:
+      /// @todo Double check the cuts w.r.t. to the paper JHEP07(2023)040. Make it an Analysis Option
+      if (_trueHFromBjet) {
+        // if (_analysisCuts && (higgs_from_bjets.pT() > 20*GeV && higgs_from_bjets.abseta() < 2.5) || (higgs_from_bjets.pT() > 30*GeV && higgs_from_bjets.abseta() > 2.5 && higgs_from_bjets.abseta() < 4.5)) {
+        //   vetoEvent;
+        // }
+        if (!_cutflows->fillnext("Taus",(taus.size() == 2))) {
           std::cerr << YELLOW "WARNING:" RESET " an event is vetoed because of the Taus cutflow. Event: " << _rawEventCount << ", Sample: " << _dataIdNr << std::endl;
           vetoEvent;
         };  // "bb$\\tau\\tau$"
-        if (!_cutflows->fillnext("Bjets",(taus.size() == 2) && isHiggs(higgs_from_bjets))) {
+        if (!_cutflows->fillnext("Bjets",(taus.size() == 2))) {
           std::cerr << YELLOW "WARNING:" RESET " an event is vetoed because of the Bjets cutflow. Event: " << _rawEventCount << ", Sample: " << _dataIdNr << std::endl;
           vetoEvent;
         };  // "bb$\\tau\\tau$"
-      }
-      else {
+      } else {
         if (!_cutflows->groupfillnext((taus.size() == 2) && (bjets.size() >= 2))) {
           std::cerr << YELLOW "WARNING:" RESET " groupfillnext has been vetoed. Event: " << _rawEventCount << ", Sample: " << _dataIdNr << std::endl;
           vetoEvent;
         };  // "bb$\\tau\\tau$"
       }
-      
-      
-      // Calculate all physical quantities that will be used for filling the histograms, and collect them in a list (for the reweighting):
-      std::map<const std::string, const double> _reweightingPhysicalQuantities;
+      // if (_analysisCuts) {
+      //   bjets = select(bjets, (Cuts::pT > 20*GeV && Cuts::abseta < 2.5) || (Cuts::pT > 30*GeV && Cuts::abseta > 2.5 && Cuts::abseta < 4.5));
+      //   taus = select(taus, Cuts::pT > 20*GeV && Cuts::abseta < 2.5 && !(Cuts::abseta > 1.37 && Cuts::abseta < 1.52));
+      // }
+      _cutflows->fillnext("Taus", taus.size()>1);  // "Basic cuts (JHEP07(2023)040)"
+      _cutflows->fillnext("Bjets");  // , bjets.size()>1  // "Basic cuts (JHEP07(2023)040)"
+
       
       // Single tau momenta, sorted by pT
       FourMomenta tau_momenta = {taus[0].mom(), taus[1].mom()};
       tau_momenta = sortByPt(tau_momenta);
-      // Ditau momentum
       FourMomentum mom_tautau = tau_momenta[0] + tau_momenta[1];
-      // Ditau invariant mass
       const double m_tautau = mom_tautau.mass();
       
       // Single b momenta, sorted by pT
       FourMomenta b_momenta;
-      // Dibjet momentum
       FourMomentum mom_bb;
-      // Dibjet invariant mass
-      double m_bb = 0.; // Default value of 0. needed for set_best_mass() function
+      double m_bb = 0.;
+      // The Default value of 0. needed for set_best_mass() function
       
       if (!_trueHFromBjet) {
         /// @note Two options for calculating the bjet mass, toggle comment for switching between them
@@ -432,34 +433,33 @@ namespace Rivet {
 
       // LorentzTransform boost_to_HH_frame = LorentzTransform::mkFrameTransformFromBeta(mom_HH.betaVec());
       LorentzTransform boost_to_HH_COM = LorentzTransform::mkFrameTransform(mom_HH);
-      FourMomentum beam_direction = beams().first.mom();
-      FourMomentum beam_antidirection = beams().second.mom();
+      // FourMomentum beam_direction = beams().first.mom();
+      // FourMomentum beam_antidirection = beams().second.mom();
       FourMomentum mom_bb_HH_COM = boost_to_HH_COM.transform(mom_bb);
-      FourMomentum mom_tautau_HH_COM = boost_to_HH_COM.transform(mom_tautau);
+      // FourMomentum mom_tautau_HH_COM = boost_to_HH_COM.transform(mom_tautau);
       FourVector z_dir(0,0,0,1);
-      FourVector z_light(1,0,0,1);
-      FourVector z_antidir(0,0,0,-1);
-      FourMomentum beam_direction_HH_COM = boost_to_HH_COM.transform(beam_direction);
-      FourMomentum beam_antidirection_HH_COM = boost_to_HH_COM.transform(beam_antidirection);
+      // FourVector z_light(1,0,0,1);
+      // FourVector z_antidir(0,0,0,-1);
+      // FourMomentum beam_direction_HH_COM = boost_to_HH_COM.transform(beam_direction);
+      // FourMomentum beam_antidirection_HH_COM = boost_to_HH_COM.transform(beam_antidirection);
       FourVector z_dir_HH_COM = boost_to_HH_COM.transform(z_dir);
-      FourVector z_light_HH_COM = boost_to_HH_COM.transform(z_light);
-      FourVector z_antidir_HH_COM = boost_to_HH_COM.transform(z_antidir);
-      // const double theta_star = std::min(angle(z_dir_HH_COM, mom_bb_HH_COM), angle(z_antidir_HH_COM, mom_bb_HH_COM));  // old
+      // FourVector z_light_HH_COM = boost_to_HH_COM.transform(z_light);
+      // FourVector z_antidir_HH_COM = boost_to_HH_COM.transform(z_antidir);
       const double theta_star = angle(z_dir_HH_COM, mom_bb_HH_COM);
-      _outputFileGeneral << "check calculation of minimal angle: "<< angle(z_dir_HH_COM, mom_bb_HH_COM) << theta_star << std::endl;
-      const double cos_theta_star = std::abs(cos(theta_star));  // new
-      _outputFileGeneral << "some four vectors: " << "mom_HH " << mom_HH << " mom_HH contracted: " << std::sqrt(mom_HH.contract(mom_HH)) << std::endl;
-      _outputFileGeneral << "mom_bb " << mom_bb << " mom_bb contr.:" << std::sqrt(mom_bb.contract(mom_bb)) << " mom_bb_HH_COM " << mom_bb_HH_COM << " mom_bb_HH_COM contr.:" << std::sqrt(mom_bb_HH_COM.contract(mom_bb_HH_COM)) << std::endl;
-      _outputFileGeneral << "z_dir " << z_dir << " z_dir contr.:" << std::setprecision(10) << -std::sqrt(std::abs(z_dir.contract(z_dir))) << " z_dir_HH_COM " << z_dir_HH_COM << " z_dir_HH_COM contr.:" << -std::sqrt(std::abs(z_dir_HH_COM.contract(z_dir_HH_COM))) << std::endl;
-      _outputFileGeneral << "beam_direction " << beam_direction << " beam_direction contr.:" << std::sqrt(beam_direction.contract(beam_direction)) << std::endl << " beam_direction_HH_COM " << beam_direction_HH_COM << " beam_direction_HH_COM contr.:" << std::sqrt(beam_direction_HH_COM.contract(beam_direction_HH_COM)) << std::endl;
-      _outputFileGeneral << "beam_antidirection " << beam_antidirection << " beam_antidirection contr.:" << std::sqrt(beam_antidirection.contract(beam_antidirection)) << std::endl << " beam_antidirection_HH_COM " << beam_antidirection_HH_COM << " beam_antidirection_HH_COM contr.:" << std::sqrt(beam_antidirection_HH_COM.contract(beam_antidirection_HH_COM)) << std::endl;
-      _outputFileGeneral << "check negative sqrt value: " << std::sqrt(-1) << " = -nan ?" << std::endl;
-      _outputFileGeneral << "check angle between light in direction of z-axis (1,0,0,1) and the z-axis (0,0,0,1) before: " << angle(z_light,z_dir) << " and after the boost: " << angle(z_light_HH_COM,z_dir_HH_COM) << std::endl;
-      _outputFileGeneral << "check if the angles are equal (w.r.t. beam direction): (H1, beam_dir_pos): " << angle(beam_direction_HH_COM, mom_bb_HH_COM) << " (H2, beam_dir_neg): " << angle(beam_antidirection_HH_COM, mom_tautau_HH_COM) << std::endl;
-      _outputFileGeneral << "check if the average angle (w.r.t. beam direction): ((H1, beam_dir_pos)+(H2, beam_dir_neg))/2: " << (angle(beam_direction_HH_COM, mom_bb_HH_COM)+angle(beam_antidirection_HH_COM, mom_tautau_HH_COM))/2 << std::endl;
-      _outputFileGeneral << "check if the angles are equal (w.r.t. z direction): (H1, z_dir_pos): " << angle(z_dir_HH_COM, mom_bb_HH_COM) << " (H1, z_dir_neg): " << angle(z_antidir_HH_COM, mom_tautau_HH_COM) << std::endl;
-      _outputFileGeneral << "check beam direction symmetry: " << angle(beam_direction, z_dir) << " " << angle(beam_antidirection, z_antidir) << std::endl;
-      _outputFileGeneral << "check beam direction symmetry in HH_COM: " << angle(beam_direction_HH_COM, z_dir_HH_COM) << " " << angle(beam_antidirection_HH_COM, z_antidir_HH_COM) << std::endl;
+      // _outputFileGeneral << "check calculation of minimal angle: "<< angle(z_dir_HH_COM, mom_bb_HH_COM) << theta_star << std::endl;
+      const double cos_theta_star = std::abs(cos(theta_star));
+      // _outputFileGeneral << "some four vectors: " << "mom_HH " << mom_HH << " mom_HH contracted: " << std::sqrt(mom_HH.contract(mom_HH)) << std::endl;
+      // _outputFileGeneral << "mom_bb " << mom_bb << " mom_bb contr.:" << std::sqrt(mom_bb.contract(mom_bb)) << " mom_bb_HH_COM " << mom_bb_HH_COM << " mom_bb_HH_COM contr.:" << std::sqrt(mom_bb_HH_COM.contract(mom_bb_HH_COM)) << std::endl;
+      // _outputFileGeneral << "z_dir " << z_dir << " z_dir contr.:" << std::setprecision(10) << -std::sqrt(std::abs(z_dir.contract(z_dir))) << " z_dir_HH_COM " << z_dir_HH_COM << " z_dir_HH_COM contr.:" << -std::sqrt(std::abs(z_dir_HH_COM.contract(z_dir_HH_COM))) << std::endl;
+      // _outputFileGeneral << "beam_direction " << beam_direction << " beam_direction contr.:" << std::sqrt(beam_direction.contract(beam_direction)) << std::endl << " beam_direction_HH_COM " << beam_direction_HH_COM << " beam_direction_HH_COM contr.:" << std::sqrt(beam_direction_HH_COM.contract(beam_direction_HH_COM)) << std::endl;
+      // _outputFileGeneral << "beam_antidirection " << beam_antidirection << " beam_antidirection contr.:" << std::sqrt(beam_antidirection.contract(beam_antidirection)) << std::endl << " beam_antidirection_HH_COM " << beam_antidirection_HH_COM << " beam_antidirection_HH_COM contr.:" << std::sqrt(beam_antidirection_HH_COM.contract(beam_antidirection_HH_COM)) << std::endl;
+      // _outputFileGeneral << "check negative sqrt value: " << std::sqrt(-1) << " = -nan ?" << std::endl;
+      // _outputFileGeneral << "check angle between light in direction of z-axis (1,0,0,1) and the z-axis (0,0,0,1) before: " << angle(z_light,z_dir) << " and after the boost: " << angle(z_light_HH_COM,z_dir_HH_COM) << std::endl;
+      // _outputFileGeneral << "check if the angles are equal (w.r.t. beam direction): (H1, beam_dir_pos): " << angle(beam_direction_HH_COM, mom_bb_HH_COM) << " (H2, beam_dir_neg): " << angle(beam_antidirection_HH_COM, mom_tautau_HH_COM) << std::endl;
+      // _outputFileGeneral << "check if the average angle (w.r.t. beam direction): ((H1, beam_dir_pos)+(H2, beam_dir_neg))/2: " << (angle(beam_direction_HH_COM, mom_bb_HH_COM)+angle(beam_antidirection_HH_COM, mom_tautau_HH_COM))/2 << std::endl;
+      // _outputFileGeneral << "check if the angles are equal (w.r.t. z direction): (H1, z_dir_pos): " << angle(z_dir_HH_COM, mom_bb_HH_COM) << " (H1, z_dir_neg): " << angle(z_antidir_HH_COM, mom_tautau_HH_COM) << std::endl;
+      // _outputFileGeneral << "check beam direction symmetry: " << angle(beam_direction, z_dir) << " " << angle(beam_antidirection, z_antidir) << std::endl;
+      // _outputFileGeneral << "check beam direction symmetry in HH_COM: " << angle(beam_direction_HH_COM, z_dir_HH_COM) << " " << angle(beam_antidirection_HH_COM, z_antidir_HH_COM) << std::endl;
 
       
       // Reweighting
