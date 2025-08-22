@@ -5,9 +5,9 @@ import AthenaPoolCnvSvc.ReadAthenaPool
 import subprocess
 # LxPlus: '/eos/user/j/jpospiec'
 # NEMO2: '/home/fr/fr_jp342'
-svcMgr.EventSelector.InputCollections = [ '/work/classic/fr_jp342-shared_fr_jp342_fr_yw1020/hh_mc_gghh/events/evgen_cgghh1p0.root'
+svcMgr.EventSelector.InputCollections = [ '/work/classic/fr_jp342-shared_fr_jp342_fr_yw1020/14TeV/hh_mc_gghh/events/000044/evgen_cgghh0p5.root'
                                          ]
-svcMgr.EventSelector.SkipEventRanges = "1-600,901-1200"  # "1-1000,2001-10000"
+# svcMgr.EventSelector.SkipEventRanges = "1-600,901-1200"  # "1-1000,2001-10000"
 
 from AthenaCommon.AlgSequence import AlgSequence
 job = AlgSequence()
@@ -20,15 +20,16 @@ rivet = Rivet_i()
 import os
 rivet.AnalysisPath = os.environ['PWD']
 
-analysis_name = 'MY_HHBBTT_ANALYSIS:INVISIBLES=TRUE:MUONS=TRUE:TRUEBH=TRUE:REWEIGHTING=0:IDNR=6027451'
+analysis_name = 'MY_HHBBTT_ANALYSIS:INVISIBLES=TRUE:MUONS=TRUE:TRUEBH=TRUE:ANALYSISCUTS=FALSE:REWEIGHTING=0:IDNR=6027451'
 if _test:
     analysis_name += '_test'
 rivet.Analyses += [ analysis_name ]
 rivet.RunName = ''
-output_name = 'MyOutput_HHBBTT_MCGen_cgghh1p0_601_900'
+output_name = 'MyOutput_HHBBTT_MCGen_14TeV_cgghh0p5_'
 output_name += "T" if  (analysis_name.find("INVISIBLES=TRUE") != -1) else "F"  # .find() returns -1 if the pattern was not found
 output_name += "T" if  (analysis_name.find("MUONS=TRUE") != -1) else "F"  # .find() returns -1 if the pattern was not found
 output_name += "T" if  (analysis_name.find("TRUEBH=TRUE") != -1) else "F"  # .find() returns -1 if the pattern was not found
+output_name += "T" if  (analysis_name.find("ANALYSISCUTS=TRUE") != -1) else "F"  # .find() returns -1 if the pattern was not found
 if _test:
     output_name += "_test.yoda.gz"
 else:
