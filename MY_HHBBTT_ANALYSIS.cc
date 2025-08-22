@@ -39,9 +39,9 @@ namespace Rivet {
     std::vector<doubles> _reweightingInputValues;  // std::vector<doubles>
     std::map<string,double> _reweightingInputPairs;
     // For the correlations:
-    doubles _list_m_HH;
-    doubles _list_n_Jet;
-    doubles _list_pT_HH;
+    // doubles _list_m_HH;
+    // doubles _list_n_Jet;
+    // doubles _list_pT_HH;
     std::map<string, doubles> _kinematic_variables;
     
     int _rawEventCount = 0;
@@ -53,6 +53,8 @@ namespace Rivet {
     bool _includeMuonsInJets = false;
     // Analysis Option TRUEBH: whether to calculate with the real Higgs momentum instead of the invariant dibjet momentum
     bool _trueHFromBjet = false;
+    // Analysis Option ANALYSISCUTS: whether to make kinematic cuts, based on JHEP07(2023)040
+    bool _analysisCuts = false;
     // Analysis Option REWEIGHTING: whether  to apply weights (bool) and to which sample (size_t). 
     //                              Designed for a reweighting of the SM sample to some EFT sample w.r.t. some kinematic variable for which a histogram exists.
     size_t _reweightingNr;
@@ -71,11 +73,12 @@ namespace Rivet {
     /// Book histograms and initialise projections before the run
     void init() {
 
-      // standard order of the options: INVISIBLES MUONS TRUEBH REWEIGHTING REWEIGHTINGVARS IDNR (e.g. MY_HHBBTT_ANALYSIS:INVISIBLES=TRUE:MUONS=TRUE:TRUEBH=TRUE:IDNR=xyz)
+      // standard order of the options: INVISIBLES MUONS TRUEBH ANALYSISCUTS REWEIGHTING REWEIGHTINGVARS IDNR (e.g. MY_HHBBTT_ANALYSIS:INVISIBLES=TRUE:MUONS=TRUE:TRUEBH=TRUE:IDNR=xyz)
       /// @note IDNR must be last, so that the _test option in local_jO.py works, which appends a '_test' flag to IDNR
       _includeInvisibles = getOption("INVISIBLES",true);
       _includeMuonsInJets = getOption("MUONS",true);
       _trueHFromBjet = getOption("TRUEBH",true);
+      _analysisCuts = getOption("ANALYSISCUTS",true);
       _reweightingNr = getOption<size_t>("REWEIGHTING",0);
       _reweighting = _reweightingNr;
       std::string _reweightingVariablesInput;
@@ -349,9 +352,9 @@ namespace Rivet {
       // Apply basic cuts on taus and bjets:
       /// @todo Double check the cuts w.r.t. to the paper JHEP07(2023)040. Make it an Analysis Option
       if (_trueHFromBjet) {
-        // if (_analysisCuts && (higgs_from_bjets.pT() > 20*GeV && higgs_from_bjets.abseta() < 2.5) || (higgs_from_bjets.pT() > 30*GeV && higgs_from_bjets.abseta() > 2.5 && higgs_from_bjets.abseta() < 4.5)) {
-        //   vetoEvent;
-        // }
+        if (_analysisCuts && ((higgs_from_bjets.pT() > 20*GeV && higgs_from_bjets.abseta() < 2.5) || (higgs_from_bjets.pT() > 30*GeV && higgs_from_bjets.abseta() > 2.5 && higgs_from_bjets.abseta() < 4.5))) {
+          vetoEvent;
+        }
         if (!_cutflows->fillnext("Taus",(taus.size() == 2))) {
           std::cerr << YELLOW "WARNING:" RESET " an event is vetoed because of the Taus cutflow. Event: " << _rawEventCount << ", Sample: " << _dataIdNr << std::endl;
           vetoEvent;
@@ -366,10 +369,10 @@ namespace Rivet {
           vetoEvent;
         };  // "bb$\\tau\\tau$"
       }
-      // if (_analysisCuts) {
-      //   bjets = select(bjets, (Cuts::pT > 20*GeV && Cuts::abseta < 2.5) || (Cuts::pT > 30*GeV && Cuts::abseta > 2.5 && Cuts::abseta < 4.5));
-      //   taus = select(taus, Cuts::pT > 20*GeV && Cuts::abseta < 2.5 && !(Cuts::abseta > 1.37 && Cuts::abseta < 1.52));
-      // }
+      if (_analysisCuts) {
+        bjets = select(bjets, (Cuts::pT > 20*GeV && Cuts::abseta < 2.5) || (Cuts::pT > 30*GeV && Cuts::abseta > 2.5 && Cuts::abseta < 4.5));
+        taus = select(taus, Cuts::pT > 20*GeV && Cuts::abseta < 2.5 && !(Cuts::abseta > 1.37 && Cuts::abseta < 1.52));
+      }
       _cutflows->fillnext("Taus", taus.size()>1);  // "Basic cuts (JHEP07(2023)040)"
       _cutflows->fillnext("Bjets");  // , bjets.size()>1  // "Basic cuts (JHEP07(2023)040)"
 
@@ -544,10 +547,10 @@ namespace Rivet {
       _c["corr_mHH_NJet"]->fill({m_HH, n_Jet}, _reweightingConst);
       _c["corr_mHH_pTHH"]->fill({m_HH, pT_HH}, _reweightingConst);
       _c["corr_pTHH_NJet"]->fill({pT_HH, n_Jet}, _reweightingConst);
-      // Direct calculation of the Pearson correlation coefficient 
-      _list_m_HH.push_back(m_HH);
-      _list_n_Jet.push_back(n_Jet);
-      _list_pT_HH.push_back(pT_HH);
+      // // Direct calculation of the Pearson correlation coefficient 
+      // _list_m_HH.push_back(m_HH);
+      // _list_n_Jet.push_back(n_Jet);
+      // _list_pT_HH.push_back(pT_HH);
 
       
       
@@ -615,7 +618,6 @@ namespace Rivet {
         // _outputCSV << "corr_mHH_NJet " << pearsonCorrelation(_list_m_HH, _list_n_Jet) << std::endl;
         // _outputCSV << "corr_pTHH_NJet " << pearsonCorrelation(_list_pT_HH, _list_n_Jet) << std::endl;
         // _outputCSV << "Debug: check if the three above are the same as the respective ones below" << std::endl;
-        /// @note might later change this to profile1D or so, but for now i already know how to handle histograms
         book(_p["correlations"], "correlations", _kinematic_variables.size(), 0.5, _kinematic_variables.size()+0.5
                                                , _kinematic_variables.size(), 0.5, _kinematic_variables.size()+0.5 );
         //
