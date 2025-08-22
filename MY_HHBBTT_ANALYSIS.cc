@@ -78,7 +78,7 @@ namespace Rivet {
       _includeInvisibles = getOption("INVISIBLES",true);
       _includeMuonsInJets = getOption("MUONS",true);
       _trueHFromBjet = getOption("TRUEBH",true);
-      _analysisCuts = getOption("ANALYSISCUTS",true);
+      _analysisCuts = getOption("ANALYSISCUTS",false);
       _reweightingNr = getOption<size_t>("REWEIGHTING",0);
       _reweighting = _reweightingNr;
       std::string _reweightingVariablesInput;
@@ -352,9 +352,9 @@ namespace Rivet {
       // Apply basic cuts on taus and bjets:
       /// @todo Double check the cuts w.r.t. to the paper JHEP07(2023)040. Make it an Analysis Option
       if (_trueHFromBjet) {
-        if (_analysisCuts && ((higgs_from_bjets.pT() > 20*GeV && higgs_from_bjets.abseta() < 2.5) || (higgs_from_bjets.pT() > 30*GeV && higgs_from_bjets.abseta() > 2.5 && higgs_from_bjets.abseta() < 4.5))) {
-          vetoEvent;
-        }
+        // if (_analysisCuts && (higgs_from_bjets.pT() > 20*GeV && higgs_from_bjets.abseta() < 2.5) || (higgs_from_bjets.pT() > 30*GeV && higgs_from_bjets.abseta() > 2.5 && higgs_from_bjets.abseta() < 4.5)) {
+        //   vetoEvent;
+        // }
         if (!_cutflows->fillnext("Taus",(taus.size() == 2))) {
           std::cerr << YELLOW "WARNING:" RESET " an event is vetoed because of the Taus cutflow. Event: " << _rawEventCount << ", Sample: " << _dataIdNr << std::endl;
           vetoEvent;
@@ -369,10 +369,10 @@ namespace Rivet {
           vetoEvent;
         };  // "bb$\\tau\\tau$"
       }
-      if (_analysisCuts) {
-        bjets = select(bjets, (Cuts::pT > 20*GeV && Cuts::abseta < 2.5) || (Cuts::pT > 30*GeV && Cuts::abseta > 2.5 && Cuts::abseta < 4.5));
-        taus = select(taus, Cuts::pT > 20*GeV && Cuts::abseta < 2.5 && !(Cuts::abseta > 1.37 && Cuts::abseta < 1.52));
-      }
+      // if (_analysisCuts) {
+      //   bjets = select(bjets, (Cuts::pT > 20*GeV && Cuts::abseta < 2.5) || (Cuts::pT > 30*GeV && Cuts::abseta > 2.5 && Cuts::abseta < 4.5));
+      //   taus = select(taus, Cuts::pT > 20*GeV && Cuts::abseta < 2.5 && !(Cuts::abseta > 1.37 && Cuts::abseta < 1.52));
+      // }
       _cutflows->fillnext("Taus", taus.size()>1);  // "Basic cuts (JHEP07(2023)040)"
       _cutflows->fillnext("Bjets");  // , bjets.size()>1  // "Basic cuts (JHEP07(2023)040)"
 
