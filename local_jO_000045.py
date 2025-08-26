@@ -5,27 +5,28 @@ import AthenaPoolCnvSvc.ReadAthenaPool
 import subprocess
 # LxPlus: '/eos/user/j/jpospiec'
 # NEMO2: '/home/fr/fr_jp342'
-svcMgr.EventSelector.InputCollections = [ '/work/classic/fr_jp342-shared_fr_jp342_fr_yw1020/14TeV/hh_mc_gghh/events/000045/evgen_cgghh1p0_001.root',
-                                          '/work/classic/fr_jp342-shared_fr_jp342_fr_yw1020/14TeV/hh_mc_gghh/events/000045/evgen_cgghh1p0_002.root',
-                                          '/work/classic/fr_jp342-shared_fr_jp342_fr_yw1020/14TeV/hh_mc_gghh/events/000045/evgen_cgghh1p0_003.root',
-                                          '/work/classic/fr_jp342-shared_fr_jp342_fr_yw1020/14TeV/hh_mc_gghh/events/000045/evgen_cgghh1p0_004.root',
-                                          '/work/classic/fr_jp342-shared_fr_jp342_fr_yw1020/14TeV/hh_mc_gghh/events/000045/evgen_cgghh1p0_005.root',
-                                          '/work/classic/fr_jp342-shared_fr_jp342_fr_yw1020/14TeV/hh_mc_gghh/events/000045/evgen_cgghh1p0_006.root',
-                                          '/work/classic/fr_jp342-shared_fr_jp342_fr_yw1020/14TeV/hh_mc_gghh/events/000045/evgen_cgghh1p0_007.root',
-                                          '/work/classic/fr_jp342-shared_fr_jp342_fr_yw1020/14TeV/hh_mc_gghh/events/000045/evgen_cgghh1p0_010.root',
-                                          '/work/classic/fr_jp342-shared_fr_jp342_fr_yw1020/14TeV/hh_mc_gghh/events/000045/evgen_cgghh1p0_011.root',
-                                          '/work/classic/fr_jp342-shared_fr_jp342_fr_yw1020/14TeV/hh_mc_gghh/events/000045/evgen_cgghh1p0_012.root',
-                                          '/work/classic/fr_jp342-shared_fr_jp342_fr_yw1020/14TeV/hh_mc_gghh/events/000045/evgen_cgghh1p0_013.root',
-                                          '/work/classic/fr_jp342-shared_fr_jp342_fr_yw1020/14TeV/hh_mc_gghh/events/000045/evgen_cgghh1p0_014.root',
-                                          '/work/classic/fr_jp342-shared_fr_jp342_fr_yw1020/14TeV/hh_mc_gghh/events/000045/evgen_cgghh1p0_015.root',
-                                          '/work/classic/fr_jp342-shared_fr_jp342_fr_yw1020/14TeV/hh_mc_gghh/events/000045/evgen_cgghh1p0_016.root',
-                                          '/work/classic/fr_jp342-shared_fr_jp342_fr_yw1020/14TeV/hh_mc_gghh/events/000045/evgen_cgghh1p0_017.root',
-                                          '/work/classic/fr_jp342-shared_fr_jp342_fr_yw1020/14TeV/hh_mc_gghh/events/000045/evgen_cgghh1p0_018.root',
-                                          '/work/classic/fr_jp342-shared_fr_jp342_fr_yw1020/14TeV/hh_mc_gghh/events/000045/evgen_cgghh1p0_019.root',
-                                          '/work/classic/fr_jp342-shared_fr_jp342_fr_yw1020/14TeV/hh_mc_gghh/events/000045/evgen_cgghh1p0_020.root',
-                                          '/work/classic/fr_jp342-shared_fr_jp342_fr_yw1020/14TeV/hh_mc_gghh/events/000045/evgen_cgghh1p0_021.root',
+svcMgr.EventSelector.InputCollections = [ '/work/classic/fr_jp342-event_generation/14TeV/hh_mc_gghh/events/000045/evgen_cgghh1p0_001.root',
+                                          '/work/classic/fr_jp342-event_generation/14TeV/hh_mc_gghh/events/000045/evgen_cgghh1p0_002.root',
+                                          '/work/classic/fr_jp342-event_generation/14TeV/hh_mc_gghh/events/000045/evgen_cgghh1p0_003.root',
+                                          '/work/classic/fr_jp342-event_generation/14TeV/hh_mc_gghh/events/000045/evgen_cgghh1p0_004.root',
+                                          '/work/classic/fr_jp342-event_generation/14TeV/hh_mc_gghh/events/000045/evgen_cgghh1p0_005.root',
+                                          '/work/classic/fr_jp342-event_generation/14TeV/hh_mc_gghh/events/000045/evgen_cgghh1p0_006.root',
+                                          '/work/classic/fr_jp342-event_generation/14TeV/hh_mc_gghh/events/000045/evgen_cgghh1p0_007.root',
+                                          '/work/classic/fr_jp342-event_generation/14TeV/hh_mc_gghh/events/000045/evgen_cgghh1p0_010.root',
+                                          '/work/classic/fr_jp342-event_generation/14TeV/hh_mc_gghh/events/000045/evgen_cgghh1p0_011.root',
+                                          '/work/classic/fr_jp342-event_generation/14TeV/hh_mc_gghh/events/000045/evgen_cgghh1p0_012.root',
+                                          '/work/classic/fr_jp342-event_generation/14TeV/hh_mc_gghh/events/000045/evgen_cgghh1p0_013.root',
+                                          '/work/classic/fr_jp342-event_generation/14TeV/hh_mc_gghh/events/000045/evgen_cgghh1p0_014.root',
+                                          '/work/classic/fr_jp342-event_generation/14TeV/hh_mc_gghh/events/000045/evgen_cgghh1p0_015.root',
+                                          '/work/classic/fr_jp342-event_generation/14TeV/hh_mc_gghh/events/000045/evgen_cgghh1p0_016.root',
+                                          '/work/classic/fr_jp342-event_generation/14TeV/hh_mc_gghh/events/000045/evgen_cgghh1p0_017.root',
+                                          '/work/classic/fr_jp342-event_generation/14TeV/hh_mc_gghh/events/000045/evgen_cgghh1p0_018.root',
+                                          '/work/classic/fr_jp342-event_generation/14TeV/hh_mc_gghh/events/000045/evgen_cgghh1p0_019.root',
+                                          '/work/classic/fr_jp342-event_generation/14TeV/hh_mc_gghh/events/000045/evgen_cgghh1p0_020.root',
+                                          '/work/classic/fr_jp342-event_generation/14TeV/hh_mc_gghh/events/000045/evgen_cgghh1p0_021.root',
                                          ]
 # svcMgr.EventSelector.SkipEventRanges = "1-600,901-1200"  # "1-1000,2001-10000"
+svcMgr.EventSelector.SkipEvents = 0
 
 from AthenaCommon.AlgSequence import AlgSequence
 job = AlgSequence()
@@ -43,7 +44,7 @@ if _test:
     analysis_name += '_test'
 rivet.Analyses += [ analysis_name ]
 rivet.RunName = ''
-output_name = 'MyOutput_HHBBTT_MCGen_14TeV_cgghh1p0_'
+output_name = 'MyOutput_HHBBTT_MCGen_14TeV_cgghh1p0_1_'
 output_name += "T" if  (analysis_name.find("INVISIBLES=TRUE") != -1) else "F"  # .find() returns -1 if the pattern was not found
 output_name += "T" if  (analysis_name.find("MUONS=TRUE") != -1) else "F"  # .find() returns -1 if the pattern was not found
 output_name += "T" if  (analysis_name.find("TRUEBH=TRUE") != -1) else "F"  # .find() returns -1 if the pattern was not found

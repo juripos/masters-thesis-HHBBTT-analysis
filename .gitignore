@@ -6,6 +6,7 @@ PoolFileCatalog.xml
 *.yoda.gz.last
 outputGeneral*
 .asetup.save
+slurm-*.out
 hostnamelookup.tmp
 outputCutflow.txt
 _outputCutflow.txt
