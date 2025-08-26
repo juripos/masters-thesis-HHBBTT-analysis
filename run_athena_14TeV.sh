@@ -2,20 +2,10 @@
 
 ### example command: ########################
 # athena local_jO_000044.py > athena_output/terminal_out_000044.log 2>&1 &
-#############################################
-
-### The corresponding jO names are: #########
-# (local_jO_000459     # 0)
-# local_jO_000044     # 1
-# local_jO_000045     # 2
-# local_jO_000046     # 3
-# local_jO_000047     # 4
-# local_jO_000048     # 5
-# local_jO_000049     # 6
-#############################################
+############################################s#
 
 ### Inputs: #################################
-# $1:  Reference numbers that should be executed (e.g. 0123456 to execute all.)
+# $1:  Reference number that should be executed (e.g. 0 for SM, or 5 for ctthh1p0)
 
 # OBS: The execution details are ONLY controlled by the local_jOs 
 #############################################
@@ -26,36 +16,87 @@
 # kill -TERM %1   to kill the 1st job
 #############################################
 
-identifier0="000459"
-identifier1="000044"
-identifier2="000045"
-identifier3="000046"
-identifier4="000047"
-identifier5="000048"
-identifier6="000049"
-# Store the first input in a regular variable
-input1="$1"
+identifier0="000459_SM"
+identifier1="000044_cgghh0p5"
+identifier2="000045_cgghh1p0"
+identifier3="000046_cgghhm0p5"
+identifier4="000047_ctthh0p5"
+identifier5="000048_ctthh1p0"
+identifier6="000049_ctthhm0p5"
 
-JOBS=()
-OUTPUTS=()
-for (( i=0; i<${#input1}; i++ )); do
-    char="${input1:$i:1}"
-    id="identifier"$char
-    JOBS+=("local_jO_${!id}.py")
-    OUTPUTS+=("athena_output/terminal_out_${!id}.log")
-done
-echo Jobs: "${JOBS[@]}"
-echo Outputs: "${OUTPUTS[@]}"
-
-# Check that the arrays are the same length
-if [ "${#JOBS[@]}" -ne "${#OUTPUTS[@]}" ]; then
-    echo "Error: Arrays are not the same length!"
+if [ "$#" -ne 1 ]; then
+    echo "Error: Exactly one argument required!"
 else
-    # Iterate using indices
-    for ((i=0; i<${#JOBS[@]}; i++)); do
-        # echo ${JOBS[i]} > ${OUTPUTS[i]} 2>&1 &
-        athena ${JOBS[i]} > ${OUTPUTS[i]} &  # 2>&1
-    done
-fi
 
-# wait
+    DIR="/work/classic/fr_jp342-event_generation/athena_run"
+    InputDir="/work/classic/fr_jp342-event_generation/14TeV/hh_mc_gghh/events"
+
+    # collect all jOs in a list, to remove them after running
+    JOList=()
+    ShellOutputs=()
+
+    if [ $1 -gt 6 ]; then
+        echo The input was invalid
+        exit 1
+    fi
+
+    char="$1"
+    id="identifier"$char
+    id=${!id}
+    echo "the following identifier has be identified: $id :), ID: ${id%%_*}, Name: ${id##*_}"
+
+    # Determine the number of jobs, dependent on the sample size
+    if [[ "${id%%_*}" == "000459" ]]; then
+        NJobs="1050"
+    else
+        NJobs="95"
+    fi
+    echo "Number of jobs: $NJobs"
+    if [ -z "$NJobs" ]; then
+        echo "Error: the scipt could not decide how many jobs ($JOBS) should be processed"
+        exit 1
+    fi
+
+    # collect the input files in a comma separated string
+    InputFiles=""
+    for f in "${InputDir}/${id%%_*}"/*; do
+        InputFiles="${InputFiles:+$InputFiles, }'$f'"
+    done
+    # echo The follwoing input files where found: $InputFiles
+
+    # Run many jobs for each number from input1
+    for n in $(seq 1 $NJobs); do
+
+        # Name of the current jO
+        TheJO="${DIR}/jOs/local_jO_${id%%_*}_$(( ($n - 1) * 20000 )).py"
+        # touch $TheJO
+        # echo new jO: $TheJO
+
+        # Name of the current file that collects the athena shell output
+        ShellOutput="${DIR}/athena_output_logs/terminal_out_${id%%_*}_$(( ($n - 1) * 20000 )).log"
+        
+        # replace the IDENTIFYERNR space holder with the ID, the SkipEvents with the correct number, and the input files with the corresponding ones
+        { sed -e "s|IDENTIFYERNR|${id%%_*}|g" -e "s|svcMgr.EventSelector.SkipEvents = .*|svcMgr.EventSelector.SkipEvents = $(( ($n - 1) * 20000 ))|" -e "s|'input_files'|${InputFiles}|" "local_jO_14TeV_template.py" > $TheJO; athena $TheJO > $ShellOutput; } &  # touch ${DIR}/${id%%_*}/MyOutput_HHBBTT_MCGen_14TeV_${id%%_*}_$(( ($n - 1) * 20000 ))_TTTF.yoda.gz
+        JOList+=("$TheJO")
+    done
+
+    # Wait for the processes to finish and delete the split files after combination
+    wait
+
+    OutputName="${DIR}/${id%%_*}/MyOutput_HHBBTT_MCGen_14TeV_${id%%_*}_0_"
+    OutputName=$(ls "$OutputName"*.yoda.gz)
+    echo the output name was: ${OutputName}
+    echo the output path was: ${OutputName%/*}
+    echo the output ending was: ${OutputName##*_}
+    yodamerge -o /home/fr/fr_jp342/my-hhbbtt-analysis-project/MyOutput_HHBBTT_MCGen_14TeV_${id%%_*}_${OutputName##*_} ${OutputName%/*}/*
+
+    # Remove the jOs after running
+    for jO in ${JOList[@]}; do
+        rm $jO
+    done
+
+    # Remove the single job yoda files after running
+    rm ${OutputName%/*}/*
+
+
+fi
