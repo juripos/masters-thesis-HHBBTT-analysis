@@ -57,6 +57,12 @@ else
         exit 1
     fi
 
+    # check if the output folder is empty
+    if [ ! -z "$(ls -A ${DIR}/${id%%_*}/)" ]; then  # this has been validated and is working correctly
+        echo "Warning: Some old outputfiles have been found and removed from ${DIR}/${id%%_*}/*."
+        rm ${DIR}/${id%%_*}/*
+    fi
+    
     # collect the input files in a comma separated string
     InputFiles=""
     for f in "${InputDir}/${id%%_*}"/*; do
@@ -64,6 +70,7 @@ else
     done
     # echo The follwoing input files where found: $InputFiles
 
+    echo The jO files are being created and the jobs are being submitted
     # Run many jobs for each number from input1
     for n in $(seq 1 $NJobs); do
 
@@ -96,7 +103,7 @@ else
     done
 
     # Remove the single job yoda files after running
-    rm ${OutputName%/*}/*
+    # rm ${OutputName%/*}/*
 
 
 fi

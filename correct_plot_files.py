@@ -84,36 +84,38 @@ for histo_name in histo_names:
             values_and_errors.append(np.array(yvals_dict[key]))
             values_and_errors.append(np.array(yerrs_dict[key][0]))
         
-        try:
-            chi2_red = my_chi2(*values_and_errors)
-        except TypeError as err:
-            print(err)
-            print("Too many graphs in the histogram, the chi2 correction was skipped.")
+        # calculate the chi2
+        chi2_red = my_chi2(*values_and_errors[:4])
+        if len(values_and_errors) > 4 :
+            print("Warning: more than two histograms were being plotted\n         The chi2 is calculated for the two that where plotted first.")
+        
+        # place the calculated value underneath the text in the upper right corner of the plots.
+        pattern_annotation = r'\\\\fontsize{10pt}{10pt}\\\\selectfont \$\\sqrt{s}\$ = .*? TeV, .*? fb\$\^{-1}\$'
+        match_annotation = re.search(pattern_annotation, text)
+        if match_annotation:
+            block_annotation = match_annotation.group(0)
+
+            # Ersetelle den neuen Baustein
+            new_block_annotation = block_annotation + "\\n$\\chi^2/\\mathrm{ndf} = " + "{:.2f}$".format(chi2_red)
+
+            text = text.replace(block_chi2, "")  # remove the old and broken chi2 label
+            text = text.replace(block_annotation, new_block_annotation)  # add the new chi2 annotation to the ATLAS logo text
+            text = text.replace('ax.text(0.63, 0.81', 'ax.text(0.63, 0.74')  # adjust the ATLAS logo location to the new amount of text
         else:
-            pattern_annotation = r'\\\\fontsize{10pt}{10pt}\\\\selectfont \$\\sqrt{s}\$ = .*? TeV, .*? fb\$\^{-1}\$'
-            match_annotation = re.search(pattern_annotation, text)
-            if match_annotation:
-                block_annotation = match_annotation.group(0)
-
-                # Ersetelle den neuen Baustein
-                new_block_annotation = block_annotation + "\\n$\\chi^2/\\mathrm{ndf} = " + "{:.2f}$".format(chi2_red)
-
-                text = text.replace(block_chi2, "")  # remove the old and broken chi2 label
-                text = text.replace(block_annotation, new_block_annotation)  # add the new chi2 annotation to the ATLAS logo text
-                text = text.replace('ax.text(0.63, 0.81', 'ax.text(0.63, 0.74')  # adjust the ATLAS logo location to the new amount of text
-            else:
-                text = text.replace(block_chi2, ", $\\chi^2/\\mathrm{ndf} = " + "{:.2f}$".format(chi2_red))
+            text = text.replace(block_chi2, ", $\\chi^2/\\mathrm{ndf} = " + "{:.2f}$".format(chi2_red))
 
 
-    # Überschreibe die originaldatei mit dem modifizierten Text
+    # Überschreibe die Originaldatei mit dem modifizierten Text
     with open(dateiname, "w") as f_out:
         f_out.write(text)
 
+    # Alle Skripte ausführen um die Plots zu aktualisieren
     print("Das skript "+ dateiname +" wird jetzt ausgeführt...            ",
             end = "\r")
     p = subprocess.Popen(["python", dateiname])
     processes.append(p)
 
+# Warten bis alle Plots aktualisiert wurden
 for p in processes:
     p.wait()
 print("\n")
