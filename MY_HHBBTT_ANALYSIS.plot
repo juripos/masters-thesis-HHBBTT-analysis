@@ -1,8 +1,8 @@
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/Taus
 XMajorTicksAngle=45
-LogY=0
-YMin=0
-YMax=27500
+LogY=1
+YMin=10000
+# YMax=27500
 LegendAlign=l
 LegendAnchor=upper left
 LegendXPos=0.0
@@ -12,9 +12,9 @@ END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/Bjets
 XMajorTicksAngle=45
-LogY=0
-YMin=0
-YMax=27500
+LogY=1
+YMin=10000
+# YMax=27500
 LegendAlign=l
 LegendAnchor=upper left
 LegendXPos=0.0
@@ -283,6 +283,19 @@ ZMin=-1
 ZMax=1
 BottomMargin=2
 LeftMargin=1.5
+END PLOT
+
+BEGIN PLOT /MY_HHBBTT_ANALYSIS/weights
+Title=Event weights
+XLabel=Event weights
+YLabel=Number of events
+LogY=1
+XMajorTicksAngle=45
+XCustomMajorTicks=-40000	alibi1	0	label2	40000	label3
+BottomMargin=1.4
+XLabelSep=-0.34
+LegendXPos=0.55
+LegendYPos=0.71
 END PLOT
 
 BEGIN TEXT /MY_HHBBTT_ANALYSIS/* logo

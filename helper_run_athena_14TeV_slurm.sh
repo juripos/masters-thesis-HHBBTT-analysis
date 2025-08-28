@@ -16,4 +16,4 @@ rivet --version
 echo ""
 
 
-./run_athena_14TeV.sh $1
+./run_athena_14TeV.sh $1 $2

@@ -27,7 +27,6 @@ output_name += "T" if  (analysis_name.find("MUONS=TRUE") != -1) else "F"  # .fin
 output_name += "T" if  (analysis_name.find("TRUEBH=TRUE") != -1) else "F"  # .find() returns -1 if the pattern was not found
 output_name += "T" if  (analysis_name.find("ANALYSISCUTS=TRUE") != -1) else "F"  # .find() returns -1 if the pattern was not found
 output_name += ".yoda.gz"  # (str(theApp.EvtMax) + ".yoda.gz")
-# subprocess.run(["cp", output_name, output_name+".last"])
 rivet.HistoFile = output_name
 # rivet.CrossSection = 1.0  # ?
 # rivet.IgnoreBeamCheck = True

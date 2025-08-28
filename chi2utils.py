@@ -6,7 +6,7 @@ def import_data_and_err_dicts(filename : str) -> tuple[dict, dict]:
     """
     filename: format: "rivet_plots/MY_HHBBTT_ANALYSIS/" + histo_name + "__data.py"
     """
-    # Remove the .py extension to get the module name
+    # Remove the .py extension and the path to get the module name
     module_name = os.path.splitext(filename.split("/")[-1])[0]
     # print("check module name:", module_name)
     
@@ -52,3 +52,35 @@ def my_chi2(yvals1 : np.array, yerrs1 : np.array, yvals2 : np.array, yerrs2 : np
     # print(f"ndof = {ndof}")
     # print(f"Chi²/ndof = {chi2_red:.2f}")
     return chi2_red
+
+# Utility for correcting the weights histogram: ###################################################
+def import_xedges_xpoints_xerrs_dict(filename : str) -> tuple[dict, dict, dict]:
+    """
+    filename: format: "rivet_plots/MY_HHBBTT_ANALYSIS/" + histo_name + "__data.py"
+    """
+    # Remove the .py extension and the path to get the module name
+    module_name = os.path.splitext(filename.split("/")[-1])[0]
+    # print("check module name:", module_name)
+    
+    # Load the module
+    spec = importlib.util.spec_from_file_location(module_name, filename)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    
+    # Assuming the data dictionary is named 'data_dict'
+    # return module.data_dict
+    return module.xedges, module.xpoints, module.xerrs
+
+def replace_dict_in_text(text__data : str, start_string : str, updated_dict: dict, end_string : str = "}") -> str:
+    """
+    start_string : should look like so 'some_name = {', because the curly bracket will be replaced
+    end_string: should be the closing curly bracket
+    """
+    start_pos = text__data.find(start_string)
+    end_pos = text__data.find(end_string, start_pos)
+    if start_pos == -1 or end_pos == -1:
+        raise ValueError(f"the location of '{start_string}' in {text__data} was not found.")
+    start_pos += len(start_string)
+
+    text__data = (text__data[:start_pos-1] + str(updated_dict) + " " + text__data[end_pos+1:] )
+    return text__data

@@ -232,6 +232,7 @@ namespace Rivet {
       book(_h["pT_Jet_lead"],       "pT_Jet_lead",  60,   0., 500.);
       book(_h["pT_Jet_sublead"], "pT_Jet_sublead",  60,   0., 500.);
       book(_h["eta_HH"],              "eta_HH",  60,  -8., 8.);
+      book(_w["weights"],         "weights", {-40000.,-4.,-2.,-1.,0.,1.,2.,3.,4.,6.,10.,40.,100.,500.,2000.,10000.,40000.});
 
       // Book correlation histogram
       book(_c["corr_mHH_NJet"], "corr_mHH_NJet", 40, 0.0, 1600.0
@@ -542,6 +543,12 @@ namespace Rivet {
         _h["pT_Jet_sublead"]->fill(no_bjets[1].pT()/GeV, _reweightingConst);
       }
 
+      // Fill weights histogram
+      const Weight _weight = event.weights()[0] * _reweightingConst;
+      _w["weights"]->fill({_weight}, 1 / _weight);
+      if (_weight > 500) {
+        std::cerr << YELLOW "Warning: " RESET "Very large event weight: " << _weight << " (event: " << _rawEventCount << ", sample nr.: " << _dataIdNr << ")" << std::endl;
+      }
 
       // Fill correlation histograms
       _c["corr_mHH_NJet"]->fill({m_HH, n_Jet}, _reweightingConst);
@@ -609,6 +616,7 @@ namespace Rivet {
       _outputCSV << "sumOfWeights " << sumOfWeights() << std::endl;
       // scale(_h, crossSection()/sumOfWeights());
       scale(_h, _run2Luminosity*crossSection()/sumOfWeights());
+      normalize(_w, _rawEventCount);
       
       if (_outputCSV.is_open()) {
         for (const auto& [_histo_name, _histo] : _h) {
@@ -982,6 +990,7 @@ namespace Rivet {
     /// @name Histograms
     /// @{
     map<string, Histo1DPtr> _h;
+    map<string, Histo1DPtr> _w;
     map<string, Estimate1DPtr> _e;
     map<string, Histo2DPtr> _c;
     map<string, Profile2DPtr> _p;
