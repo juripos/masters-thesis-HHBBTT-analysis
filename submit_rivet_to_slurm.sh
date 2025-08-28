@@ -2,14 +2,19 @@
 
 #SBATCH --partition=cpu
 #SBATCH --nodes=1
-#SBATCH --ntasks-per-node=1
-#SBATCH --cpus-per-task=100
-#SBATCH --time=01:30:00
-#SBATCH --mem=500gb
+#SBATCH --ntasks-per-node=1050
+#SBATCH --cpus-per-task=1
+#SBATCH --time=02:30:00
+#SBATCH --mem=1000gb
 # export THE_JOB_ID=${SLURM_JOB_ID}
 
-./helper_run_athena_14TeV_slurm.sh 1
+./helper_run_athena_14TeV_slurm.sh 0 1050
 
-# expected:
-# running time: 
-# mem usage: 
+# expected: (HEFT)
+# running time: 2:30h
+# mem usage: 200gb
+
+### Inputs: #################################
+# $1:  Reference number that should be executed (e.g. 0 for SM, or 5 for ctthh1p0)
+# $2:  Maximum number of jobs
+#############################################

@@ -3,10 +3,14 @@ import subprocess
 import numpy as np
 from chi2utils import *
 
+"""
+Note: this script can only be executed once. A second correction messes things up ;)
+"""
+
 histo_names = ["e_m_bb","e_m_tautau","e_m_HH","e_pT_HH","e_pT_H_lead","e_pT_H_sublead","e_n_Jet","e_dR_HH",
                "e_dR_bb","e_dR_tautau","e_dR_b1tau1","e_dR_b2tau2","e_MET","e_eta_HH","e_pT_Jet_lead","e_pT_Jet_sublead",
                "Taus","Bjets","e_m_HH_normal","e_pT_HH_normal","e_HT_Jets","corr_mHH_NJet","corr_mHH_pTHH","corr_pTHH_NJet",
-               "e_n_Jet_normal","e_cos_theta_star","correlations"]
+               "e_n_Jet_normal","e_cos_theta_star","weights","correlations"]
 
 correction_2DPlots_filename_correct = "./correcting_plots/2DPlots_correct_pattern.txt"
 correction_2DPlots_filename_wrong   = "./correcting_plots/2DPlots_wrong_pattern.txt"
@@ -22,9 +26,13 @@ for histo_name in histo_names:
     dateiname = "rivet_plots/MY_HHBBTT_ANALYSIS/" + histo_name + ".py"
     dateiname__data = "rivet_plots/MY_HHBBTT_ANALYSIS/" + histo_name + "__data.py"
 
-    # Histogram plot datei einlesen
+    # Histogram Plotdatei einlesen
     with open(dateiname, "r") as f:
         text = f.read()
+
+    # Histogram Datendatei einlesen
+    with open(dateiname__data, "r") as f:
+        text__data = f.read()
 
     # Correct 2D Plots
     # Read both correction_2DPlots files
@@ -46,9 +54,8 @@ for histo_name in histo_names:
         # This is not an issue, because it does simply not find anything there and the searching does not take much time.
         text = text.replace(correction_2DPlots_text_wrong, correction_2DPlots_text_correct)
 
-    # Correct placement of the rotated labels, if the new version isn't found already, in which case the script has been executed before
-    if text.find(", rotation=45, ha='right', rotation_mode='anchor'") == -1:
-        text = text.replace(", rotation=45", ", rotation=45, ha='right', rotation_mode='anchor'")
+    # Correct placement of the rotated labels (if found)
+    text = text.replace(", rotation=45", ", rotation=45, ha='right', rotation_mode='anchor'")
 
     # Correct legends with the [TRUEBH=TRUE]
     # Den "legende = { ... }" Block finden per regexpression
@@ -104,6 +111,42 @@ for histo_name in histo_names:
         else:
             text = text.replace(block_chi2, ", $\\chi^2/\\mathrm{ndf} = " + "{:.2f}$".format(chi2_red))
 
+    # Correct the weights histogram: 
+    # Make it be displayed with uniform binsize, by editing the weights__data file,
+    # and then correcting the labels to the original ones
+    if histo_name == "weights":
+        xedges, xpoints, xerrs = import_xedges_xpoints_xerrs_dict(dateiname__data)
+        xedges_old = np.array( xedges[list(xedges.keys())[0]] )
+        xedges_old = list(xedges_old)
+        xedges_new = np.arange(0,len(xedges_old),1)
+        xedges_new = list(xedges_new)
+        for key in xedges.keys():  # keys are the same for all dictionaries
+            xedges[key] = xedges_new
+            xpoints[key] = [xedges_new[i] + (xedges_new[i+1] - xedges_new[i])/2 for i in range(len(xedges_new)-1)]
+            xerror_list = [xpoints[key][i] - xedges[key][i]  for i in range(len(xpoints[key]))]
+            xerrs[key] = [xerror_list, xerror_list]
+
+        text__data = replace_dict_in_text(text__data, "xedges = {", xedges)
+        text__data = replace_dict_in_text(text__data, "xpoints = {", xpoints)
+        text__data = replace_dict_in_text(text__data, "xerrs = {", xerrs)
+
+        # Korrigiere die angegebenen xlims
+        match = re.search(r'xLims = \(.*?\)', text)
+        if match:
+            block = match.group(0)
+            # Erstelle den neuen Baustein
+            new_block = f"xLims = ({(list(xedges.values())[0])[0]}, {(list(xedges.values())[0])[-1]})"
+            # Ersetze alle alten Bausteine durch den neuen
+            text = text.replace(block, new_block)
+
+        # Korrigiere die Beschriftung
+        text = text.replace("xMajorTickMarks = [-40000.0, 0.0, 40000.0]", "xMajorTickMarks = " + str(xedges_new))
+        text = text.replace("xCustomTickLabels = ['alibi1', 'label2', 'label3']", "xCustomTickLabels = " + str(xedges_old))
+
+        
+    # Überschreibe die Originaldatei mit dem modifizierten Text
+    with open(dateiname__data, "w") as f_out:
+        f_out.write(text__data)
 
     # Überschreibe die Originaldatei mit dem modifizierten Text
     with open(dateiname, "w") as f_out:

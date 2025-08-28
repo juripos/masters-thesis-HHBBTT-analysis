@@ -6,8 +6,7 @@
 
 ### Inputs: #################################
 # $1:  Reference number that should be executed (e.g. 0 for SM, or 5 for ctthh1p0)
-
-# OBS: The execution details are ONLY controlled by the local_jOs 
+# $2:  Maximum number of jobs
 #############################################
 
 ### Handling: ###############################
@@ -24,9 +23,11 @@ identifier4="000047_ctthh0p5"
 identifier5="000048_ctthh1p0"
 identifier6="000049_ctthhm0p5"
 
-if [ "$#" -ne 1 ]; then
-    echo "Error: Exactly one argument required!"
+if [ "$#" -ne 2 ]; then
+    echo "Error: Exactly two arguments required!"
 else
+    echo "Start time: $(date)"
+    start_time=$(date +%s)
 
     DIR="/work/classic/fr_jp342-event_generation/athena_run"
     InputDir="/work/classic/fr_jp342-event_generation/14TeV/hh_mc_gghh/events"
@@ -51,6 +52,9 @@ else
     else
         NJobs="95"
     fi
+    if [ $NJobs -gt $2 ]; then
+        NJobs=$2
+    fi
     echo "Number of jobs: $NJobs"
     if [ -z "$NJobs" ]; then
         echo "Error: the scipt could not decide how many jobs ($JOBS) should be processed"
@@ -68,34 +72,47 @@ else
     for f in "${InputDir}/${id%%_*}"/*; do
         InputFiles="${InputFiles:+$InputFiles, }'$f'"
     done
-    # echo The follwoing input files where found: $InputFiles
+    echo The follwoing input files where found: $InputFiles
 
     echo The jO files are being created and the jobs are being submitted
+    echo Time: $(date); elapsed=$(($(date +%s) - start_time))
+    echo "Time elapsed: $((elapsed / 3600)):$(((elapsed % 3600) / 60)):$((elapsed % 60)) h"
     # Run many jobs for each number from input1
     for n in $(seq 1 $NJobs); do
 
         # Name of the current jO
         TheJO="${DIR}/jOs/local_jO_${id%%_*}_$(( ($n - 1) * 20000 )).py"
-        # touch $TheJO
-        # echo new jO: $TheJO
+        # Place the jO in a testrun folder for small job numbers
+        # This enables having tests and full runs run in parallel
+        if [ $NJobs -lt 15 ]; then
+            TheJO="${DIR}/jOs/testrun/local_jO_${id%%_*}_$(( ($n - 1) * 20000 )).py"
+        fi
 
         # Name of the current file that collects the athena shell output
         ShellOutput="${DIR}/athena_output_logs/terminal_out_${id%%_*}_$(( ($n - 1) * 20000 )).log"
+        if [ $NJobs -lt 15 ]; then
+            ShellOutput="${DIR}/athena_output_logs/testrun/terminal_out_${id%%_*}_$(( ($n - 1) * 20000 )).log"
+        fi
         
-        # replace the IDENTIFYERNR space holder with the ID, the SkipEvents with the correct number, and the input files with the corresponding ones
+        # replace the IDENTIFYERNR space holder with the ID, replace the SkipEvents number, and replace the input files
         { sed -e "s|IDENTIFYERNR|${id%%_*}|g" -e "s|svcMgr.EventSelector.SkipEvents = .*|svcMgr.EventSelector.SkipEvents = $(( ($n - 1) * 20000 ))|" -e "s|'input_files'|${InputFiles}|" "local_jO_14TeV_template.py" > $TheJO; athena $TheJO > $ShellOutput; } &  # touch ${DIR}/${id%%_*}/MyOutput_HHBBTT_MCGen_14TeV_${id%%_*}_$(( ($n - 1) * 20000 ))_TTTF.yoda.gz
         JOList+=("$TheJO")
     done
 
     # Wait for the processes to finish and delete the split files after combination
     wait
+    echo Time: $(date); elapsed=$(($(date +%s) - start_time))
+    echo "Time elapsed: $((elapsed / 3600)):$(((elapsed % 3600) / 60)):$((elapsed % 60)) h"
 
     OutputName="${DIR}/${id%%_*}/MyOutput_HHBBTT_MCGen_14TeV_${id%%_*}_0_"
     OutputName=$(ls "$OutputName"*.yoda.gz)
     echo the output name was: ${OutputName}
     echo the output path was: ${OutputName%/*}
     echo the output ending was: ${OutputName##*_}
-    yodamerge -o /home/fr/fr_jp342/my-hhbbtt-analysis-project/MyOutput_HHBBTT_MCGen_14TeV_${id%%_*}_${OutputName##*_} ${OutputName%/*}/*
+    yodamerge -j $NJobs -o /home/fr/fr_jp342/my-hhbbtt-analysis-project/MyOutput_HHBBTT_MCGen_14TeV_${id%%_*}_${OutputName##*_} ${OutputName%/*}/*
+
+    echo Time: $(date); elapsed=$(($(date +%s) - start_time))
+    echo "Time elapsed: $((elapsed / 3600)):$(((elapsed % 3600) / 60)):$((elapsed % 60)) h"
 
     # Remove the jOs after running
     for jO in ${JOList[@]}; do
@@ -105,5 +122,7 @@ else
     # Remove the single job yoda files after running
     # rm ${OutputName%/*}/*
 
+    echo End time: $(date); elapsed=$(($(date +%s) - start_time))
+    echo "Total elapsed time: $((elapsed / 3600)):$(((elapsed % 3600) / 60)):$((elapsed % 60)) h"
 
 fi
