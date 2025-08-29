@@ -1,4 +1,4 @@
-theApp.EvtMax = 4000
+theApp.EvtMax = 200
 
 import AthenaPoolCnvSvc.ReadAthenaPool
 # LxPlus: '/eos/user/j/jpospiec'
@@ -40,7 +40,7 @@ rivet.AnalysisPath = os.environ['PWD']
 analysis_name = 'MY_HHBBTT_ANALYSIS:INVISIBLES=TRUE:MUONS=TRUE:TRUEBH=TRUE:ANALYSISCUTS=FALSE:REWEIGHTING=0:IDNR=000044'
 rivet.Analyses += [ analysis_name ]
 rivet.RunName = ''
-output_name = 'MyOutput_HHBBTT_MCGen_14TeV_000044_test_'
+output_name = 'MyOutput_HHBBTT_MCGen_14TeV_000044_test_part1_'
 output_name += "T" if  (analysis_name.find("INVISIBLES=TRUE") != -1) else "F"  # .find() returns -1 if the pattern was not found
 output_name += "T" if  (analysis_name.find("MUONS=TRUE") != -1) else "F"  # .find() returns -1 if the pattern was not found
 output_name += "T" if  (analysis_name.find("TRUEBH=TRUE") != -1) else "F"  # .find() returns -1 if the pattern was not found
