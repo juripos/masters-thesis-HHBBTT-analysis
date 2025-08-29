@@ -298,6 +298,50 @@ LegendXPos=0.55
 LegendYPos=0.71
 END PLOT
 
+BEGIN PLOT /MY_HHBBTT_ANALYSIS/m_HH__pT_HH__1
+Title=2D histogram slice for $0\leq|cos(\theta^*)|<0.25$
+LogY=0
+XMin=250.
+XMax=2500.
+YMin=0.
+YMax=3000.
+YLabel=$p^T_{HH}$ [GeV]
+XLabel=$m_{HH}$ [GeV]
+END PLOT
+
+BEGIN PLOT /MY_HHBBTT_ANALYSIS/m_HH__pT_HH__2
+Title=2D histogram slice for $0.25\leq|cos(\theta^*)|<0.5$
+LogY=0
+XMin=250.
+XMax=2500.
+YMin=0.
+YMax=3000.
+YLabel=$p^T_{HH}$ [GeV]
+XLabel=$m_{HH}$ [GeV]
+END PLOT
+
+BEGIN PLOT /MY_HHBBTT_ANALYSIS/m_HH__pT_HH__3
+Title=2D histogram slice for $0.5\leq|cos(\theta^*)|<0.75$
+LogY=0
+XMin=250.
+XMax=2500.
+YMin=0.
+YMax=3000.
+YLabel=$p^T_{HH}$ [GeV]
+XLabel=$m_{HH}$ [GeV]
+END PLOT
+
+BEGIN PLOT /MY_HHBBTT_ANALYSIS/m_HH__pT_HH__4
+Title=2D histogram slice for $0.75\leq|cos(\theta^*)|\leq 1.0$
+LogY=0
+XMin=250.
+XMax=2500.
+YMin=0.
+YMax=3000.
+YLabel=$p^T_{HH}$ [GeV]
+XLabel=$m_{HH}$ [GeV]
+END PLOT
+
 BEGIN TEXT /MY_HHBBTT_ANALYSIS/* logo
 PlotText=\\fontsize{14pt}{14pt}\\selectfont {\\bfseries \\itshape ATLAS} \\fontsize{12pt}{12pt}\\selectfont Internal \n \\fontsize{10pt}{10pt}\\selectfont $\sqrt{s}$ = 13 TeV, 140 fb$^{-1}$
 XPos=0.63

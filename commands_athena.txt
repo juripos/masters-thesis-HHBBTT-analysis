@@ -26,15 +26,21 @@ rivet-mkhtml MyOutput.yoda.gz
 
 ## extract and do reweighting: ##########################################
 plot_rivet_reweighting 1
-save_rivet_plots "Test results from the additional m_HH reweighting" "Result: 3D reweighting form the paper + m_HH reweighting [cgghh0p5]"
+save_rivet_plots "3D EFT reweighting of SM to cgghh0p5\n  Based on L.Cadamuro et al. 'Di-Higgs and Effective Field Theory: Signal Reweighting Beyond mHH'" "3D EFT reweighting from the paper, cgghh0p5"
 plot_rivet_reweighting 2
-save_rivet_plots "Test results from the additional m_HH reweighting" "Result: 3D reweighting form the paper + m_HH reweighting [cgghh1p0]"
+save_rivet_plots "3D EFT reweighting of SM to cgghh1p0\n  Based on L.Cadamuro et al. 'Di-Higgs and Effective Field Theory: Signal Reweighting Beyond mHH'" "3D EFT reweighting from the paper, cgghh1p0"
 plot_rivet_reweighting 3
-save_rivet_plots "Test results from the additional m_HH reweighting" "Result: 3D reweighting form the paper + m_HH reweighting [cgghhm0p5]"
+save_rivet_plots "3D EFT reweighting of SM to cgghhm0p5\n  Based on L.Cadamuro et al. 'Di-Higgs and Effective Field Theory: Signal Reweighting Beyond mHH'" "3D EFT reweighting from the paper, cgghhm0p5"
 plot_rivet_reweighting 4
-save_rivet_plots "Test results from the additional m_HH reweighting" "Result: 3D reweighting form the paper + m_HH reweighting [ctthh0p5]"
+save_rivet_plots "3D EFT reweighting of SM to ctthh0p5\n  Based on L.Cadamuro et al. 'Di-Higgs and Effective Field Theory: Signal Reweighting Beyond mHH'" "3D EFT reweighting from the paper, ctthh0p5"
 plot_rivet_reweighting 5
-save_rivet_plots "Test results from the additional m_HH reweighting" "Result: 3D reweighting form the paper + m_HH reweighting [ctthh1p0]"
+save_rivet_plots "3D EFT reweighting of SM to ctthh1p0\n  Based on L.Cadamuro et al. 'Di-Higgs and Effective Field Theory: Signal Reweighting Beyond mHH'" "3D EFT reweighting from the paper, ctthh1p0"
 plot_rivet_reweighting 6
-save_rivet_plots "Test results from the additional m_HH reweighting" "Result: 3D reweighting form the paper + m_HH reweighting [ctthhm0p5]"
+save_rivet_plots "3D EFT reweighting of SM to ctthhm0p5\n  Based on L.Cadamuro et al. 'Di-Higgs and Effective Field Theory: Signal Reweighting Beyond mHH'" "3D EFT reweighting from the paper, ctthhm0p5"
 
+
+rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_MCGen_14TeV_000044_TTTF_4x20000_merged_from_slurm.yoda.gz:"Title=Merged run":"LineColor=${COLORS[0]}" MyOutput_HHBBTT_MCGen_14TeV_000044_first4x20000_TTTF.yoda.gz:"Title=Normal run":"LineColor=${COLORS[1]}"
+python correct_plot_files.py
+save_rivet_plots "comparison:\n  running rivet in several split jobs and then using yodamerge vs. running rivet in one piece" "Comparison: parallel running vs. non-parallel running"
+
+rivet-mkhtml -o rivet_plots /work/classic/fr_jp342-event_generation/athena_run/000044/MyOutput_HHBBTT_MCGen_14TeV_000044_0_TTTF.yoda.gz:"Title=0 - 20,000":"LineColor=${COLORS[0]}" /work/classic/fr_jp342-event_generation/athena_run/000044/MyOutput_HHBBTT_MCGen_14TeV_000044_20000_TTTF.yoda.gz:"Title=20,000 - 40,000":"LineColor=${COLORS[1]}" /work/classic/fr_jp342-event_generation/athena_run/000044/MyOutput_HHBBTT_MCGen_14TeV_000044_40000_TTTF.yoda.gz:"Title=40,000 - 60,000":"LineColor=${COLORS[2]}" /work/classic/fr_jp342-event_generation/athena_run/000044/MyOutput_HHBBTT_MCGen_14TeV_000044_60000_TTTF.yoda.gz:"Title=60,000 - 80,000":"LineColor=${COLORS[3]}"

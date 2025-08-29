@@ -204,19 +204,29 @@ namespace Rivet {
       book(_h["m_tautau"],         "m_tautau",  60,  _includeInvisibles ? 115. : 0., _includeInvisibles ? 135. : 250);
       book(_h["m_bb"],                 "m_bb",  60,   _trueHFromBjet ? 115. : 0., _trueHFromBjet ? 135. : 250);
       book(_h["m_HH_normal"],   "m_HH_normal",  60,   0., 1200.);
-      // {250.861, 328.75, 350.601, 363.568, 375.227, 385.669, 396.675, 407.563, 418.632, 430.021, 442.308, 455.664, 470.836, 487.574, 507.723, 531.522, 559.657, 598.675, 654.688, 771.67}
-      // Last attempt
-      // book(_h["m_HH"],                 "m_HH",  {0., 240., 260., 294., 328.75, 350.601, 363.568, 375.227, 385.669, 396.675, 407.563, 418.632, 430.021, 442.308, 455.664, 470.836, 487.574, 507.723, 531.522, 559.657, 598.675, 654.688, 712., 771.67, 847.149, 919.972, 973.179, 1063.85, 1150., 1250., 1350., 1450., 1575., 1700.});
-      // Reducing slightly the number of bins between 350 GeV and 500 GeV
       // (This was the latest from my own studies)
       // book(_h["m_HH"],                 "m_HH",  {0., 240., 260., 290., 330., 360.0, 380.0, 400.0, 420., 440., 460., 480., 500., 530., 560., 600., 650., 710., 770., 850., 920., 970., 1060., 1150., 1250., 1350., 1450., 1575., 1700.});
       book(_h["m_HH"],                 "m_HH",  {250., 270., 290., 310., 330., 350., 370., 390., 410., 430., 450., 490., 530., 570., 610., 650., 700., 750., 800., 850., 900., 1000., 1200., 1400.});
       book(_h["pT_HH_normal"], "pT_HH_normal",  60,   0., 200.);
-      // book(_h["pT_HH"],               "pT_HH",  {0.0, 3.0, 6.0, 9.0, 10.0, 11.0, 12.0, 13.0, 14.0, 15.0, 16.0, 17.0, 18.0, 19.0, 20.0, 21.0, 22.0, 23.0, 24.0, 25.0, 26.0, 27.0, 28.0, 29.0, 30.0, 31.0, 32.0, 33.0, 34.0, 35.0, 36.0, 37.0, 38.0, 39.0, 40.0, 41.0, 42.0, 43.0, 44.0, 45.0, 46.0, 47.0, 48.0, 49.0, 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 62.0, 63.0, 64.0, 65.0, 66.0, 67.0, 68.0, 69.0, 70.0, 71.0, 72.0, 73.0, 74.0, 75.0, 78.0, 81.0, 84.0, 87.0, 90.0, 93.0, 96.0, 99.0, 102.0, 105.0, 108.0, 111.0, 114.0, 117.0, 120.0, 123.0, 126.0, 129.0, 132.0, 135.0, 138.0, 141.0, 144.0, 147.0, 150.0, 153.0, 156.0, 159.0, 162.0, 165.0, 168.0, 171.0, 174.0, 177.0, 197.0, 217.0, 237.0, 257.0, 277.0, 297.0, 317.0, 337.0, 357.0, 377.0, 397.0, 417.0, 437.0, 457.0, 477.0, 497.0, 517.0, 567.0, 600.0, 650.0});  // , 700.0, 800.0, 900.0, 1000.});
-      // much coarser
       // (This was the latest from my own studies) 
       // book(_h["pT_HH"],               "pT_HH",  {0.0, 3., 6., 9., 12., 15., 18., 21., 24., 27., 30.0, 35., 40.0, 50.0, 60.0, 70.0, 87.0, 110.0, 140.0, 170.0, 230.0, 300.0, 400.0, 500.0, 650.0});  // , 600.0,.. , 700.0, 800.0, 900.0, 1000.});
       book(_h["pT_HH"],               "pT_HH",  {0., 20., 40., 70., 100., 140., 200., 290., 2500.});
+      const doubles bins_3DmHH = {250., 270., 290., 310., 330., 350., 370., 390., 410., 430., 450., 490., 530., 570., 610., 650., 700., 750., 800., 850., 900., 1000., 1200., 2500.};
+      const doubles bins_3DpT = {0., 20., 40., 70., 100., 140., 200., 290., 3000.};
+      const doubles bins_3Dcos = {0., 0.25, 0.5, 0.75, 1.0};
+      book(_h["m_HH_3Dbinning"],                     "m_HH_3Dbinning",  bins_3DmHH);
+      book(_h["pT_HH_3Dbinning"],                   "pT_HH_3Dbinning",  bins_3DpT );
+      book(_h["cos_theta_star_3Dbinning"], "cos_theta_star_3Dbinning",  bins_3Dcos);
+      book(_r["r3D__m_HH__pT_HH__cos_theta_star"],  "r3D__m_HH__pT_HH__cos_theta_star", bins_3DmHH
+                                                                                      , bins_3DpT
+                                                                                      , bins_3Dcos);
+      book(_w3["w3D__m_HH__pT_HH__cos_theta_star"], "w3D__m_HH__pT_HH__cos_theta_star", bins_3DmHH
+                                                                                      , bins_3DpT
+                                                                                      , bins_3Dcos);
+      book(_w2["m_HH__pT_HH__1"],    "m_HH__pT_HH__1", bins_3DmHH, bins_3DpT);
+      book(_w2["m_HH__pT_HH__2"],    "m_HH__pT_HH__2", bins_3DmHH, bins_3DpT);
+      book(_w2["m_HH__pT_HH__3"],    "m_HH__pT_HH__3", bins_3DmHH, bins_3DpT);
+      book(_w2["m_HH__pT_HH__4"],    "m_HH__pT_HH__4", bins_3DmHH, bins_3DpT);
       book(_h["cos_theta_star"],   "cos_theta_star",  {0., 0.25, 0.5, 0.75, 1.0});
       book(_h["pT_H_lead"],       "pT_H_lead",  60,   0., 500.);
       book(_h["pT_H_sublead"], "pT_H_sublead",  60,   0., 500.);
@@ -542,13 +552,20 @@ namespace Rivet {
       if (no_bjets.size() > 1) {
         _h["pT_Jet_sublead"]->fill(no_bjets[1].pT()/GeV, _reweightingConst);
       }
-
+      _h["m_HH_3Dbinning"]->fill(m_HH, _reweightingConst);
+      _h["pT_HH_3Dbinning"]->fill(pT_HH, _reweightingConst);
+      _h["cos_theta_star_3Dbinning"]->fill(cos_theta_star, _reweightingConst);
+      
+      // 3D reweighting histogram
+      _r["r3D__m_HH__pT_HH__cos_theta_star"]->fill({m_HH, pT_HH, cos_theta_star}, _reweightingConst);
+      
       // Fill weights histogram
       const Weight _weight = event.weights()[0] * _reweightingConst;
-      _w["weights"]->fill({_weight}, 1 / _weight);
+      _w["weights"]->fill(_weight, 1 / _weight);
       if (_weight > 500) {
         std::cerr << YELLOW "Warning: " RESET "Very large event weight: " << _weight << " (event: " << _rawEventCount << ", sample nr.: " << _dataIdNr << ")" << std::endl;
       }
+      _w3["w3D__m_HH__pT_HH__cos_theta_star"]->fill({m_HH, pT_HH, cos_theta_star}, 1/_weight);
 
       // Fill correlation histograms
       _c["corr_mHH_NJet"]->fill({m_HH, n_Jet}, _reweightingConst);
@@ -617,6 +634,7 @@ namespace Rivet {
       // scale(_h, crossSection()/sumOfWeights());
       scale(_h, _run2Luminosity*crossSection()/sumOfWeights());
       normalize(_w, _rawEventCount);
+      normalize(_w3, _rawEventCount);
       
       if (_outputCSV.is_open()) {
         for (const auto& [_histo_name, _histo] : _h) {
@@ -628,7 +646,7 @@ namespace Rivet {
         // _outputCSV << "Debug: check if the three above are the same as the respective ones below" << std::endl;
         book(_p["correlations"], "correlations", _kinematic_variables.size(), 0.5, _kinematic_variables.size()+0.5
                                                , _kinematic_variables.size(), 0.5, _kinematic_variables.size()+0.5 );
-        //
+
         auto _it_map1 = _kinematic_variables.begin();
         double _counter1 = 0;
         for ( ; _it_map1 != _kinematic_variables.end(); ++_it_map1) {
@@ -667,6 +685,29 @@ namespace Rivet {
         _outputFileGeneral << "edges: " << _histo.binning().edges<0>() << std::endl;
       }
 
+      // create 2D slices out of the 3D weights histogram
+      /// @note assuming here, that the dimension of axis 3 (cos_theta_star) is the same as the length of 'map<string, Histo2DPtr> _w2',
+      /// meaning, that the cos_theta_star axis has 4 bins, and 4 histograms are booked for the 2D weight histograms _w2
+      // _test2Ds = _w3["w3D__m_HH__pT_HH__cos_theta_star"]->mkHistos<2>();
+      // *_w2["m_HH__pT_HH__1"] = _w3["w3D__m_HH__pT_HH__cos_theta_star"]->mkHistos<2>().front();  // I have the feeling, something like this could solve the compiler error
+      // auto _slices_w2 = _w3["w3D__m_HH__pT_HH__cos_theta_star"]->mkHistos<2>(_w2["h"]->path(),false);
+
+      // auto _slices_w2 = _w3["w3D__m_HH__pT_HH__cos_theta_star"]->mkBinnedSlices<2>();
+      // _test2Ds = _w3["w3D__m_HH__pT_HH__cos_theta_star"]->mkEstimates<2>(_test2Ds[0].path(),"stats",true,false,0.);
+      
+      // with the following 3 lines in void init() it does not work either
+      // _test2Ds.push_back(*_w2["m_HH__pT_HH__1"]);
+      // _test2Ds.push_back(*_w2["m_HH__pT_HH__2"]);
+      // _test2Ds.push_back(*_w2["m_HH__pT_HH__3"]);
+      // _test2Ds = _w3["w3D__m_HH__pT_HH__cos_theta_star"]->mkHistos<2>();
+      
+      // delete& _slices_w2;  // delete works only for pointers
+      auto _slices_w2 = _w3["w3D__m_HH__pT_HH__cos_theta_star"]->mkHistos<2>();
+      auto _it_sl = _slices_w2.begin();
+      for ( auto& [_weightH2_name, _weightH2] : _w2) {
+        *_weightH2 = *_it_sl;
+        ++_it_sl;
+      }
 
       _cutflows->binAt("Taus")->normalizeFirst(_rawEventCount);
       _cutflows->binAt("Bjets")->normalizeFirst(_rawEventCount);
@@ -991,10 +1032,18 @@ namespace Rivet {
     /// @{
     map<string, Histo1DPtr> _h;
     map<string, Histo1DPtr> _w;
+    map<string, Histo2DPtr> _w2;
+    map<string, Histo3DPtr> _w3;
+    map<string, Histo3DPtr> _r;
     map<string, Estimate1DPtr> _e;
     map<string, Histo2DPtr> _c;
     map<string, Profile2DPtr> _p;
     CutflowsPtr _cutflows;
+
+    std::vector<YODA::Estimate2D> _test2Ds;
+    // std::vector<YODA::Histo2D> _test2Ds;
+    
+
     /// @}
 
 

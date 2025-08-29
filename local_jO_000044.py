@@ -1,4 +1,4 @@
-theApp.EvtMax = 2000
+theApp.EvtMax = 4000
 
 import AthenaPoolCnvSvc.ReadAthenaPool
 # LxPlus: '/eos/user/j/jpospiec'
