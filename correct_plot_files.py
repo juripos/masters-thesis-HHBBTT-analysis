@@ -54,8 +54,9 @@ for histo_name in histo_names:
         # This is not an issue, because it does simply not find anything there and the searching does not take much time.
         text = text.replace(correction_2DPlots_text_wrong, correction_2DPlots_text_correct)
 
-    # Correct placement of the rotated labels (if found)
-    text = text.replace(", rotation=45", ", rotation=45, ha='right', rotation_mode='anchor'")
+    # Correct placement of the rotated labels, if not already done, which is the case vor the correlations plot
+    if text.find(", rotation=45, ha='right', rotation_mode='anchor'") == -1:
+        text = text.replace(", rotation=45", ", rotation=45, ha='right', rotation_mode='anchor'")
 
     # Correct legends with the [TRUEBH=TRUE]
     # Den "legende = { ... }" Block finden per regexpression
