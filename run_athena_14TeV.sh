@@ -23,8 +23,8 @@ identifier4="000047_ctthh0p5"
 identifier5="000048_ctthh1p0"
 identifier6="000049_ctthhm0p5"
 
-if [ "$#" -ne 2 ]; then
-    echo "Error: Exactly two arguments required!"
+if [ "$#" -ne 1 ]; then
+    echo "Error: Exactly one argument required!"
 else
     echo "Start time: $(date)"
     start_time=$(date +%s)
@@ -46,18 +46,18 @@ else
     id=${!id}
     echo "the following identifier has be identified: $id :), ID: ${id%%_*}, Name: ${id##*_}"
 
-    # Determine the number of jobs, dependent on the sample size
+    Determine the number of jobs, dependent on the sample size
     if [[ "${id%%_*}" == "000459" ]]; then
-        NJobs="1050"
+        NEPerJob="50000"  # can be used to process more events per jO for the SM
     else
-        NJobs="95"
+        NEPerJob="50000"
     fi
-    if [ $NJobs -gt $2 ]; then
-        NJobs=$2
-    fi
-    echo "Number of jobs: $NJobs"
-    if [ -z "$NJobs" ]; then
-        echo "Error: the scipt could not decide how many jobs ($JOBS) should be processed"
+    # if [ $NEPerJob -gt $2 ]; then
+    #     NEPerJob=$2
+    # fi
+    echo "Number of events per job: $NEPerJob"
+    if [ -z "$NEPerJob" ]; then
+        echo "Error: the scipt could not decide how many events per job ($NEPerJob) should be processed"
         exit 1
     fi
 
@@ -67,36 +67,40 @@ else
         rm ${DIR}/${id%%_*}/*
     fi
     
-    # collect the input files in a comma separated string
-    InputFiles=""
+    # collect the input files in an array
+    InputFiles=()
     for f in "${InputDir}/${id%%_*}"/*; do
-        InputFiles="${InputFiles:+$InputFiles, }'$f'"
+        InputFiles+=(${f})
     done
-    echo The follwoing input files where found: $InputFiles
+    echo The follwoing input files where found: ${InputFiles[@]}
 
     echo The jO files are being created and the jobs are being submitted
     echo Time: $(date); elapsed=$(($(date +%s) - start_time))
     echo "Time elapsed: $((elapsed / 3600)):$(((elapsed % 3600) / 60)):$((elapsed % 60)) h"
-    # Run many jobs for each number from input1
-    for n in $(seq 1 $NJobs); do
 
-        # Name of the current jO
-        TheJO="${DIR}/jOs/local_jO_${id%%_*}_$(( ($n - 1) * 20000 )).py"
-        # Place the jO in a testrun folder for small job numbers
-        # This enables having tests and full runs run in parallel
-        if [ $NJobs -lt 15 ]; then
-            TheJO="${DIR}/jOs/testrun/local_jO_${id%%_*}_$(( ($n - 1) * 20000 )).py"
-        fi
+    # Run $((100000 / $NEPerJob)) jobs per file (100000 is the number of events in each file - for all files)
+    if (( 100000 % NEPerJob != 0 )); then
+        echo NEPerJob must be divisor of 100000, but is $NEPerJob
+        exit 1
+    fi
+    FileNr=0
+    for f in ${InputFiles[@]}; do
+        for TimesPerFile in $(seq 1 $((100000 / $NEPerJob))); do
 
-        # Name of the current file that collects the athena shell output
-        ShellOutput="${DIR}/athena_output_logs/terminal_out_${id%%_*}_$(( ($n - 1) * 20000 )).log"
-        if [ $NJobs -lt 15 ]; then
-            ShellOutput="${DIR}/athena_output_logs/testrun/terminal_out_${id%%_*}_$(( ($n - 1) * 20000 )).log"
-        fi
-        
-        # replace the IDENTIFYERNR space holder with the ID, replace the SkipEvents number, and replace the input files
-        { sed -e "s|IDENTIFYERNR|${id%%_*}|g" -e "s|svcMgr.EventSelector.SkipEvents = .*|svcMgr.EventSelector.SkipEvents = $(( ($n - 1) * 20000 ))|" -e "s|'input_files'|${InputFiles}|" "local_jO_14TeV_template.py" > $TheJO; athena $TheJO > $ShellOutput; } &  # touch ${DIR}/${id%%_*}/MyOutput_HHBBTT_MCGen_14TeV_${id%%_*}_$(( ($n - 1) * 20000 ))_TTTF.yoda.gz
-        JOList+=("$TheJO")
+            # Name of the current jO
+            TheJO="${DIR}/jOs/local_jO_${id%%_*}_$(( $FileNr * $NEPerJob )).py"
+
+            # Name of the current file that collects the athena shell output
+            ShellOutput="${DIR}/athena_output_logs/terminal_out_${id%%_*}_$(( $FileNr * $NEPerJob )).log"
+
+            # replace the IDENTIFYERNR space holder with the ID, replace the SkipEvents number, and replace the input files
+            { sed -e "s|LABEL|$(( $FileNr * $NEPerJob ))|" -e "s|theApp.EvtMax = .*|theApp.EvtMax = $NEPerJob|" -e "s|IDENTIFYERNR|${id%%_*}|g" -e "s|svcMgr.EventSelector.SkipEvents = .*|svcMgr.EventSelector.SkipEvents = $(( ($TimesPerFile - 1) * $NEPerJob ))|" -e "s|'input_files'|'${f}'|" "local_jO_14TeV_template.py" > $TheJO; athena $TheJO > $ShellOutput; } &  # touch ${DIR}/${id%%_*}/MyOutput_HHBBTT_MCGen_14TeV_${id%%_*}_$(( $FileNr * $NEPerJob ))_TTTF.yoda.gz
+            echo "{ sed -e 's|LABEL|$(( $FileNr * $NEPerJob ))|' -e 's|theApp.EvtMax = .*|theApp.EvtMax = $NEPerJob|' -e 's|IDENTIFYERNR|${id%%_*}|g' -e 's|svcMgr.EventSelector.SkipEvents = .*|svcMgr.EventSelector.SkipEvents = $(( ($TimesPerFile - 1) * $NEPerJob ))|' -e 's|'input_files'|'${f}'|' 'local_jO_14TeV_template.py' > $TheJO; athena $TheJO > $ShellOutput; } &"
+            JOList+=("$TheJO")
+
+            ((FileNr++))
+
+        done
     done
 
     # Wait for the processes to finish and delete the split files after combination
@@ -109,15 +113,18 @@ else
     echo the output name was: ${OutputName}
     echo the output path was: ${OutputName%/*}
     echo the output ending was: ${OutputName##*_}
-    yodamerge -j $NJobs -o /home/fr/fr_jp342/my-hhbbtt-analysis-project/MyOutput_HHBBTT_MCGen_14TeV_${id%%_*}_${OutputName##*_} ${OutputName%/*}/*
+    if [ $FileNr -ge 128 ]; then  # use max 128 cores for merging
+        FileNr=128
+    fi
+    yodamerge -j $FileNr -o /home/fr/fr_jp342/my-hhbbtt-analysis-project/MyOutput_HHBBTT_MCGen_14TeV_${id%%_*}_${OutputName##*_} ${OutputName%/*}/*
 
     echo Time: $(date); elapsed=$(($(date +%s) - start_time))
     echo "Time elapsed: $((elapsed / 3600)):$(((elapsed % 3600) / 60)):$((elapsed % 60)) h"
 
     # Remove the jOs after running
-    for jO in ${JOList[@]}; do
-        rm $jO
-    done
+    # for jO in ${JOList[@]}; do
+    #     rm $jO
+    # done
 
     # Remove the single job yoda files after running
     # rm ${OutputName%/*}/*

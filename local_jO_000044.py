@@ -1,18 +1,18 @@
-theApp.EvtMax = 4000
+theApp.EvtMax = 2000
 
 import AthenaPoolCnvSvc.ReadAthenaPool
 # LxPlus: '/eos/user/j/jpospiec'
 # NEMO2: '/home/fr/fr_jp342'
-svcMgr.EventSelector.InputCollections = [ # '/work/classic/fr_jp342-event_generation/14TeV/hh_mc_gghh/events/000044/evgen_cgghh0p5_001.root',
-                                        #   '/work/classic/fr_jp342-event_generation/14TeV/hh_mc_gghh/events/000044/evgen_cgghh0p5_002.root',
-                                        #   '/work/classic/fr_jp342-event_generation/14TeV/hh_mc_gghh/events/000044/evgen_cgghh0p5_003.root',
-                                        #   '/work/classic/fr_jp342-event_generation/14TeV/hh_mc_gghh/events/000044/evgen_cgghh0p5_004.root',
-                                        #   '/work/classic/fr_jp342-event_generation/14TeV/hh_mc_gghh/events/000044/evgen_cgghh0p5_005.root',
-                                        #   '/work/classic/fr_jp342-event_generation/14TeV/hh_mc_gghh/events/000044/evgen_cgghh0p5_006.root',
-                                        #   '/work/classic/fr_jp342-event_generation/14TeV/hh_mc_gghh/events/000044/evgen_cgghh0p5_007.root',
-                                        #   '/work/classic/fr_jp342-event_generation/14TeV/hh_mc_gghh/events/000044/evgen_cgghh0p5_010.root',
-                                        #   '/work/classic/fr_jp342-event_generation/14TeV/hh_mc_gghh/events/000044/evgen_cgghh0p5_011.root',
-                                        #   '/work/classic/fr_jp342-event_generation/14TeV/hh_mc_gghh/events/000044/evgen_cgghh0p5_012.root',
+svcMgr.EventSelector.InputCollections = [ '/work/classic/fr_jp342-event_generation/14TeV/hh_mc_gghh/events/000044/evgen_cgghh0p5_001.root',
+                                          '/work/classic/fr_jp342-event_generation/14TeV/hh_mc_gghh/events/000044/evgen_cgghh0p5_002.root',
+                                          '/work/classic/fr_jp342-event_generation/14TeV/hh_mc_gghh/events/000044/evgen_cgghh0p5_003.root',
+                                          '/work/classic/fr_jp342-event_generation/14TeV/hh_mc_gghh/events/000044/evgen_cgghh0p5_004.root',
+                                          '/work/classic/fr_jp342-event_generation/14TeV/hh_mc_gghh/events/000044/evgen_cgghh0p5_005.root',
+                                          '/work/classic/fr_jp342-event_generation/14TeV/hh_mc_gghh/events/000044/evgen_cgghh0p5_006.root',
+                                          '/work/classic/fr_jp342-event_generation/14TeV/hh_mc_gghh/events/000044/evgen_cgghh0p5_007.root',
+                                          '/work/classic/fr_jp342-event_generation/14TeV/hh_mc_gghh/events/000044/evgen_cgghh0p5_010.root',
+                                          '/work/classic/fr_jp342-event_generation/14TeV/hh_mc_gghh/events/000044/evgen_cgghh0p5_011.root',
+                                          '/work/classic/fr_jp342-event_generation/14TeV/hh_mc_gghh/events/000044/evgen_cgghh0p5_012.root',
                                           '/work/classic/fr_jp342-event_generation/14TeV/hh_mc_gghh/events/000044/evgen_cgghh0p5_013.root',
                                           '/work/classic/fr_jp342-event_generation/14TeV/hh_mc_gghh/events/000044/evgen_cgghh0p5_014.root',
                                           '/work/classic/fr_jp342-event_generation/14TeV/hh_mc_gghh/events/000044/evgen_cgghh0p5_015.root',
@@ -40,7 +40,7 @@ rivet.AnalysisPath = os.environ['PWD']
 analysis_name = 'MY_HHBBTT_ANALYSIS:INVISIBLES=TRUE:MUONS=TRUE:TRUEBH=TRUE:ANALYSISCUTS=FALSE:REWEIGHTING=0:IDNR=000044'
 rivet.Analyses += [ analysis_name ]
 rivet.RunName = ''
-output_name = 'MyOutput_HHBBTT_MCGen_14TeV_000044_test_'
+output_name = 'MyOutput_HHBBTT_MCGen_14TeV_000044_fullLocalGen_'
 output_name += "T" if  (analysis_name.find("INVISIBLES=TRUE") != -1) else "F"  # .find() returns -1 if the pattern was not found
 output_name += "T" if  (analysis_name.find("MUONS=TRUE") != -1) else "F"  # .find() returns -1 if the pattern was not found
 output_name += "T" if  (analysis_name.find("TRUEBH=TRUE") != -1) else "F"  # .find() returns -1 if the pattern was not found

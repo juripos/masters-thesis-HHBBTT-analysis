@@ -1,8 +1,6 @@
 theApp.EvtMax = -1
-_test = False
 
 import AthenaPoolCnvSvc.ReadAthenaPool
-import subprocess
 # LxPlus: '/eos/user/j/jpospiec'
 # NEMO2: '/home/fr/fr_jp342'
 svcMgr.EventSelector.InputCollections = [ '/work/classic/fr_jp342-event_generation/14TeV/hh_mc_gghh/events/000047/evgen_ctthh0p5_001.root',
@@ -40,20 +38,14 @@ import os
 rivet.AnalysisPath = os.environ['PWD']
 
 analysis_name = 'MY_HHBBTT_ANALYSIS:INVISIBLES=TRUE:MUONS=TRUE:TRUEBH=TRUE:ANALYSISCUTS=FALSE:REWEIGHTING=0:IDNR=000047'
-if _test:
-    analysis_name += '_test'
 rivet.Analyses += [ analysis_name ]
 rivet.RunName = ''
-output_name = 'MyOutput_HHBBTT_MCGen_14TeV_ctthh0p5_1_'
+output_name = 'MyOutput_HHBBTT_MCGen_14TeV_ctthh0p5_fullLocalGen_'
 output_name += "T" if  (analysis_name.find("INVISIBLES=TRUE") != -1) else "F"  # .find() returns -1 if the pattern was not found
 output_name += "T" if  (analysis_name.find("MUONS=TRUE") != -1) else "F"  # .find() returns -1 if the pattern was not found
 output_name += "T" if  (analysis_name.find("TRUEBH=TRUE") != -1) else "F"  # .find() returns -1 if the pattern was not found
 output_name += "T" if  (analysis_name.find("ANALYSISCUTS=TRUE") != -1) else "F"  # .find() returns -1 if the pattern was not found
-if _test:
-    output_name += "_test.yoda.gz"
-else:
-    output_name += ".yoda.gz"  # (str(theApp.EvtMax) + ".yoda.gz")
-# subprocess.run(["cp", output_name, output_name+".last"])
+output_name += ".yoda.gz"  # (str(theApp.EvtMax) + ".yoda.gz")
 rivet.HistoFile = output_name
 # rivet.CrossSection = 1.0  # ?
 # rivet.IgnoreBeamCheck = True

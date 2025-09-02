@@ -1,4 +1,4 @@
-theApp.EvtMax = 20000
+theApp.EvtMax = 50000
 
 import AthenaPoolCnvSvc.ReadAthenaPool
 import subprocess
@@ -21,7 +21,7 @@ rivet.AnalysisPath = os.environ['PWD']
 analysis_name = 'MY_HHBBTT_ANALYSIS:INVISIBLES=TRUE:MUONS=TRUE:TRUEBH=TRUE:ANALYSISCUTS=FALSE:REWEIGHTING=0:IDNR=IDENTIFYERNR'
 rivet.Analyses += [ analysis_name ]
 rivet.RunName = ''
-output_name = '/work/classic/fr_jp342-event_generation/athena_run/IDENTIFYERNR/MyOutput_HHBBTT_MCGen_14TeV_IDENTIFYERNR_'+str(svcMgr.EventSelector.SkipEvents)+'_'
+output_name = '/work/classic/fr_jp342-event_generation/athena_run/IDENTIFYERNR/MyOutput_HHBBTT_MCGen_14TeV_IDENTIFYERNR_LABEL_'
 output_name += "T" if  (analysis_name.find("INVISIBLES=TRUE") != -1) else "F"  # .find() returns -1 if the pattern was not found
 output_name += "T" if  (analysis_name.find("MUONS=TRUE") != -1) else "F"  # .find() returns -1 if the pattern was not found
 output_name += "T" if  (analysis_name.find("TRUEBH=TRUE") != -1) else "F"  # .find() returns -1 if the pattern was not found
