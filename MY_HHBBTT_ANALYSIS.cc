@@ -688,26 +688,16 @@ namespace Rivet {
       // create 2D slices out of the 3D weights histogram
       /// @note assuming here, that the dimension of axis 3 (cos_theta_star) is the same as the length of 'map<string, Histo2DPtr> _w2',
       /// meaning, that the cos_theta_star axis has 4 bins, and 4 histograms are booked for the 2D weight histograms _w2
-      // _test2Ds = _w3["w3D__m_HH__pT_HH__cos_theta_star"]->mkHistos<2>();
-      // *_w2["m_HH__pT_HH__1"] = _w3["w3D__m_HH__pT_HH__cos_theta_star"]->mkHistos<2>().front();  // I have the feeling, something like this could solve the compiler error
-      // auto _slices_w2 = _w3["w3D__m_HH__pT_HH__cos_theta_star"]->mkHistos<2>(_w2["h"]->path(),false);
-
-      // auto _slices_w2 = _w3["w3D__m_HH__pT_HH__cos_theta_star"]->mkBinnedSlices<2>();
-      // _test2Ds = _w3["w3D__m_HH__pT_HH__cos_theta_star"]->mkEstimates<2>(_test2Ds[0].path(),"stats",true,false,0.);
-      
-      // with the following 3 lines in void init() it does not work either
-      // _test2Ds.push_back(*_w2["m_HH__pT_HH__1"]);
-      // _test2Ds.push_back(*_w2["m_HH__pT_HH__2"]);
-      // _test2Ds.push_back(*_w2["m_HH__pT_HH__3"]);
-      // _test2Ds = _w3["w3D__m_HH__pT_HH__cos_theta_star"]->mkHistos<2>();
-      
-      // delete& _slices_w2;  // delete works only for pointers
+      std::cerr << "Warning: check the bin edges: " << _w2["m_HH__pT_HH__1"].binning().axis<0>().edges() << std::endl;
+      std::cerr << "Warning: check the bin edges.back: " << _w2["m_HH__pT_HH__1"].binning().axis<0>().edges().back() << std::endl;
+      std::cerr << "Warning: check the bin edges.back: " << (5000 > _w2["m_HH__pT_HH__1"].binning().axis<0>().edges().front()) << (5000 < _w2["m_HH__pT_HH__1"].binning().axis<0>().edges().back()) << std::endl;
       auto _slices_w2 = _w3["w3D__m_HH__pT_HH__cos_theta_star"]->mkHistos<2>();
       auto _it_sl = _slices_w2.begin();
       for ( auto& [_weightH2_name, _weightH2] : _w2) {
         *_weightH2 = *_it_sl;
         ++_it_sl;
       }
+      std::cerr << "Warning: check the bin edges: " << _w2["m_HH__pT_HH__1"].binning().axis<0>().edges() << " same???" << std::endl;
 
       _cutflows->binAt("Taus")->normalizeFirst(_rawEventCount);
       _cutflows->binAt("Bjets")->normalizeFirst(_rawEventCount);
