@@ -1,3 +1,6 @@
 rivet-build RivetMY_HHBBTT_ANALYSIS.so MY_HHBBTT_ANALYSIS.cc
 rivet --pwd -a MY_HHBBTT_ANALYSIS:WMODE=FALSE ~/private/particle_graph/events1_1000.hepmc
 rivet-mkhtml --with-variations Rivet.yoda
+
+# start singularity container:
+singularity run -B /work/classic/fr_jp342-event_generation/14TeV/hh_mc_gghh/hepmc -B /work/classic/fr_jp342-event_storage/000459 -i docker://hepstore/rivet:4.1.1 /bin/bash -c "alias build_rivet='. ./build_rivet.sh'; /bin/bash"

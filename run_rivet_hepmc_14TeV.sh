@@ -1,0 +1,141 @@
+#!/bin/bash
+
+### example command: ########################
+# athena local_jO_000044.py > athena_output/terminal_out_000044.log 2>&1 &
+############################################s#
+
+### Inputs: #################################
+# $1:  Reference number that should be executed (e.g. 0 for SM, or 5 for ctthh1p0)
+# $2:  Maximum number of jobs
+#############################################
+
+### Handling: ###############################
+# jobs            display running jobs
+# fg %1           bring 1st job in foreground
+# kill -TERM %1   to kill the 1st job
+#############################################
+
+identifier0="000459_SM"
+identifier1="000044_cgghh0p5"
+identifier2="000045_cgghh1p0"
+identifier3="000046_cgghhm0p5"
+identifier4="000047_ctthh0p5"
+identifier5="000048_ctthh1p0"
+identifier6="000049_ctthhm0p5"
+
+if [ "$#" -ne 1 ]; then
+    echo "Error: Exactly one argument required!"
+else
+    echo "Start time: $(date)"
+    start_time=$(date +%s)
+
+    DIR="/work/classic/fr_jp342-event_generation/rivet_run"
+    InputDir="/work/classic/fr_jp342-event_generation/14TeV/hh_mc_gghh/hepmc"
+
+    # collect all jOs in a list, to remove them after running
+    JOList=()
+    ShellOutputs=()
+
+    if [ $1 -gt 6 ]; then
+        echo The input was invalid
+        exit 1
+    fi
+
+    char="$1"
+    id="identifier"$char
+    id=${!id}
+    echo "the following identifier has be identified: $id :), ID: ${id%%_*}, Name: ${id##*_}"
+
+    # Determine the number of jobs, dependent on the sample size
+    if [[ "${id%%_*}" == "000459" ]]; then
+        NEPerJob="50000"  # can be used to process more events per job for the SM
+    else
+        NEPerJob="50000"
+    fi
+    echo "Number of events per job: $NEPerJob"
+    if [ -z "$NEPerJob" ]; then
+        echo "Error: the scipt could not decide how many events per job ($NEPerJob) should be processed"
+        exit 1
+    fi
+
+    # check if the output folder is empty
+    if [ ! -z "$(ls -A ${DIR}/${id%%_*}/)" ]; then  # this has been validated and is working correctly
+        echo "Warning: Some old outputfiles have been found and removed from ${DIR}/${id%%_*}/*."
+        rm ${DIR}/${id%%_*}/*
+    fi
+    
+    # collect the input files in an array
+    InputFiles=()
+    for f in "${InputDir}/${id%%_*}"/*; do
+        InputFiles+=(${f})
+    done
+    echo The follwoing input files where found: ${InputFiles[@]}
+
+    echo The jobs are being submitted
+    echo Time: $(date); elapsed=$(($(date +%s) - start_time))
+    echo "Time elapsed: $((elapsed / 3600)):$(((elapsed % 3600) / 60)):$((elapsed % 60)) h"
+
+    # Run $((100000 / $NEPerJob)) jobs per file (100000 is the number of events in each file - for all files)
+    if (( 100000 % NEPerJob != 0 )); then
+        echo NEPerJob must be divisor of 100000, but is $NEPerJob
+        exit 1
+    fi
+    FileNr=0  # The name of this variable is a bit misleading. Must be understood as the number of outpufiles
+    for f in ${InputFiles[@]}; do
+        for TimesPerFile in $(seq 1 $((100000 / $NEPerJob))); do
+
+            # For less jobs/testing
+            if (( FileNr == 4 )); then
+                continue
+            fi
+
+            # Name of the current file that collects the rivet shell output
+            ShellOutput="${DIR}/output_logs/terminal_out_${id%%_*}_$(( $FileNr * $NEPerJob )).log"
+
+            # for (( i=0; i<${#input1}; i++ )); do
+            #     char="${input1:$i:1}"  # takes the ith character out of a string
+            INVISIBLES="TRUE"
+            MUONS="TRUE"
+            TRUEBH="TRUE"
+            ANALYSISCUTS="FALSE"
+            REWEIGHTING=0
+            IDNR=${id%%_*}
+
+            # replace the IDENTIFYERNR space holder with the ID, replace the SkipEvents number, and replace the input files
+            rivet --pwd -n "$NEPerJob" --nskip "$(( ($TimesPerFile - 1) * $NEPerJob ))" -o "/work/classic/fr_jp342-event_generation/rivet_run/${id%%_*}/MyOutput_HHBBTT_MCGen_14TeV_${id%%_*}_$(( $FileNr * $NEPerJob ))_${INVISIBLES:0:1}${MUONS:0:1}${TRUEBH:0:1}${ANALYSISCUTS:0:1}.yoda.gz" -a "MY_HHBBTT_ANALYSIS:INVISIBLES=$INVISIBLES:MUONS=$MUONS:TRUEBH=$TRUEBH:ANALYSISCUTS=$ANALYSISCUTS:REWEIGHTING=$REWEIGHTING:IDNR=${id%%_*}" "$f" > $ShellOutput &  # std::cout goes to ShellOutput, std::cerr goes to slurm-<JobID>.out
+            # echo "rivet --pwd -n '$NEPerJob' --nskip '$(( ($TimesPerFile - 1) * $NEPerJob ))' -o '/work/classic/fr_jp342-event_generation/rivet_run/${id%%_*}/MyOutput_HHBBTT_MCGen_14TeV_${id%%_*}_$(( $FileNr * $NEPerJob ))_${INVISIBLES:0:1}${MUONS:0:1}${TRUEBH:0:1}${ANALYSISCUTS:0:1}.yoda.gz' -a 'MY_HHBBTT_ANALYSIS:INVISIBLES=$INVISIBLES:MUONS=$MUONS:TRUEBH=$TRUEBH:ANALYSISCUTS=$ANALYSISCUTS:REWEIGHTING=$REWEIGHTING:IDNR=${id%%_*}' '$f' > $ShellOutput &"
+
+            ((FileNr++))
+
+        done
+    done
+
+    # Wait for the processes to finish and delete the split files after combination
+    wait
+    echo Time: $(date); elapsed=$(($(date +%s) - start_time))
+    echo "Time elapsed: $((elapsed / 3600)):$(((elapsed % 3600) / 60)):$((elapsed % 60)) h"
+
+    OutputName="${DIR}/${id%%_*}/MyOutput_HHBBTT_MCGen_14TeV_${id%%_*}_0_"
+    OutputName=$(ls "$OutputName"*.yoda.gz)
+    if [ -z "$OutputName" ]; then 
+        echo "'OutputName' was empty! exiting.."
+        exit 1
+    fi
+    echo the output name was: ${OutputName}
+    echo the output path was: ${OutputName%/*}
+    echo the output ending was: ${OutputName##*_}
+    if [ $FileNr -ge 128 ]; then  # use max 128 cores for merging
+        FileNr=128
+    fi
+    yodamerge -j $FileNr -o /home/fr/fr_jp342/my-hhbbtt-analysis-project/MyOutput_HHBBTT_MCGen_14TeV_${id%%_*}_${OutputName##*_} ${OutputName%/*}/*
+
+    echo Time: $(date); elapsed=$(($(date +%s) - start_time))
+    echo "Time elapsed: $((elapsed / 3600)):$(((elapsed % 3600) / 60)):$((elapsed % 60)) h"
+
+    # Remove the single job yoda files after running
+    # rm ${OutputName%/*}/*
+
+    echo End time: $(date); elapsed=$(($(date +%s) - start_time))
+    echo "Total elapsed time: $((elapsed / 3600)):$(((elapsed % 3600) / 60)):$((elapsed % 60)) h"
+
+fi

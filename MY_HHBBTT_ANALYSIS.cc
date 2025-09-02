@@ -25,47 +25,6 @@ namespace Rivet {
     /// Constructor
     RIVET_DEFAULT_ANALYSIS_CTOR(MY_HHBBTT_ANALYSIS);
 
-    // Output file for debugging
-    std::ofstream _outputFileGeneral;
-    // Output file for storing information relevant for plotting. 
-    // Layout:
-    // name1 value value value ... [newline]
-    // name2 value value value ... [newline]
-    std::ofstream _outputCSV;
-    // Output file for the cutflow, could be removed later on; The Cutflow is better observed in the histograms
-    std::ofstream _outputCutflow;
-    // Vector of input files with the reweighting factors
-    bool _reweighting;
-    std::vector<doubles> _reweightingInputValues;  // std::vector<doubles>
-    std::map<string,double> _reweightingInputPairs;
-    // For the correlations:
-    // doubles _list_m_HH;
-    // doubles _list_n_Jet;
-    // doubles _list_pT_HH;
-    std::map<string, doubles> _kinematic_variables;
-    
-    int _rawEventCount = 0;
-    double _run2Luminosity = 140068.94;
-
-    // Analysis Option INVISIBLES: whether to include invisible final state particles (neutrinos) or not
-    bool _includeInvisibles = false;
-    // Analysis Option MUONS: whether to include Muons in jet reco or not; could be removed and instead included by default
-    bool _includeMuonsInJets = false;
-    // Analysis Option TRUEBH: whether to calculate with the real Higgs momentum instead of the invariant dibjet momentum
-    bool _trueHFromBjet = false;
-    // Analysis Option ANALYSISCUTS: whether to make kinematic cuts, based on JHEP07(2023)040
-    bool _analysisCuts = false;
-    // Analysis Option REWEIGHTING: whether  to apply weights (bool) and to which sample (size_t). 
-    //                              Designed for a reweighting of the SM sample to some EFT sample w.r.t. some kinematic variable for which a histogram exists.
-    size_t _reweightingNr;
-    // Analysis Option REWEIGHTINGVARS: names of all histograms in the correct order that are used for the reweighting,
-    //                                  "__" should be used as delimiter (e.g. 3D_EFT__m_HH__pT_HH)
-    ///                                 @note 3D_EFT always needs to be first, if applied
-    ///                                       Options: 3D_EFT, m_HH, pT_HH, cos_theta_star, n_Jet
-    strings _reweightingVariableNames;
-    // Analysis Option IDNR: get the analyzed datasets identification number. 
-    //                       Required for the output file naming: expect either "123456" or "123456_test"
-    std::string _dataIdNr;
 
     /// @name Analysis methods 
     /// @{
@@ -261,6 +220,9 @@ namespace Rivet {
         book(_e["e_"s+_histo_name],  "e_"s+_histo_name, 1, 0.0, 1.0);
       }
 
+      // Book counters and other things
+      book(_eventCount, "_eventCount");
+
     }
 
 
@@ -268,8 +230,10 @@ namespace Rivet {
     void analyze(const Event& event) {
 
       _cutflows->groupfillinit();
-      _rawEventCount ++;
-      _outputFileGeneral << "Event: " << _rawEventCount << std::endl;
+      // _rawEventCount ++;
+      _eventCount->fill();
+      std::cout << "Event: " << dbl(*_eventCount)/sumOfWeights()*(_eventCount->numEntries()) << std::endl;
+      // _outputFileGeneral << "Event: " << _rawEventCount << std::endl;
 
       
       // Retreive MET
@@ -347,13 +311,13 @@ namespace Rivet {
 
         // Validate the Higgs boson
         if (!isHiggs(higgs_from_bjets)) {  //  || !isBottom(higgs_from_bjets.children()[0]) is checked further down
-          std::cerr << YELLOW "Warning: " RESET "Higgs was not found, event " << _rawEventCount << " is vetoed! (Sample nr.: " << _dataIdNr << ")" << std::endl;
+          std::cerr << YELLOW "Warning: " RESET "Higgs was not found, event " << dbl(*_eventCount)/sumOfWeights()*(_eventCount->numEntries()) << " is vetoed! (Sample nr.: " << _dataIdNr << ")" << std::endl;
           vetoEvent;
         }
 
         // Check if the Higgs is the correct one
         if (higgs_from_bjets.children()[0].abspid() != PID::BQUARK) {
-          std::cerr << YELLOW "Warning: " RESET "bH is actually the mother of taus, event " << _rawEventCount << " is vetoed! (Sample nr.: " << _dataIdNr << ")" << std::endl;
+          std::cerr << YELLOW "Warning: " RESET "bH is actually the mother of taus, event " << dbl(*_eventCount)/sumOfWeights()*(_eventCount->numEntries()) << " is vetoed! (Sample nr.: " << _dataIdNr << ")" << std::endl;
           vetoEvent;
         }
         
@@ -367,16 +331,16 @@ namespace Rivet {
         //   vetoEvent;
         // }
         if (!_cutflows->fillnext("Taus",(taus.size() == 2))) {
-          std::cerr << YELLOW "WARNING:" RESET " an event is vetoed because of the Taus cutflow. Event: " << _rawEventCount << ", Sample: " << _dataIdNr << std::endl;
+          std::cerr << YELLOW "WARNING:" RESET " an event is vetoed because of the Taus cutflow. Event: " << dbl(*_eventCount)/sumOfWeights()*(_eventCount->numEntries()) << ", Sample: " << _dataIdNr << std::endl;
           vetoEvent;
         };  // "bb$\\tau\\tau$"
         if (!_cutflows->fillnext("Bjets",(taus.size() == 2))) {
-          std::cerr << YELLOW "WARNING:" RESET " an event is vetoed because of the Bjets cutflow. Event: " << _rawEventCount << ", Sample: " << _dataIdNr << std::endl;
+          std::cerr << YELLOW "WARNING:" RESET " an event is vetoed because of the Bjets cutflow. Event: " << dbl(*_eventCount)/sumOfWeights()*(_eventCount->numEntries()) << ", Sample: " << _dataIdNr << std::endl;
           vetoEvent;
         };  // "bb$\\tau\\tau$"
       } else {
         if (!_cutflows->groupfillnext((taus.size() == 2) && (bjets.size() >= 2))) {
-          std::cerr << YELLOW "WARNING:" RESET " groupfillnext has been vetoed. Event: " << _rawEventCount << ", Sample: " << _dataIdNr << std::endl;
+          std::cerr << YELLOW "WARNING:" RESET " groupfillnext has been vetoed. Event: " << dbl(*_eventCount)/sumOfWeights()*(_eventCount->numEntries()) << ", Sample: " << _dataIdNr << std::endl;
           vetoEvent;
         };  // "bb$\\tau\\tau$"
       }
@@ -436,7 +400,6 @@ namespace Rivet {
       const double dR_b2tau2 = deltaR(b_momenta[1],tau_momenta[1]);
       double HT_Jets = 0.;
       for (const Jet& _jet: select(jets, Cuts::pT > 30*GeV)) {
-        _outputFileGeneral << "jet_pT check: " << _jet.pT() << std::endl;
         HT_Jets += _jet.pT();
       }
       // this version is anoying because of VS-Code IntelliSense, but it works:
@@ -460,20 +423,7 @@ namespace Rivet {
       // FourVector z_light_HH_COM = boost_to_HH_COM.transform(z_light);
       // FourVector z_antidir_HH_COM = boost_to_HH_COM.transform(z_antidir);
       const double theta_star = angle(z_dir_HH_COM, mom_bb_HH_COM);
-      // _outputFileGeneral << "check calculation of minimal angle: "<< angle(z_dir_HH_COM, mom_bb_HH_COM) << theta_star << std::endl;
       const double cos_theta_star = std::abs(cos(theta_star));
-      // _outputFileGeneral << "some four vectors: " << "mom_HH " << mom_HH << " mom_HH contracted: " << std::sqrt(mom_HH.contract(mom_HH)) << std::endl;
-      // _outputFileGeneral << "mom_bb " << mom_bb << " mom_bb contr.:" << std::sqrt(mom_bb.contract(mom_bb)) << " mom_bb_HH_COM " << mom_bb_HH_COM << " mom_bb_HH_COM contr.:" << std::sqrt(mom_bb_HH_COM.contract(mom_bb_HH_COM)) << std::endl;
-      // _outputFileGeneral << "z_dir " << z_dir << " z_dir contr.:" << std::setprecision(10) << -std::sqrt(std::abs(z_dir.contract(z_dir))) << " z_dir_HH_COM " << z_dir_HH_COM << " z_dir_HH_COM contr.:" << -std::sqrt(std::abs(z_dir_HH_COM.contract(z_dir_HH_COM))) << std::endl;
-      // _outputFileGeneral << "beam_direction " << beam_direction << " beam_direction contr.:" << std::sqrt(beam_direction.contract(beam_direction)) << std::endl << " beam_direction_HH_COM " << beam_direction_HH_COM << " beam_direction_HH_COM contr.:" << std::sqrt(beam_direction_HH_COM.contract(beam_direction_HH_COM)) << std::endl;
-      // _outputFileGeneral << "beam_antidirection " << beam_antidirection << " beam_antidirection contr.:" << std::sqrt(beam_antidirection.contract(beam_antidirection)) << std::endl << " beam_antidirection_HH_COM " << beam_antidirection_HH_COM << " beam_antidirection_HH_COM contr.:" << std::sqrt(beam_antidirection_HH_COM.contract(beam_antidirection_HH_COM)) << std::endl;
-      // _outputFileGeneral << "check negative sqrt value: " << std::sqrt(-1) << " = -nan ?" << std::endl;
-      // _outputFileGeneral << "check angle between light in direction of z-axis (1,0,0,1) and the z-axis (0,0,0,1) before: " << angle(z_light,z_dir) << " and after the boost: " << angle(z_light_HH_COM,z_dir_HH_COM) << std::endl;
-      // _outputFileGeneral << "check if the angles are equal (w.r.t. beam direction): (H1, beam_dir_pos): " << angle(beam_direction_HH_COM, mom_bb_HH_COM) << " (H2, beam_dir_neg): " << angle(beam_antidirection_HH_COM, mom_tautau_HH_COM) << std::endl;
-      // _outputFileGeneral << "check if the average angle (w.r.t. beam direction): ((H1, beam_dir_pos)+(H2, beam_dir_neg))/2: " << (angle(beam_direction_HH_COM, mom_bb_HH_COM)+angle(beam_antidirection_HH_COM, mom_tautau_HH_COM))/2 << std::endl;
-      // _outputFileGeneral << "check if the angles are equal (w.r.t. z direction): (H1, z_dir_pos): " << angle(z_dir_HH_COM, mom_bb_HH_COM) << " (H1, z_dir_neg): " << angle(z_antidir_HH_COM, mom_tautau_HH_COM) << std::endl;
-      // _outputFileGeneral << "check beam direction symmetry: " << angle(beam_direction, z_dir) << " " << angle(beam_antidirection, z_antidir) << std::endl;
-      // _outputFileGeneral << "check beam direction symmetry in HH_COM: " << angle(beam_direction_HH_COM, z_dir_HH_COM) << " " << angle(beam_antidirection_HH_COM, z_antidir_HH_COM) << std::endl;
 
       
       // Reweighting
@@ -483,7 +433,7 @@ namespace Rivet {
         if (*_name == "3D_EFT") {
           _reweightingConst = getReweightingConst(m_HH, pT_HH, cos_theta_star, _reweightingInputPairs);
           if (_reweightingConst == 9999.) {              
-            std::cerr << YELLOW "Error: " RESET "some correct bin could not be found in event " << _rawEventCount << ". m_HH = " << m_HH << " Sample: " << _dataIdNr << std::endl;
+            std::cerr << YELLOW "Error: " RESET "some correct bin could not be found in event " << dbl(*_eventCount)/sumOfWeights()*(_eventCount->numEntries()) << ". m_HH = " << m_HH << " Sample: " << _dataIdNr << std::endl;
             _reweightingConst = 1.;
             std::cerr << YELLOW "The Event is vetoed!" RESET << std::endl;
             vetoEvent;
@@ -494,7 +444,6 @@ namespace Rivet {
         for ( ; _name != _reweightingVariableNames.end(); ++_name, ++_values) {
           if (_h.count(*_name) != 1) {
             std::cerr << YELLOW "ERROR:" RESET " name of a reweighting variable did not fit any histogram! Check the spelling.";
-            _outputFileGeneral << "ERROR: name of a reweighting variable did not fit any histogram! Check the spelling.";
           }
           if      (*_name ==          "m_HH" ) _reweightingConst *= getReweightingConst(*_name,  m_HH, *_values);
           else if (*_name ==          "pT_HH") _reweightingConst *= getReweightingConst(*_name, pT_HH, *_values);
@@ -563,7 +512,7 @@ namespace Rivet {
       const Weight _weight = event.weights()[0] * _reweightingConst;
       _w["weights"]->fill(_weight, 1 / _weight);
       if (_weight > 500) {
-        std::cerr << YELLOW "Warning: " RESET "Very large event weight: " << _weight << " (event: " << _rawEventCount << ", sample nr.: " << _dataIdNr << ")" << std::endl;
+        std::cerr << YELLOW "Warning: " RESET "Very large event weight: " << _weight << " (event: " << dbl(*_eventCount)/sumOfWeights()*(_eventCount->numEntries()) << ", sample nr.: " << _dataIdNr << ")" << std::endl;
       }
       _w3["w3D__m_HH__pT_HH__cos_theta_star"]->fill({m_HH, pT_HH, cos_theta_star}, 1/_weight);
 
@@ -633,8 +582,9 @@ namespace Rivet {
       _outputCSV << "sumOfWeights " << sumOfWeights() << std::endl;
       // scale(_h, crossSection()/sumOfWeights());
       scale(_h, _run2Luminosity*crossSection()/sumOfWeights());
-      normalize(_w, _rawEventCount);
-      normalize(_w3, _rawEventCount);
+      normalize(_w, dbl(*_eventCount)/sumOfWeights()*(_eventCount->numEntries()));
+      normalize(_w3, dbl(*_eventCount)/sumOfWeights()*(_eventCount->numEntries()));
+      std::cerr << YELLOW "Event count: " RESET << dbl(*_eventCount)*sumOfWeights() << " or " << dbl(*_eventCount)/sumOfWeights()*(_eventCount->numEntries()) << " or incl xsec: " << dbl(*_eventCount)*crossSection()/sumOfWeights() << std::endl;
       
       if (_outputCSV.is_open()) {
         for (const auto& [_histo_name, _histo] : _h) {
@@ -679,10 +629,6 @@ namespace Rivet {
       for (const auto& [_histo_name, _histo] : _h) {
         const double _width_of_last_bin = _histo.binning().widths<0>().back();
         *_e["e_"s+_histo_name] = _histo->mkEstimate(_e["e_"s+_histo_name]->path(), "stats", true, _width_of_last_bin);
-        
-        _outputFileGeneral << "histo name: " << _histo_name << std::endl;
-        _outputFileGeneral << "histo binning check, widths: " << _histo.binning().widths<0>() << std::endl;
-        _outputFileGeneral << "edges: " << _histo.binning().edges<0>() << std::endl;
       }
 
       // create 2D slices out of the 3D weights histogram
@@ -699,8 +645,8 @@ namespace Rivet {
       }
       std::cerr << "Warning: check the bin edges: " << _w2["m_HH__pT_HH__1"].binning().axis<0>().edges() << " same???" << std::endl;
 
-      _cutflows->binAt("Taus")->normalizeFirst(_rawEventCount);
-      _cutflows->binAt("Bjets")->normalizeFirst(_rawEventCount);
+      _cutflows->binAt("Taus")->normalizeFirst(dbl(*_eventCount)/sumOfWeights()*(_eventCount->numEntries()));
+      _cutflows->binAt("Bjets")->normalizeFirst(dbl(*_eventCount)/sumOfWeights()*(_eventCount->numEntries()));
       // MSG_INFO("CUTFLOWS:\n\n" << _cutflows);
       _cutflows->print(_outputCutflow);
 
@@ -800,11 +746,12 @@ namespace Rivet {
       return outcome;
     }
 
-    bool majorityIsTrue(const std::vector<bool>& values) {
-      size_t trueCount = std::accumulate(values.begin(), values.end(), 0);
-      _outputFileGeneral << "Compare length and trueCount: length: " << values.size() << " count: " << trueCount << std::endl; 
-      return trueCount > values.size() / 2;
-    }
+    /// not in use anymore
+    // bool majorityIsTrue(const std::vector<bool>& values) {
+    //   size_t trueCount = std::accumulate(values.begin(), values.end(), 0);
+    //   std::cout << "Compare length and trueCount: length: " << values.size() << " count: " << trueCount << std::endl; 
+    //   return trueCount > values.size() / 2;
+    // }
 
     Particle retreiveHiggsFromBjet(const Jet& bjet) {
       Particle higgs;
@@ -911,9 +858,9 @@ namespace Rivet {
       doubles _histogramEdges_pT_HH = _h["pT_HH"].binning().edges<0>();
       doubles _histogramEdges_cos_theta_star = _h["cos_theta_star"].binning().edges<0>();
 
-      _outputFileGeneral << "check bin edges m_HH" << _histogramEdges_m_HH << std::endl;
-      _outputFileGeneral << "check bin edges pT_HH" << _histogramEdges_pT_HH << std::endl;
-      _outputFileGeneral << "check bin edges cos_theta_star" << _histogramEdges_cos_theta_star << std::endl;
+      // std::cout << "check bin edges m_HH" << _histogramEdges_m_HH << std::endl;
+      // std::cout << "check bin edges pT_HH" << _histogramEdges_pT_HH << std::endl;
+      // std::cout << "check bin edges cos_theta_star" << _histogramEdges_cos_theta_star << std::endl;
 
       string _midpoint_m_HH;
       string _midpoint_pT_HH;
@@ -959,8 +906,8 @@ namespace Rivet {
       }
 
       if (_midpoint_m_HH.empty() || _midpoint_pT_HH.empty() || _midpoint_cos_theta_star.empty()) {
-        _outputFileGeneral << "variable values: m_HH " << _m_HH_value << " pthh " << _pT_HH_value << " costhetastar " << _cos_theta_star_value << std::endl;
-        _outputFileGeneral << "midpoints: m_HH " << _midpoint_m_HH << " pthh " << _midpoint_pT_HH << " costhetastar " << _midpoint_cos_theta_star << std::endl;
+        std::cerr << "variable values: m_HH " << _m_HH_value << " pthh " << _pT_HH_value << " costhetastar " << _cos_theta_star_value << std::endl;
+        std::cerr << "midpoints: m_HH " << _midpoint_m_HH << " pthh " << _midpoint_pT_HH << " costhetastar " << _midpoint_cos_theta_star << std::endl;
         return 9999.;
       }
 
@@ -972,7 +919,7 @@ namespace Rivet {
         _reweightingConst = _inputValues[_key.str()];
       } 
       else {
-        _outputFileGeneral << "The key did not exist! key = " << _key.str() << "." << std::endl;
+        std::cerr << "The key did not exist! key = " << _key.str() << "." << std::endl;
         return 9999.;
       }
 
@@ -1020,6 +967,7 @@ namespace Rivet {
 
     /// @name Histograms
     /// @{
+
     map<string, Histo1DPtr> _h;
     map<string, Histo1DPtr> _w;
     map<string, Histo2DPtr> _w2;
@@ -1030,12 +978,54 @@ namespace Rivet {
     map<string, Profile2DPtr> _p;
     CutflowsPtr _cutflows;
 
-    std::vector<YODA::Estimate2D> _test2Ds;
-    // std::vector<YODA::Histo2D> _test2Ds;
-    
-
     /// @}
 
+    /// @name Variables
+    /// @{
+
+    // Output file for debugging
+    std::ofstream _outputFileGeneral;
+    // Output file for storing information relevant for plotting. 
+    // Layout:
+    // name1 value value value ... [newline]
+    // name2 value value value ... [newline]
+    std::ofstream _outputCSV;
+    // Output file for the cutflow, could be removed later on; The Cutflow is better observed in the histograms
+    std::ofstream _outputCutflow;
+    // Vector of input files with the reweighting factors
+    bool _reweighting;
+    std::vector<doubles> _reweightingInputValues;  // std::vector<doubles>
+    std::map<string,double> _reweightingInputPairs;
+    // For the correlations:
+    // doubles _list_m_HH;
+    // doubles _list_n_Jet;
+    // doubles _list_pT_HH;
+    std::map<string, doubles> _kinematic_variables;
+    
+    // int _rawEventCount = 0;
+    CounterPtr _eventCount;
+    double _run2Luminosity = 140068.94;
+
+    // Analysis Option INVISIBLES: whether to include invisible final state particles (neutrinos) or not
+    bool _includeInvisibles = false;
+    // Analysis Option MUONS: whether to include Muons in jet reco or not; could be removed and instead included by default
+    bool _includeMuonsInJets = false;
+    // Analysis Option TRUEBH: whether to calculate with the real Higgs momentum instead of the invariant dibjet momentum
+    bool _trueHFromBjet = false;
+    // Analysis Option ANALYSISCUTS: whether to make kinematic cuts, based on JHEP07(2023)040
+    bool _analysisCuts = false;
+    // Analysis Option REWEIGHTING: whether  to apply weights (bool) and to which sample (size_t). 
+    //                              Designed for a reweighting of the SM sample to some EFT sample w.r.t. some kinematic variable for which a histogram exists.
+    size_t _reweightingNr;
+    // Analysis Option REWEIGHTINGVARS: names of all histograms in the correct order that are used for the reweighting,
+    //                                  "__" should be used as delimiter (e.g. 3D_EFT__m_HH__pT_HH)
+    ///                                 @note 3D_EFT always needs to be first, if applied
+    ///                                       Options: 3D_EFT, m_HH, pT_HH, cos_theta_star, n_Jet
+    strings _reweightingVariableNames;
+    // Analysis Option IDNR: get the analyzed datasets identification number. 
+    //                       Required for the output file naming: expect either "123456" or "123456_test"
+    std::string _dataIdNr;
+    /// @}
 
   };
 
