@@ -232,7 +232,7 @@ namespace Rivet {
       _cutflows->groupfillinit();
       // _rawEventCount ++;
       _eventCount->fill();
-      std::cout << "Event: " << dbl(*_eventCount)/sumOfWeights()*(_eventCount->numEntries()) << std::endl;
+      // std::cout << "Event: " << dbl(*_eventCount)/sumOfWeights()*(_eventCount->numEntries()) << std::endl;
       // _outputFileGeneral << "Event: " << _rawEventCount << std::endl;
 
       
