@@ -1,0 +1,34 @@
+g++ -o "RivetMY_HHBBTT_ANALYSIS.so" 
+[...]
+-I/usr/include/hdf5/serial -L/usr/lib/x86_64-linux-gnu/hdf5/serial -lcrypto -lcurl -lpthread MY_HHBBTT_ANALYSIS.cc
+
+
+/cvmfs/sft.cern.ch/lcg/releases/gcc/11.3.0-de683/x86_64-el9/bin/g++ -o "RivetMY_HHBBTT_ANALYSIS.so" 
+[...]
+-std=c++17 -DNDEBUG -I/home/fr/fr_jp342/rivet_installation_411/hdf5-1.14.6/src/H5FDsubfiling MY_HHBBTT_ANALYSIS.cc
+
+########
+-std=c++17  -shared -fPIC -I/usr/include -pedantic  -Wall -Wunused-variable 
+-Wno-long-long -Wno-format -Werror=uninitialized -Werror=delete-non-virtual-dtor -fopenmp  -O2 -Wl,--no-as-needed -lHepMC3 -lHepMC3search
+-lYODA -ldl -lfastjet -lfastjetcontribfragile -lfastjetplugins -lfastjettools -lhdf5 -lhdf5_hl -lm
+-lsiscone -lsiscone_spherical -lsz -lz  -lRivet -L/home/fr/fr_jp342/rivet_installation_411/local/lib -L/home/fr/fr_jp342/rivet_installation_411/local/lib64 
+-I/home/fr/fr_jp342/rivet_installation_411/local/include 
+
+-I/usr/include/hdf5/serial -L/home/fr/fr_jp342/rivet_installation_411/lib/x86_64-linux-gnu/hdf5/serial -lcrypto -lcurl -lpthread
+
+####
+g++ -o "RivetMY_HHBBTT_ANALYSIS.so"  -std=c++17  -shared -fPIC -I/home/fr/fr_jp342/rivet_installation_411/include -pedantic  -Wall -Wunused-variable  -Wno-long-long -Wno-format -Werror=uninitialized -Werror=delete-non-virtual-dtor -fopenmp  -O2 -Wl,--no-as-needed -lHepMC3 -lHepMC3search -lYODA -ldl -lfastjet -lfastjetcontribfragile -lfastjetplugins -lfastjettools -lhdf5 -lhdf5_hl -lm -lsiscone -lsiscone_spherical -lsz -lz  -lRivet -L/home/fr/fr_jp342/rivet_installation_411/local/lib -L/home/fr/fr_jp342/rivet_installation_411/local/lib64 -I/home/fr/fr_jp342/rivet_installation_411/local/include -I/home/fr/fr_jp342/rivet_installation_411/include/hdf5/serial -L/home/fr/fr_jp342/rivet_installation_411/lib/x86_64-linux-gnu/hdf5/serial -lcrypto -lcurl -lpthread MY_HHBBTT_ANALYSIS.cc
+########
+
+-std=c++17  -shared -fPIC -I/usr/include -pedantic  -Wall -Wunused-variable 
+-Wno-long-long -Wno-format -Werror=uninitialized -Werror=delete-non-virtual-dtor -fopenmp  -O2 -Wl,--no-as-needed -lHepMC3 -lHepMC3search
+-lYODA -ldl -lfastjet -lfastjetcontribfragile -lfastjetplugins -lfastjettools -lhdf5 -lhdf5_hl -lm
+-lsiscone -lsiscone_spherical -lsz -lz  -lRivet -L/usr/local/lib -L/usr/local/lib64
+-I/usr/local/include
+
+-std=c++17  -shared -fPIC -I/usr/include -pedantic  -Wall -Wunused-variable 
+-Wno-long-long -Wno-format -Werror=uninitialized -Werror=delete-non-virtual-dtor -fopenmp  -O2 -Wl,--no-as-needed -lHepMC3 -lHepMC3search
+-lYODA -ldl -lfastjet -lfastjetcontribfragile -lfastjetplugins -lfastjettools -lhdf5 -lhdf5_hl -lm
+-lsiscone -lsiscone_spherical -lsz -lz  -lRivet -L/home/fr/fr_jp342/rivet_installation_411/local/lib -L/home/fr/fr_jp342/rivet_installation_411/local/lib64 
+-I/home/fr/fr_jp342/rivet_installation_411/local/include 
+

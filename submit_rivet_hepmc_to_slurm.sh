@@ -4,15 +4,18 @@
 #SBATCH --nodes=1
 #SBATCH --ntasks-per-node=38
 #SBATCH --cpus-per-task=1
-#SBATCH --time=02:30:00
-#SBATCH --mem=200gb
+#SBATCH --time=01:00:00
+#SBATCH --mem=700gb
 # export THE_JOB_ID=${SLURM_JOB_ID}
 
-./helper_run_rivet_hepmc_14TeV_slurm.sh 3
+./helper_run_rivet_hepmc_14TeV_slurm.sh $1 $2 $3
 
 # expected: (HEFT)
 ## running time: 2:30h
-## mem usage: 200gb
+## mem usage: 200gb (max value: 700gb)
+
+# tasks: 38 for HEFT, 3 jobs x 142 tasks per node for SM (combinations: 142, 142 142, 142 284)
+# combine SM by hand: rivet-merge --pwd --assume-reentrant -j $FileNr -e -o MyOutput_HHBBTT_MCGen_14TeV_000459_evAll_XX.yoda.gz MyOutput_HHBBTT_MCGen_14TeV_000459_ev[71000000,14200000,21300000]_XX.yoda.gz
 
 
 ### Comments on parallelizing: #############
@@ -33,4 +36,6 @@
 
 ### Inputs: #################################
 # $1:  Reference number that should be executed (e.g. 0 for SM, or 5 for ctthh1p0)
+# $2:  ($NJobsMax) Can be used to provide max number of jobs (maximum is --tasks-per-node)
+# $3:  ($NJobsSkip) Can be used to provide a number of jobs to skip (skips the first $3 jobs)
 #############################################

@@ -97,7 +97,7 @@ for histo_name in histo_names:
         # calculate the chi2
         chi2_red = my_chi2(*values_and_errors[:4])
         if len(values_and_errors) > 4 :
-            print("Warning: more than two histograms were being plotted\n         The chi2 is calculated for the two that where plotted first.")
+            print("\nWarning: more than two histograms were being plotted\n         The chi2 is calculated for the two that where plotted first.")
         
         # place the calculated value underneath the text in the upper right corner of the plots.
         pattern_annotation = r'\\\\fontsize{10pt}{10pt}\\\\selectfont \$\\sqrt{s}\$ = .*? TeV, .*? fb\$\^{-1}\$'
