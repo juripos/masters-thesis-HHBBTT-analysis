@@ -253,14 +253,12 @@ END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/corr_pTHH_NJet
 Title=Correlation of $p^T_{HH}$ and $N_\mathrm{jet}$
-#": R ="
 XLabel=$p^T_{HH}$ [GeV]
 YLabel=Number of Jets
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/corr_mHH_pTHH
 Title=Correlation of $m_{HH}$ and $p^T_{HH}$
-#": R ="
 XLabel=$m_{HH}$ [GeV]
 YLabel=$p^T_{HH}$ [GeV]
 XMin=0
@@ -269,7 +267,6 @@ END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/corr_mHH_NJet
 Title=Correlation of $m_{HH}$ and $N_\mathrm{jet}$
-#": R ="
 XLabel=$m_{HH}$ [GeV]
 YLabel=Number of Jets
 XMin=0
@@ -343,7 +340,7 @@ XLabel=$m_{HH}$ [GeV]
 END PLOT
 
 BEGIN TEXT /MY_HHBBTT_ANALYSIS/* logo
-PlotText=\\fontsize{14pt}{14pt}\\selectfont {\\bfseries \\itshape ATLAS} \\fontsize{12pt}{12pt}\\selectfont Internal \n \\fontsize{10pt}{10pt}\\selectfont $\sqrt{s}$ = 13 TeV, 140 fb$^{-1}$
+PlotText=\\fontsize{14pt}{14pt}\\selectfont {\\bfseries \\itshape ATLAS} \\fontsize{12pt}{12pt}\\selectfont Internal \n \\fontsize{10pt}{10pt}\\selectfont $\sqrt{s}$ = 14 TeV, ?? fb$^{-1}$
 XPos=0.63
 YPos=0.81
 # FontSize=14
