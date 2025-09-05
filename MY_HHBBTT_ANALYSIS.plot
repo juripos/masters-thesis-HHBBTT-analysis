@@ -340,7 +340,7 @@ XLabel=$m_{HH}$ [GeV]
 END PLOT
 
 BEGIN TEXT /MY_HHBBTT_ANALYSIS/* logo
-PlotText=\\fontsize{14pt}{14pt}\\selectfont {\\bfseries \\itshape ATLAS} \\fontsize{12pt}{12pt}\\selectfont Internal \n \\fontsize{10pt}{10pt}\\selectfont $\sqrt{s}$ = 13 TeV, 140 fb$^{-1}$
+PlotText=\\fontsize{14pt}{14pt}\\selectfont {\\bfseries \\itshape ATLAS} \\fontsize{12pt}{12pt}\\selectfont Internal \n \\fontsize{10pt}{10pt}\\selectfont $\sqrt{s}$ = 14 TeV, ?? fb$^{-1}$
 XPos=0.63
 YPos=0.81
 # FontSize=14

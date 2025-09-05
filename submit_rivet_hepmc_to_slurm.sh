@@ -15,7 +15,8 @@
 ## mem usage: 200gb (max value: 700gb)
 
 # tasks: 38 for HEFT, 3 jobs x 142 tasks per node for SM (combinations: 142, 142 142, 142 284)
-# combine SM by hand: rivet-merge --pwd --assume-reentrant -j $FileNr -e -o MyOutput_HHBBTT_MCGen_14TeV_000459_evAll_XX.yoda.gz MyOutput_HHBBTT_MCGen_14TeV_000459_ev[71000000,14200000,21300000]_XX.yoda.gz
+# combine SM by hand: rivet-merge --pwd --assume-reentrant -j 3 -e -o MyOutput_HHBBTT_MCGen_14TeV_000459_evAll_TTTF.yoda.gz MyOutput_HHBBTT_MCGen_14TeV_000459_ev7100000_TTTF.yoda.gz MyOutput_HHBBTT_MCGen_14TeV_000459_ev14200000_TTTF.yoda.gz MyOutput_HHBBTT_MCGen_14TeV_000459_ev21300000_TTTF.yoda.gz
+# combine SM by hand from original files: rivet-merge --pwd --assume-reentrant -e -o /home/fr/fr_jp342/my-hhbbtt-analysis-project/MyOutput_HHBBTT_MCGen_14TeV_000459_evAll_TTTF.yoda.gz /work/classic/fr_jp342-event_generation/rivet_run/000459/*
 
 
 ### Comments on parallelizing: #############

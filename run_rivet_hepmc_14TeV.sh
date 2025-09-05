@@ -83,6 +83,7 @@ NJobs=0   # Number of actually submitted jobs
 LastEvent=0
 NJobsMax=$2
 NJobsSkip=$3
+OutputFiles=()
 for f in ${InputFiles[@]}; do
     for TimesPerFile in $(seq 1 $((100000 / $NEPerJob))); do
         ((FileNr++))
@@ -112,6 +113,7 @@ for f in ${InputFiles[@]}; do
         rivet --pwd -n "$NEPerJob" --nskip "$(( ($TimesPerFile - 1) * $NEPerJob ))" -o "/work/classic/fr_jp342-event_generation/rivet_run/${id%%_*}/MyOutput_HHBBTT_MCGen_14TeV_${id%%_*}_$(( ( $FileNr - 1 ) * $NEPerJob ))_${INVISIBLES:0:1}${MUONS:0:1}${TRUEBH:0:1}${ANALYSISCUTS:0:1}.yoda.gz" -a "MY_HHBBTT_ANALYSIS:INVISIBLES=$INVISIBLES:MUONS=$MUONS:TRUEBH=$TRUEBH:ANALYSISCUTS=$ANALYSISCUTS:REWEIGHTING=$REWEIGHTING:IDNR=${id%%_*}" "$f" > $ShellOutput &  # std::cout goes to ShellOutput, std::cerr goes to slurm-<JobID>.out
         # echo "rivet --pwd -n '$NEPerJob' --nskip '$(( ($TimesPerFile - 1) * $NEPerJob ))' -o '/work/classic/fr_jp342-event_generation/rivet_run/${id%%_*}/MyOutput_HHBBTT_MCGen_14TeV_${id%%_*}_$(( ( $FileNr - 1 ) * $NEPerJob ))_${INVISIBLES:0:1}${MUONS:0:1}${TRUEBH:0:1}${ANALYSISCUTS:0:1}.yoda.gz' -a 'MY_HHBBTT_ANALYSIS:INVISIBLES=$INVISIBLES:MUONS=$MUONS:TRUEBH=$TRUEBH:ANALYSISCUTS=$ANALYSISCUTS:REWEIGHTING=$REWEIGHTING:IDNR=${id%%_*}' '$f' > $ShellOutput &"
 
+        OutputFiles+=("/work/classic/fr_jp342-event_generation/rivet_run/${id%%_*}/MyOutput_HHBBTT_MCGen_14TeV_${id%%_*}_$(( ( $FileNr - 1 ) * $NEPerJob ))_${INVISIBLES:0:1}${MUONS:0:1}${TRUEBH:0:1}${ANALYSISCUTS:0:1}.yoda.gz")
         LastEvent=$(( $FileNr * $NEPerJob ))
 
         ((NJobs++))
@@ -136,7 +138,13 @@ echo the output ending was: ${OutputName##*_}  # used below in the merge command
 # if [ $FileNr -ge 128 ]; then  # use max 128 cores for merging
 #     FileNr=128
 # fi
-rivet-merge --pwd --assume-reentrant -j $FileNr -e -o /home/fr/fr_jp342/my-hhbbtt-analysis-project/MyOutput_HHBBTT_MCGen_14TeV_${id%%_*}_ev${LastEvent}_${OutputName##*_} ${OutputName%/*}/*
+if [[ "${id%%_*}" == "000459" ]]; then
+    echo skipping the merging for the SM sample
+else
+    rivet-merge --pwd --assume-reentrant -j $FileNr -e -o /home/fr/fr_jp342/my-hhbbtt-analysis-project/MyOutput_HHBBTT_MCGen_14TeV_${id%%_*}_${OutputName##*_} ${OutputFiles[@]}
+fi
+# rivet-merge --pwd --assume-reentrant -j $FileNr -e -o /home/fr/fr_jp342/my-hhbbtt-analysis-project/MyOutput_HHBBTT_MCGen_14TeV_${id%%_*}_ev${LastEvent}_${OutputName##*_} ${OutputFiles[@]}
+# rivet-merge --pwd --assume-reentrant -j $FileNr -e -o /home/fr/fr_jp342/my-hhbbtt-analysis-project/MyOutput_HHBBTT_MCGen_14TeV_${id%%_*}_ev${LastEvent}_${OutputName##*_} ${OutputName%/*}/*
 
 echo Time: $(date); elapsed=$(($(date +%s) - start_time))
 echo "Time elapsed: $((elapsed / 3600)):$(((elapsed % 3600) / 60)):$((elapsed % 60)) h"

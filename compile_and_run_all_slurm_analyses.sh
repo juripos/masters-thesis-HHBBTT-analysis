@@ -25,3 +25,17 @@ sbatch submit_rivet_hepmc_to_slurm.sh 3
 sbatch submit_rivet_hepmc_to_slurm.sh 4
 sbatch submit_rivet_hepmc_to_slurm.sh 5
 sbatch submit_rivet_hepmc_to_slurm.sh 6
+
+squeue
+echo "Waiting for the jobs to finish, and then combine the SM outputs"
+
+sleep 10
+job_count=$(squeue | wc -l)
+
+# "1" means only the headers are printed by squeue
+while [ ! "$job_count" -eq "1" ]; do
+    sleep 10
+    job_count=$(squeue | wc -l)
+done
+
+rivet-merge --pwd --assume-reentrant -e -o /home/fr/fr_jp342/my-hhbbtt-analysis-project/MyOutput_HHBBTT_MCGen_14TeV_000459_TTTF.yoda.gz /work/classic/fr_jp342-event_generation/rivet_run/000459/*
