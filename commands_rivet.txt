@@ -7,3 +7,5 @@ singularity run -B /work/classic/fr_jp342-event_generation/14TeV/hh_mc_gghh/hepm
 
 rivet -n 2000 -o Rivet1.yoda --pwd -a MY_HHBBTT_ANALYSIS:INVISIBLES=TRUE:MUONS=TRUE:TRUEBH=TRUE:ANALYSISCUTS=FALSE:REWEIGHTING=0:IDNR=000044 /work/classic/fr_jp342-event_generation/14TeV/hh_mc_gghh/hepmc/000044/evgen_cgghh0p5_003.hepmc
 rivet-merge --assume-reentrant -e -o Rivet.yoda Rivet[1,2].yoda --pwd
+
+rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_MCGen_14TeV_000045_TTTF.yoda.gz:"Title=000045":"LineColor=${COLORS[2]}" MyOutput_HHBBTT_MCGen_14TeV_000048_TTTF.yoda.gz:"Title=000048":"LineColor=${COLORS[5]}" MyOutput_HHBBTT_MCGen_14TeV_000047_TTTF.yoda.gz:"Title=000047":"LineColor=${COLORS[4]}" MyOutput_HHBBTT_MCGen_14TeV_000046_TTTF.yoda.gz:"Title=000046":"LineColor=${COLORS[3]}" MyOutput_HHBBTT_MCGen_14TeV_000049_TTTF.yoda.gz:"Title=000049":"LineColor=${COLORS[6]}" MyOutput_HHBBTT_MCGen_14TeV_000044_TTTF.yoda.gz:"Title=000044":"LineColor=${COLORS[1]}" MyOutput_HHBBTT_MCGen_14TeV_000459_TTTF.yoda.gz:"Title=SM":"LineColor=${COLORS[0]}"
