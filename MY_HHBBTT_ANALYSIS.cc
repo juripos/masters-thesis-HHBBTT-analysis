@@ -177,8 +177,8 @@ namespace Rivet {
       // (This was the latest from my own studies) 
       // book(_h["pT_HH"],               "pT_HH",  {0.0, 3., 6., 9., 12., 15., 18., 21., 24., 27., 30.0, 35., 40.0, 50.0, 60.0, 70.0, 87.0, 110.0, 140.0, 170.0, 230.0, 300.0, 400.0, 500.0, 650.0});  // , 600.0,.. , 700.0, 800.0, 900.0, 1000.});
       book(_h["pT_HH"],               "pT_HH",  {0., 20., 40., 70., 100., 140., 200., 290., 2500.});
-      const doubles bins_3DmHH = {250., 270., 290., 310., 330., 350., 370., 390., 410., 430., 450., 490., 530., 570., 610., 650., 700., 750., 800., 850., 900., 1000., 1200., 2500.};
-      const doubles bins_3DpT = {0., 20., 40., 70., 100., 140., 200., 290., 3000.};
+      const doubles bins_3DmHH = {250., 270., 290., 310., 330., 350., 370., 390., 410., 430., 450., 490., 530., 570., 610., 650., 700., 750., 800., 850., 900., 1000., 1200., 2500., 3000., 4000., 5000., 6000., 7000., 8000., 9000.,10000., 12000., 14000.};
+      const doubles bins_3DpT = {0., 20., 40., 70., 100., 140., 200., 290., 3000., 4000., 5000., 6000., 7000., 8000., 9000.,10000.,};
       const doubles bins_3Dcos = {0., 0.25, 0.5, 0.75, 1.0};
       book(_h["m_HH_3Dbinning"],                     "m_HH_3Dbinning",  bins_3DmHH);
       book(_h["pT_HH_3Dbinning"],                   "pT_HH_3Dbinning",  bins_3DpT );
@@ -602,20 +602,24 @@ namespace Rivet {
       normalize(_w, dbl(*_eventCount)/sumOfWeights()*(_eventCount->numEntries()));
       normalize(_w3, dbl(*_eventCount)/sumOfWeights()*(_eventCount->numEntries()));
       std::cerr << YELLOW "Event count: " RESET << dbl(*_eventCount)/sumOfWeights()*(_eventCount->numEntries()) << std::endl;
-      
-      /// @note Pearson correlation can only be computed with the full run information, 
-      /// since all values of the _kinematic_variables["xx"] must to be available.
-      if (_wasAnalyzed) {
 
+      if (_nominalWeight) {
         // const doubles bins_3DmHH = {250., 270., 290., 310., 330., 350., 370., 390., 410., 430., 450., 490., 530., 570., 610., 650., 700., 750., 800., 850., 900., 1000., 1200., 2500.};
         // const doubles bins_3DpT = {0., 20., 40., 70., 100., 140., 200., 290., 3000.};
         // const doubles bins_3Dcos = {0., 0.25, 0.5, 0.75, 1.0};
         for ( auto bin : _r["_r3D__m_HH__pT_HH__cos_theta_star"]->bins()) {
           const double _entries = bin.numEntries();
-          if (_entries < 100.) {
-            std::cout << "the bin at m_HH, pT_hh, cos = " << bin.xMid() << ", " << bin.yMid() << ", " << bin.zMid() << " has only " << _entries << " entries." << std::endl;
-          }
+          // if (_entries < 100.) {
+          //   std::cout << "the bin at m_HH, pT_hh, cos = " << bin.xMid() << ", " << bin.yMid() << ", " << bin.zMid() << " has only " << _entries << " entries." << std::endl;
+          // }
+
         }
+      }
+
+      /// @note Pearson correlation can only be computed with the full run information, 
+      /// since all values of the _kinematic_variables["xx"] must to be available.
+      /// Also: Only the nominal weight can be computed, since _kinematic_variables does not contain any weights / there is not event weight in 'void finalize()'
+      if (_wasAnalyzed && _nominalWeight) {
 
         book(_p["correlations"], "correlations", _kinematic_variables.size(), 0.5, _kinematic_variables.size()+0.5
                                                , _kinematic_variables.size(), 0.5, _kinematic_variables.size()+0.5 );
@@ -635,7 +639,6 @@ namespace Rivet {
             _p["correlations"]->fill({_counter1, _counter2, pearsonCorrelation(values1, values2)});
           }
         }
-        _wasAnalyzed = false;  // Only the nominal weight can be computed, since _kinematic_variables does not contain any weights
         if (_outputCSV.is_open()) _outputCSV.close();
       }
 
@@ -669,6 +672,8 @@ namespace Rivet {
       _cutflows->binAt("Taus")->normalizeFirst(dbl(*_eventCount)/sumOfWeights()*(_eventCount->numEntries()));
       _cutflows->binAt("Bjets")->normalizeFirst(dbl(*_eventCount)/sumOfWeights()*(_eventCount->numEntries()));
       // MSG_INFO("CUTFLOWS:\n\n" << _cutflows);
+      
+      _nominalWeight = false;  // is true by default, and set to false after first execution of 'void finalize()'
     }
 
     /// @}
@@ -1014,6 +1019,7 @@ namespace Rivet {
     CounterPtr _eventCount;
     double _run2Luminosity = 140068.94;
     bool _wasAnalyzed = false;
+    bool _nominalWeight = true;
 
     // Analysis Option INVISIBLES: whether to include invisible final state particles (neutrinos) or not
     bool _includeInvisibles = false;
