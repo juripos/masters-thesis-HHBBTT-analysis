@@ -110,10 +110,10 @@ for f in ${InputFiles[@]}; do
         #------------------------------------------------------------------------------------------------------------------#
 
         # replace the IDENTIFYERNR space holder with the ID, replace the SkipEvents number, and replace the input files
-        rivet --pwd -n "$NEPerJob" --nskip "$(( ($TimesPerFile - 1) * $NEPerJob ))" -o "/work/classic/fr_jp342-event_generation/rivet_run/${id%%_*}/MyOutput_HHBBTT_MCGen_14TeV_${id%%_*}_$(( ( $FileNr - 1 ) * $NEPerJob ))_${INVISIBLES:0:1}${MUONS:0:1}${TRUEBH:0:1}${ANALYSISCUTS:0:1}.yoda.gz" -a "MY_HHBBTT_ANALYSIS:INVISIBLES=$INVISIBLES:MUONS=$MUONS:TRUEBH=$TRUEBH:ANALYSISCUTS=$ANALYSISCUTS:REWEIGHTING=$REWEIGHTING:IDNR=${id%%_*}" "$f" > $ShellOutput &  # std::cout goes to ShellOutput, std::cerr goes to slurm-<JobID>.out
-        # echo "rivet --pwd -n '$NEPerJob' --nskip '$(( ($TimesPerFile - 1) * $NEPerJob ))' -o '/work/classic/fr_jp342-event_generation/rivet_run/${id%%_*}/MyOutput_HHBBTT_MCGen_14TeV_${id%%_*}_$(( ( $FileNr - 1 ) * $NEPerJob ))_${INVISIBLES:0:1}${MUONS:0:1}${TRUEBH:0:1}${ANALYSISCUTS:0:1}.yoda.gz' -a 'MY_HHBBTT_ANALYSIS:INVISIBLES=$INVISIBLES:MUONS=$MUONS:TRUEBH=$TRUEBH:ANALYSISCUTS=$ANALYSISCUTS:REWEIGHTING=$REWEIGHTING:IDNR=${id%%_*}' '$f' > $ShellOutput &"
+        rivet --pwd -n "$NEPerJob" --nskip "$(( ($TimesPerFile - 1) * $NEPerJob ))" -o "${DIR}/${id%%_*}/MyOutput_HHBBTT_MCGen_14TeV_${id%%_*}_$(( ( $FileNr - 1 ) * $NEPerJob ))_${INVISIBLES:0:1}${MUONS:0:1}${TRUEBH:0:1}${ANALYSISCUTS:0:1}.yoda.gz" -a "MY_HHBBTT_ANALYSIS:INVISIBLES=$INVISIBLES:MUONS=$MUONS:TRUEBH=$TRUEBH:ANALYSISCUTS=$ANALYSISCUTS:REWEIGHTING=$REWEIGHTING:IDNR=${id%%_*}" "$f" > $ShellOutput &  # std::cout goes to ShellOutput, std::cerr goes to slurm-<JobID>.out
+        # echo "rivet --pwd -n '$NEPerJob' --nskip '$(( ($TimesPerFile - 1) * $NEPerJob ))' -o '${DIR}/${id%%_*}/MyOutput_HHBBTT_MCGen_14TeV_${id%%_*}_$(( ( $FileNr - 1 ) * $NEPerJob ))_${INVISIBLES:0:1}${MUONS:0:1}${TRUEBH:0:1}${ANALYSISCUTS:0:1}.yoda.gz' -a 'MY_HHBBTT_ANALYSIS:INVISIBLES=$INVISIBLES:MUONS=$MUONS:TRUEBH=$TRUEBH:ANALYSISCUTS=$ANALYSISCUTS:REWEIGHTING=$REWEIGHTING:IDNR=${id%%_*}' '$f' > $ShellOutput &"
 
-        OutputFiles+=("/work/classic/fr_jp342-event_generation/rivet_run/${id%%_*}/MyOutput_HHBBTT_MCGen_14TeV_${id%%_*}_$(( ( $FileNr - 1 ) * $NEPerJob ))_${INVISIBLES:0:1}${MUONS:0:1}${TRUEBH:0:1}${ANALYSISCUTS:0:1}.yoda.gz")
+        OutputFiles+=("${DIR}/${id%%_*}/MyOutput_HHBBTT_MCGen_14TeV_${id%%_*}_$(( ( $FileNr - 1 ) * $NEPerJob ))_${INVISIBLES:0:1}${MUONS:0:1}${TRUEBH:0:1}${ANALYSISCUTS:0:1}.yoda.gz")
         LastEvent=$(( $FileNr * $NEPerJob ))
 
         ((NJobs++))
@@ -126,8 +126,9 @@ wait
 echo Time: $(date); elapsed=$(($(date +%s) - start_time))
 echo "Time elapsed: $((elapsed / 3600)):$(((elapsed % 3600) / 60)):$((elapsed % 60)) h"
 
-OutputName="${DIR}/${id%%_*}/MyOutput_HHBBTT_MCGen_14TeV_${id%%_*}_0_"
-OutputName=$(ls "$OutputName"*.yoda.gz)
+# OutputName="${DIR}/${id%%_*}/MyOutput_HHBBTT_MCGen_14TeV_${id%%_*}_0_"
+# OutputName=$(ls "$OutputName"*.yoda.gz)
+OutputName=${OutputFiles[0]}
 if [ -z "$OutputName" ]; then 
     echo "'OutputName' was empty! exiting.."
     exit 1
