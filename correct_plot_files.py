@@ -10,9 +10,11 @@ Note: this script can only be executed once. A second correction messes things u
 histo_names = ["e_m_bb","e_m_tautau","e_m_HH","e_pT_HH","e_pT_H_lead","e_pT_H_sublead","e_n_Jet","e_dR_HH",
                "e_dR_bb","e_dR_tautau","e_dR_b1tau1","e_dR_b2tau2","e_MET","e_eta_HH","e_pT_Jet_lead",
                "e_pT_Jet_sublead","Taus","Bjets","e_m_HH_normal","e_pT_HH_normal","e_HT_Jets","corr_mHH_NJet",
-               "corr_mHH_pTHH","corr_pTHH_NJet","e_n_Jet_normal","e_cos_theta_star","weights",
-               "m_HH__pT_HH__1","m_HH__pT_HH__2","m_HH__pT_HH__3","m_HH__pT_HH__4","e_m_HH_3Dbinning",
-               "e_cos_theta_star_3Dbinning","e_pT_HH_3Dbinning","correlations"]
+               "corr_mHH_pTHH","corr_pTHH_NJet","e_n_Jet_normal","e_cos_theta_star","weights1D","e_m_HH_3Dbinning",
+               "e_cos_theta_star_3Dbinning","e_pT_HH_3Dbinning","correlations","number_of_entries_0p0_0p25",
+               "number_of_entries_0p25_0p5", "number_of_entries_0p5_0p75", "number_of_entries_0p75_1p0",
+               "weights_0p0_0p25", "weights_0p25_0p5", "weights_0p5_0p75", "weights_0p75_1p0", "weights_rel_errors_0p0_0p25",
+               "weights_rel_errors_0p25_0p5", "weights_rel_errors_0p5_0p75", "weights_rel_errors_0p75_1p0", ]
 
 correction_2DPlots_filename_correct = "./correcting_plots/2DPlots_correct_pattern.txt"
 correction_2DPlots_filename_wrong   = "./correcting_plots/2DPlots_wrong_pattern.txt"
@@ -118,10 +120,10 @@ for histo_name in histo_names:
         else:
             text = text.replace(block_chi2, ", $\\chi^2/\\mathrm{ndf} = " + "{:.2f}$".format(chi2_red))
 
-    # Correct the weights histogram: 
-    # Make it be displayed with uniform binsize, by editing the weights__data file,
+    # Correct the weights1D histogram: 
+    # Make it be displayed with uniform binsize, by editing the weights1D__data file,
     # and then correcting the labels to the original ones
-    if histo_name == "weights":
+    if histo_name == "weights1D":
         xedges, xpoints, xerrs = import_xedges_xpoints_xerrs_dict(dateiname__data)
         xedges_old = np.array( xedges[list(xedges.keys())[0]] )
         xedges_old = list(xedges_old)

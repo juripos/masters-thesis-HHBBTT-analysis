@@ -11,12 +11,12 @@ for key in HEFTKeys:
 histoName = lambda key: (
     "/MY_HHBBTT_ANALYSIS:ANALYSISCUTS=FALSE:"
     f"IDNR={key}:INVISIBLES=TRUE:MUONS=TRUE:REWEIGHTING=0:TRUEBH=TRUE/"
-    "_r3D__m_HH__pT_HH__cos_theta_star"  # later change to _3D__m_HH__pT_HH__cos_theta_star
+    "_3D__m_HH__pT_HH__cos_theta_star"  # later change to _3D__m_HH__pT_HH__cos_theta_star
 )
 
 # Read YODA files into AnalysisObjects per key
 aos = {
-    key: yoda.read(fnames[key], patterns=".*_r3D__m_HH__pT_HH__cos_theta_star.*")  # later change to _3D__m_HH__pT_HH__cos_theta_star
+    key: yoda.read(fnames[key], patterns=".*_3D__m_HH__pT_HH__cos_theta_star.*")  # later change to _3D__m_HH__pT_HH__cos_theta_star
     for key in HEFTKeys + ["000459"]
 }
 
@@ -32,52 +32,61 @@ aos = {
 #     'valueErr', 'width', 'xEdge', 'xMax', 'xMid', 'xMin', 'xWidth', 'yEdge', 'yMax', 'yMid', 'yMin', 'yWidth', 'zEdge', 'zMax', 'zMid', 'zMin', 'zWidth']
 # Function to extract numeric values from bins
 def extract_bin_values(bins):
-    print(help(bins[0]))
-    x_mid = np.array([float(b.xMid()) for b in bins])  # Call xMid() method
-    y_mid = np.array([float(b.yMid()) for b in bins])  # Call yMid() method
-    z_mid = np.array([float(b.zMid()) for b in bins])  # Call zMid() method
-    val = np.array([float(b.val()) for b in bins])  # Call val() method
-    err  = np.array([float(b.valueErr()) for b in bins])  # Call errW() method
-    relErr = np.array([e/v for v,e in zip(val,err)])  # Call relErrW() method
+    x_mid = np.array([float(b.xMid()) for b in bins])
+    y_mid = np.array([float(b.yMid()) for b in bins])
+    z_mid = np.array([float(b.zMid()) for b in bins])
+    val   = np.array([float(b.val()) for b in bins])
+    err   = np.array([float(b.valueErr()) for b in bins])
+    relErr = np.divide(err, val, out=np.zeros_like(err), where=val!=0)
     return x_mid, y_mid, z_mid, val, err, relErr
 
-# Function to calculate ratio of two histograms
+# Calculate ratio of two histograms including error propagation
 def calculate_histogram_ratio(hist1, hist2):
     bins1 = hist1.bins()
     bins2 = hist2.bins()
 
     # Extract bin values
-    x_mid1, y_mid1, z_mid1, values1 = extract_bin_values(bins1)
-    x_mid2, y_mid2, z_mid2, values2 = extract_bin_values(bins2)
+    x1, y1, z1, v1, e1, rel1 = extract_bin_values(bins1)
+    x2, y2, z2, v2, e2, rel2 = extract_bin_values(bins2)
 
     # Ensure binning is consistent
-    if not np.array_equal(x_mid1, x_mid2) or not np.array_equal(y_mid1, y_mid2) or not np.array_equal(z_mid1, z_mid2):
+    if not (np.array_equal(x1, x2) and np.array_equal(y1, y2) and np.array_equal(z1, z2)):
         raise ValueError("Binning of histograms do not match.")
 
     # Calculate ratio
-    ratio = values1 / values2
-    return ratio
+    ratio = np.divide(v1, v2, out=np.zeros_like(v1), where=v2!=0)
+
+    # Propagate relative error: sqrt( (σ1/v1)^2 + (σ2/v2)^2 )
+    rel_ratio_err = np.sqrt(rel1**2 + rel2**2)
+    abs_ratio_err = rel_ratio_err * ratio
+
+    return ratio, abs_ratio_err, rel_ratio_err
 
 # Calculate ratios for each HEFT key against "000459"
 ratios = {}
 for key in HEFTKeys:
     histo1 = aos[key][histoName(key)]
     histo2 = aos["000459"][histoName("000459")]
-    ratio = calculate_histogram_ratio(histo1, histo2)
-    ratios[key] = ratio
+    ratio, abs_err, rel_err = calculate_histogram_ratio(histo1, histo2)
+    ratios[key] = (ratio, abs_err, rel_err)
 
-# Store the "000459" histogram as a NumPy histogram
+# Store the "000459" histogram identifiers
 histo_000459 = aos["000459"][histoName("000459")]
 bins_000459 = histo_000459.bins()
-x_mid_000459, y_mid_000459, z_mid_000459, values_000459 = extract_bin_values(bins_000459)
-print(x_mid_000459, y_mid_000459, z_mid_000459)
+x_mid, y_mid, z_mid, values, errors, relErrors = extract_bin_values(bins_000459)
 
-identifiers = np.array(["{0:.3f}__{1:.3f}__{2:.3f}".format(m_hh_mid, pT_hh_mid, cos_mid) for m_hh_mid, pT_hh_mid, cos_mid in zip(x_mid_000459, y_mid_000459, z_mid_000459)])
+identifiers = np.array([
+    f"{m_hh:.3f}__{pt_hh:.3f}__{cos:.3f}"
+    for m_hh, pt_hh, cos in zip(x_mid, y_mid, z_mid)
+])
 
-# Save ratios to files
+# Save ratios to files with relative errors
 output_dir = "/home/fr/fr_jp342/my-hhbbtt-analysis-project/reweighting_inputs/"
-for key, ratio in ratios.items():
-    full_entries = np.array([ i + " " + r for i,r in zip(identifiers, [f"{r:.16f}" for r in ratio]) ])
+for key, (ratio, abs_err, rel_err) in ratios.items():
+    full_entries = np.array([
+        f"{i} {r:.16f} {ae:.16f} {re:.16f}"
+        for i, r, ae, re in zip(identifiers, ratio, abs_err, rel_err)
+    ])
     filename = f"{output_dir}{key}_3D_EFT_14TeV.txt"
     np.savetxt(filename, full_entries, fmt="%s")
     print(f"Saved ratios for {key} to {filename}")

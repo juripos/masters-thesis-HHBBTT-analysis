@@ -41,8 +41,8 @@ LogY=0
 IncludeOverflows=1
 OverflowWidthFrac=0.03
 UnderflowWidthFrac=0.03
-GofLegend=1
-GofType=naiveChi2
+# GofLegend=1
+# GofType=naiveChi2
 RatioPlotYMin=0.
 RatioPlotYMax=2.
 END PLOT
@@ -282,7 +282,7 @@ BottomMargin=2
 LeftMargin=1.5
 END PLOT
 
-BEGIN PLOT /MY_HHBBTT_ANALYSIS/weights
+BEGIN PLOT /MY_HHBBTT_ANALYSIS/weights1D
 Title=Event weights
 XLabel=Event weights
 YLabel=Number of events
@@ -295,53 +295,141 @@ LegendXPos=0.55
 LegendYPos=0.71
 END PLOT
 
-BEGIN PLOT /MY_HHBBTT_ANALYSIS/m_HH__pT_HH__1
-Title=2D histogram slice for $0\leq|cos(\theta^*)|<0.25$
+BEGIN PLOT /MY_HHBBTT_ANALYSIS/weights_0p0_0p25
+Title=2D slice for $0\leq|cos(\theta^*)|<0.25$: Reweighting factors
 LogY=0
 XMin=250.
-XMax=2500.
+XMax=5000.
 YMin=0.
-YMax=3000.
+YMax=4000.
 YLabel=$p^T_{HH}$ [GeV]
 XLabel=$m_{HH}$ [GeV]
 END PLOT
 
-BEGIN PLOT /MY_HHBBTT_ANALYSIS/m_HH__pT_HH__2
-Title=2D histogram slice for $0.25\leq|cos(\theta^*)|<0.5$
+BEGIN PLOT /MY_HHBBTT_ANALYSIS/weights_0p25_0p5
+Title=2D slice for $0.25\leq|cos(\theta^*)|<0.5$: Reweighting factors
 LogY=0
 XMin=250.
-XMax=2500.
+XMax=5000.
 YMin=0.
-YMax=3000.
+YMax=4000.
 YLabel=$p^T_{HH}$ [GeV]
 XLabel=$m_{HH}$ [GeV]
 END PLOT
 
-BEGIN PLOT /MY_HHBBTT_ANALYSIS/m_HH__pT_HH__3
-Title=2D histogram slice for $0.5\leq|cos(\theta^*)|<0.75$
+BEGIN PLOT /MY_HHBBTT_ANALYSIS/weights_0p5_0p75
+Title=2D slice for $0.5\leq|cos(\theta^*)|<0.75$: Reweighting factors
 LogY=0
 XMin=250.
-XMax=2500.
+XMax=5000.
 YMin=0.
-YMax=3000.
+YMax=4000.
 YLabel=$p^T_{HH}$ [GeV]
 XLabel=$m_{HH}$ [GeV]
 END PLOT
 
-BEGIN PLOT /MY_HHBBTT_ANALYSIS/m_HH__pT_HH__4
-Title=2D histogram slice for $0.75\leq|cos(\theta^*)|\leq 1.0$
+BEGIN PLOT /MY_HHBBTT_ANALYSIS/weights_0p75_1p0
+Title=2D slice for $0.75\leq|cos(\theta^*)|\leq 1.0$: Reweighting factors
 LogY=0
 XMin=250.
-XMax=2500.
+XMax=5000.
 YMin=0.
-YMax=3000.
+YMax=4000.
 YLabel=$p^T_{HH}$ [GeV]
 XLabel=$m_{HH}$ [GeV]
 END PLOT
 
-BEGIN TEXT /MY_HHBBTT_ANALYSIS/* logo
-PlotText=\\fontsize{14pt}{14pt}\\selectfont {\\bfseries \\itshape ATLAS} \\fontsize{12pt}{12pt}\\selectfont Internal \n \\fontsize{10pt}{10pt}\\selectfont $\sqrt{s}$ = 14 TeV, ?? fb$^{-1}$
-XPos=0.63
-YPos=0.81
-# FontSize=14
-END TEXT
+BEGIN PLOT /MY_HHBBTT_ANALYSIS/weights_rel_errors_0p0_0p25
+Title=2D slice for $0\leq|cos(\theta^*)|<0.25$: Relative errors on reweighting factors
+LogY=0
+XMin=250.
+XMax=5000.
+YMin=0.
+YMax=4000.
+YLabel=$p^T_{HH}$ [GeV]
+XLabel=$m_{HH}$ [GeV]
+END PLOT
+
+BEGIN PLOT /MY_HHBBTT_ANALYSIS/weights_rel_errors_0p25_0p5
+Title=2D slice for $0.25\leq|cos(\theta^*)|<0.5$: Relative errors on reweighting factors
+LogY=0
+XMin=250.
+XMax=5000.
+YMin=0.
+YMax=4000.
+YLabel=$p^T_{HH}$ [GeV]
+XLabel=$m_{HH}$ [GeV]
+END PLOT
+
+BEGIN PLOT /MY_HHBBTT_ANALYSIS/weights_rel_errors_0p5_0p75
+Title=2D slice for $0.5\leq|cos(\theta^*)|<0.75$: Relative errors on reweighting factors
+LogY=0
+XMin=250.
+XMax=5000.
+YMin=0.
+YMax=4000.
+YLabel=$p^T_{HH}$ [GeV]
+XLabel=$m_{HH}$ [GeV]
+END PLOT
+
+BEGIN PLOT /MY_HHBBTT_ANALYSIS/weights_rel_errors_0p75_1p0
+Title=2D slice for $0.75\leq|cos(\theta^*)|\leq 1.0$: Relative errors on reweighting factors
+LogY=0
+XMin=250.
+XMax=5000.
+YMin=0.
+YMax=4000.
+YLabel=$p^T_{HH}$ [GeV]
+XLabel=$m_{HH}$ [GeV]
+END PLOT
+
+BEGIN PLOT /MY_HHBBTT_ANALYSIS/number_of_entries_0p0_0p25
+Title=2D slice for $0\leq|cos(\theta^*)|<0.25$: Number of entries in each bin
+LogY=0
+XMin=250.
+XMax=5000.
+YMin=0.
+YMax=4000.
+YLabel=$p^T_{HH}$ [GeV]
+XLabel=$m_{HH}$ [GeV]
+END PLOT
+
+BEGIN PLOT /MY_HHBBTT_ANALYSIS/number_of_entries_0p25_0p5
+Title=2D slice for $0.25\leq|cos(\theta^*)|<0.5$: Number of entries in each bin
+LogY=0
+XMin=250.
+XMax=5000.
+YMin=0.
+YMax=4000.
+YLabel=$p^T_{HH}$ [GeV]
+XLabel=$m_{HH}$ [GeV]
+END PLOT
+
+BEGIN PLOT /MY_HHBBTT_ANALYSIS/number_of_entries_0p5_0p75
+Title=2D slice for $0.5\leq|cos(\theta^*)|<0.75$: Number of entries in each bin
+LogY=0
+XMin=250.
+XMax=5000.
+YMin=0.
+YMax=4000.
+YLabel=$p^T_{HH}$ [GeV]
+XLabel=$m_{HH}$ [GeV]
+END PLOT
+
+BEGIN PLOT /MY_HHBBTT_ANALYSIS/number_of_entries_0p75_1p0
+Title=2D slice for $0.75\leq|cos(\theta^*)|\leq 1.0$: Number of entries in each bin
+LogY=0
+XMin=250.
+XMax=5000.
+YMin=0.
+YMax=4000.
+YLabel=$p^T_{HH}$ [GeV]
+XLabel=$m_{HH}$ [GeV]
+END PLOT
+
+# BEGIN TEXT /MY_HHBBTT_ANALYSIS/* logo
+# PlotText=\\fontsize{14pt}{14pt}\\selectfont {\\bfseries \\itshape ATLAS} \\fontsize{12pt}{12pt}\\selectfont Internal \n \\fontsize{10pt}{10pt}\\selectfont $\sqrt{s}$ = 14 TeV, ?? fb$^{-1}$
+# XPos=0.63
+# YPos=0.81
+# # FontSize=14
+# END TEXT

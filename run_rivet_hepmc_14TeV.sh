@@ -6,7 +6,8 @@
 
 ### Inputs: #################################
 # $1:  Reference number that should be executed (e.g. 0 for SM, or 5 for ctthh1p0)
-# $2:  Maximum number of jobs
+# $2:  ($NJobsMax) Can be used to provide max number of jobs (maximum is --tasks-per-node)
+# $3:  ($NJobsSkip) Can be used to provide a number of jobs to skip (skips the first $3 jobs)
 #############################################
 
 ### Handling: ###############################
@@ -56,12 +57,6 @@ if [ -z "$NEPerJob" ]; then
     exit 1
 fi
 
-# check if the output folder is empty
-if [ ! -z "$(ls -A ${DIR}/${id%%_*}/)" ]; then  # this has been validated and is working correctly
-    echo "Warning: Some old outputfiles have been found and removed from ${DIR}/${id%%_*}/*."
-    rm ${DIR}/${id%%_*}/*
-fi
-
 # collect the input files in an array
 InputFiles=()
 for f in "${InputDir}/${id%%_*}"/*; do
@@ -105,15 +100,35 @@ for f in ${InputFiles[@]}; do
         MUONS="TRUE"
         TRUEBH="TRUE"
         ANALYSISCUTS="FALSE"
-        REWEIGHTING=0
+        REWEIGHTING=000049
+        REWEIGHTINGVARS="3D_EFT_14TeV"
         IDNR=${id%%_*}
         #------------------------------------------------------------------------------------------------------------------#
 
-        # replace the IDENTIFYERNR space holder with the ID, replace the SkipEvents number, and replace the input files
-        rivet --pwd -n "$NEPerJob" --nskip "$(( ($TimesPerFile - 1) * $NEPerJob ))" -o "${DIR}/${id%%_*}/MyOutput_HHBBTT_MCGen_14TeV_${id%%_*}_$(( ( $FileNr - 1 ) * $NEPerJob ))_${INVISIBLES:0:1}${MUONS:0:1}${TRUEBH:0:1}${ANALYSISCUTS:0:1}.yoda.gz" -a "MY_HHBBTT_ANALYSIS:INVISIBLES=$INVISIBLES:MUONS=$MUONS:TRUEBH=$TRUEBH:ANALYSISCUTS=$ANALYSISCUTS:REWEIGHTING=$REWEIGHTING:IDNR=${id%%_*}" "$f" > $ShellOutput &  # std::cout goes to ShellOutput, std::cerr goes to slurm-<JobID>.out
-        # echo "rivet --pwd -n '$NEPerJob' --nskip '$(( ($TimesPerFile - 1) * $NEPerJob ))' -o '${DIR}/${id%%_*}/MyOutput_HHBBTT_MCGen_14TeV_${id%%_*}_$(( ( $FileNr - 1 ) * $NEPerJob ))_${INVISIBLES:0:1}${MUONS:0:1}${TRUEBH:0:1}${ANALYSISCUTS:0:1}.yoda.gz' -a 'MY_HHBBTT_ANALYSIS:INVISIBLES=$INVISIBLES:MUONS=$MUONS:TRUEBH=$TRUEBH:ANALYSISCUTS=$ANALYSISCUTS:REWEIGHTING=$REWEIGHTING:IDNR=${id%%_*}' '$f' > $ShellOutput &"
+        OutputFile="${DIR}/${id%%_*}/MyOutput_HHBBTT_MCGen_14TeV_${id%%_*}_$(( ( $FileNr - 1 ) * $NEPerJob ))_${INVISIBLES:0:1}${MUONS:0:1}${TRUEBH:0:1}${ANALYSISCUTS:0:1}.yoda.gz"
 
-        OutputFiles+=("${DIR}/${id%%_*}/MyOutput_HHBBTT_MCGen_14TeV_${id%%_*}_$(( ( $FileNr - 1 ) * $NEPerJob ))_${INVISIBLES:0:1}${MUONS:0:1}${TRUEBH:0:1}${ANALYSISCUTS:0:1}.yoda.gz")
+        if [[ "${REWEIGHTING}" != "0" ]]; then
+
+            if [[ "${IDNR}" != "000459" || "${REWEIGHTING}" == "000459" ]]; then
+                echo Aborting submission since some other sample than the SM is launched with a reweighting identifyer != 0
+                exit 1
+            fi
+
+            OutputFile=${OutputFile%.yoda.gz}_${REWEIGHTING}.yoda.gz
+            echo $OutputFile
+        fi
+
+        # check if the output file exists and if so, delete it
+        if [ ! -z "$(ls -A ${OutputFile})" ]; then  # this has been validated and is working correctly
+            echo "Warning: Old outputfile was found and removed from ${OutputFile}"
+            rm ${OutputFile}
+        fi
+
+        # replace the IDENTIFYERNR space holder with the ID, replace the SkipEvents number, and replace the input files
+        rivet --pwd -n "$NEPerJob" --nskip "$(( ($TimesPerFile - 1) * $NEPerJob ))" -o "${OutputFile}" -a "MY_HHBBTT_ANALYSIS:INVISIBLES=$INVISIBLES:MUONS=$MUONS:TRUEBH=$TRUEBH:ANALYSISCUTS=$ANALYSISCUTS:REWEIGHTING=$REWEIGHTING:REWEIGHTINGVARS=$REWEIGHTINGVARS:IDNR=${id%%_*}" "$f" > $ShellOutput &  # std::cout goes to ShellOutput, std::cerr goes to slurm-<JobID>.out
+        # echo "rivet --pwd -n '$NEPerJob' --nskip '$(( ($TimesPerFile - 1) * $NEPerJob ))' -o '${OutputFile}' -a 'MY_HHBBTT_ANALYSIS:INVISIBLES=$INVISIBLES:MUONS=$MUONS:TRUEBH=$TRUEBH:ANALYSISCUTS=$ANALYSISCUTS:REWEIGHTING=$REWEIGHTING:IDNR=${id%%_*}' '$f' > $ShellOutput &"
+
+        OutputFiles+=("${OutputFile}")
         LastEvent=$(( $FileNr * $NEPerJob ))
 
         ((NJobs++))
@@ -126,8 +141,6 @@ wait
 echo Time: $(date); elapsed=$(($(date +%s) - start_time))
 echo "Time elapsed: $((elapsed / 3600)):$(((elapsed % 3600) / 60)):$((elapsed % 60)) h"
 
-# OutputName="${DIR}/${id%%_*}/MyOutput_HHBBTT_MCGen_14TeV_${id%%_*}_0_"
-# OutputName=$(ls "$OutputName"*.yoda.gz)
 OutputName=${OutputFiles[0]}
 if [ -z "$OutputName" ]; then 
     echo "'OutputName' was empty! exiting.."
@@ -143,6 +156,9 @@ if [[ "${id%%_*}" == "000459" ]]; then
     echo skipping the merging for the SM sample
 else
     rivet-merge --pwd --assume-reentrant -j $FileNr -e -o /home/fr/fr_jp342/my-hhbbtt-analysis-project/MyOutput_HHBBTT_MCGen_14TeV_${id%%_*}_${OutputName##*_} ${OutputFiles[@]}
+    # might be useful to run all the follwoing commands.
+    # might all need run separately
+    # yoda2yoda --unmatch ".*/_.*" --unmatch ".*\[.*\].*" --unmatch ".*/n_Jet.*" --unmatch ".*/m_.*" --unmatch ".*/eta_HH" --unmatch ".*/dR.*" --unmatch ".*/cos.*" --unmatch ".*/HT_Jets" --unmatch ".*/MET.*" Reduced_Output.yoda.gz Reduced_Output.yoda.gz
 fi
 # rivet-merge --pwd --assume-reentrant -j $FileNr -e -o /home/fr/fr_jp342/my-hhbbtt-analysis-project/MyOutput_HHBBTT_MCGen_14TeV_${id%%_*}_ev${LastEvent}_${OutputName##*_} ${OutputFiles[@]}
 # rivet-merge --pwd --assume-reentrant -j $FileNr -e -o /home/fr/fr_jp342/my-hhbbtt-analysis-project/MyOutput_HHBBTT_MCGen_14TeV_${id%%_*}_ev${LastEvent}_${OutputName##*_} ${OutputName%/*}/*

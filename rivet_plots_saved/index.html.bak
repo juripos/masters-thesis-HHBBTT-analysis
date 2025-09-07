@@ -1762,6 +1762,16 @@
   The first 20,000 events (from 100 jobs)
 </pre></p>
 
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-08-27_6/index.html" style="text-decoration:none;">Comparison: 100 jobs vs one job [000044]</a></h2>
+<a  href='MY_HHBBTT_ANALYSIS_2025-08-27_6/e_m_HH.pdf' ><img src='MY_HHBBTT_ANALYSIS_2025-08-27_6/e_m_HH.png' alt='e_m_HH' style='height:200px; float:right; margin-top:-55px; margin-left:15px;'/></a>
+<p></p>
+<p id="timestamp">Generated at Wednesday, 27. August 2025 04:57PM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml -o rivet_plots ./yoda_files/parallel_running_validation/MyOutput_HHBBTT_MCGen_14TeV_000044_0_TTTF.yoda.gz:Title=0 - 20,000:LineColor=#3f90da ./yoda_files/parallel_running_validation/MyOutput_HHBBTT_MCGen_14TeV_000044_TTTF_first20000from100jobs.yoda.gz:Title=0 - 20,000 [100 jobs]:LineColor=#ffa90d -c /home/fr/fr_jp342/my-hhbbtt-analysis-project/MY_HHBBTT_ANALYSIS_2025-08-27_6.plot
+</pre></p><p id=command>Description: <pre>
+  Direct comparison of parallel/non-parallel running:
+  The first 20,000 events from 100 jobs vs from one job
+</pre></p>
+
 <p></p>
 <footer>
 </footer>

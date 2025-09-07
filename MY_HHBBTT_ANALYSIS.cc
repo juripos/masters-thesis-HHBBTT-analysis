@@ -50,7 +50,7 @@ namespace Rivet {
       }
 
       // If reweighting should be performed, check first if the current dataset is the SM (which schould always be the one that is reweighted)
-      if (_reweighting && (_dataIdNr.substr(0, 6) != "600459")) {
+      if (_reweighting && ((_dataIdNr.substr(0, 6) != "600459") || (_dataIdNr.substr(0, 6) != "000459"))) {
         std::cerr << YELLOW "Warning: " RESET "You tried to reweight a non SM sample." << std::endl;
         std::cerr <<        "         "       "-> This will be ignored!" << std::endl;
         _reweighting = false;
@@ -101,7 +101,10 @@ namespace Rivet {
           else if (_variableName == "3D_EFT_14TeV") {
             string key;
             double value;
-            while (_inputFile >> key >> value ) {
+            double valueErr;
+            double relativeErr;
+            while (_inputFile >> key >> value >> valueErr >> relativeErr ) {
+              _3DreweightingInput14TeV[key] = {value, valueErr, relativeErr};
               _reweightingInputPairs[key] = value;
             }
           } 
@@ -183,16 +186,16 @@ namespace Rivet {
       book(_h["m_HH_3Dbinning"],                     "m_HH_3Dbinning",  bins_3DmHH);
       book(_h["pT_HH_3Dbinning"],                   "pT_HH_3Dbinning",  bins_3DpT );
       book(_h["cos_theta_star_3Dbinning"], "cos_theta_star_3Dbinning",  bins_3Dcos);
-      book(_r["_r3D__m_HH__pT_HH__cos_theta_star"],  "_r3D__m_HH__pT_HH__cos_theta_star", bins_3DmHH
-                                                                                        , bins_3DpT
-                                                                                        , bins_3Dcos);
-      book(_w3["_w3D__m_HH__pT_HH__cos_theta_star"], "_w3D__m_HH__pT_HH__cos_theta_star", bins_3DmHH
-                                                                                        , bins_3DpT
-                                                                                        , bins_3Dcos);
-      book(_w2["m_HH__pT_HH__1"],    "m_HH__pT_HH__1", bins_3DmHH, bins_3DpT);
-      book(_w2["m_HH__pT_HH__2"],    "m_HH__pT_HH__2", bins_3DmHH, bins_3DpT);
-      book(_w2["m_HH__pT_HH__3"],    "m_HH__pT_HH__3", bins_3DmHH, bins_3DpT);
-      book(_w2["m_HH__pT_HH__4"],    "m_HH__pT_HH__4", bins_3DmHH, bins_3DpT);
+      book(_r["_3D__m_HH__pT_HH__cos_theta_star"],  "_3D__m_HH__pT_HH__cos_theta_star", bins_3DmHH
+                                                                                      , bins_3DpT
+                                                                                      , bins_3Dcos);
+      // book(_w3["_w3D__m_HH__pT_HH__cos_theta_star"], "_w3D__m_HH__pT_HH__cos_theta_star", bins_3DmHH
+      //                                                                                   , bins_3DpT
+      //                                                                                   , bins_3Dcos);
+      // book(_w2["m_HH__pT_HH__1"],    "m_HH__pT_HH__1", bins_3DmHH, bins_3DpT);
+      // book(_w2["m_HH__pT_HH__2"],    "m_HH__pT_HH__2", bins_3DmHH, bins_3DpT);
+      // book(_w2["m_HH__pT_HH__3"],    "m_HH__pT_HH__3", bins_3DmHH, bins_3DpT);
+      // book(_w2["m_HH__pT_HH__4"],    "m_HH__pT_HH__4", bins_3DmHH, bins_3DpT);
       book(_h["cos_theta_star"],   "cos_theta_star",  {0., 0.25, 0.5, 0.75, 1.0});
       book(_h["pT_H_lead"],       "pT_H_lead",  60,   0., 500.);
       book(_h["pT_H_sublead"], "pT_H_sublead",  60,   0., 500.);
@@ -208,7 +211,7 @@ namespace Rivet {
       book(_h["pT_Jet_lead"],       "pT_Jet_lead",  60,   0., 500.);
       book(_h["pT_Jet_sublead"], "pT_Jet_sublead",  60,   0., 500.);
       book(_h["eta_HH"],              "eta_HH",  60,  -8., 8.);
-      book(_w["weights"],         "weights", {-40000.,-4.,-2.,-1.,0.,1.,2.,3.,4.,6.,10.,40.,100.,500.,2000.,10000.,40000.});
+      book(_w["weights1D"],         "weights1D", {-40000.,-4.,-2.,-1.,0.,1.,2.,3.,4.,6.,10.,40.,100.,500.,2000.,10000.,40000.});
 
       // Book correlation histogram
       book(_c["corr_mHH_NJet"], "corr_mHH_NJet", 40, 0.0, 1600.0
@@ -445,7 +448,7 @@ namespace Rivet {
           ++_name;
         }
         else if (*_name == "3D_EFT_14TeV") {
-          _reweightingConst = getReweightingConst(m_HH, pT_HH, cos_theta_star, _reweightingInputPairs);
+          _reweightingConst = getReweightingConst(m_HH, pT_HH, cos_theta_star, _reweightingInputPairs);  // _3DreweightingInput14TeV
           if (_reweightingConst == 9999.) {              
             std::cerr << YELLOW "Error: " RESET "some correct bin could not be found in event " << _tmpEventCount << ". m_HH = " << m_HH << " Sample: " << _dataIdNr;
             _reweightingConst = 1.;
@@ -520,15 +523,12 @@ namespace Rivet {
       _h["cos_theta_star_3Dbinning"]->fill(cos_theta_star, _reweightingConst);
       
       // 3D reweighting histogram
-      _r["_r3D__m_HH__pT_HH__cos_theta_star"]->fill({m_HH, pT_HH, cos_theta_star}, _reweightingConst);
+      _r["_3D__m_HH__pT_HH__cos_theta_star"]->fill({m_HH, pT_HH, cos_theta_star}, _reweightingConst);
       
       // Fill weights histogram
       const Weight _weight = event.weights()[0] * _reweightingConst;
-      _w["weights"]->fill(_weight, 1 / _weight);
-      if (_weight > 500) {
-        std::cerr << YELLOW "Warning: " RESET "Very large event weight: " << _weight << " (event: " << _tmpEventCount << ", sample nr.: " << _dataIdNr << ")" << std::endl;
-      }
-      _w3["_w3D__m_HH__pT_HH__cos_theta_star"]->fill({m_HH, pT_HH, cos_theta_star}, 1/_weight);
+      _w["weights1D"]->fill(_weight, 1 / _weight);
+      // _w3["_w3D__m_HH__pT_HH__cos_theta_star"]->fill({m_HH, pT_HH, cos_theta_star}, 1/_weight);
 
       // Fill the eventCount for later normalizing the weight histograms
       _eventCount->fill();
@@ -600,26 +600,91 @@ namespace Rivet {
       scale(_r, _run2Luminosity*crossSection()/sumOfWeights());
       normalize(_c, 1);
       normalize(_w, dbl(*_eventCount)/sumOfWeights()*(_eventCount->numEntries()));
-      normalize(_w3, dbl(*_eventCount)/sumOfWeights()*(_eventCount->numEntries()));
+      // normalize(_w3, dbl(*_eventCount)/sumOfWeights()*(_eventCount->numEntries()));
       std::cerr << YELLOW "Event count: " RESET << dbl(*_eventCount)/sumOfWeights()*(_eventCount->numEntries()) << std::endl;
 
-      if (_nominalWeight) {
+      if (true) {  // _nominalWeight
         // const doubles bins_3DmHH = {250., 270., 290., 310., 330., 350., 370., 390., 410., 430., 450., 490., 530., 570., 610., 650., 700., 750., 800., 850., 900., 1000., 1200., 2500.};
         // const doubles bins_3DpT = {0., 20., 40., 70., 100., 140., 200., 290., 3000.};
         // const doubles bins_3Dcos = {0., 0.25, 0.5, 0.75, 1.0};
-        for ( auto bin : _r["_r3D__m_HH__pT_HH__cos_theta_star"]->bins()) {
-          const double _entries = bin.numEntries();
-          // if (_entries < 100.) {
-          //   std::cout << "the bin at m_HH, pT_hh, cos = " << bin.xMid() << ", " << bin.yMid() << ", " << bin.zMid() << " has only " << _entries << " entries." << std::endl;
-          // }
+        doubles _xedges = _r["_3D__m_HH__pT_HH__cos_theta_star"]->xEdges();
+        doubles _yedges = _r["_3D__m_HH__pT_HH__cos_theta_star"]->yEdges();
+        doubles _zedges = _r["_3D__m_HH__pT_HH__cos_theta_star"]->zEdges();
+        book(_pr3["_number_of_entries"], "_number_of_entries", _xedges, _yedges, _zedges);
 
+        for ( auto bin : _r["_3D__m_HH__pT_HH__cos_theta_star"]->bins()) {
+          const double _entries = bin.numEntries();
+          if (_entries < 100.) {
+            std::cout << "the bin at m_HH, pT_hh, cos = " << bin.xMid() << ", " << bin.yMid() << ", " << bin.zMid() << " has only " << _entries << " entries." << std::endl;
+          }
+          _pr3["_number_of_entries"]->fill({ bin.xMid(), bin.yMid(), bin.zMid(), _entries});
+          // bin.errW
         }
+        
+        book(_pr2_n["number_of_entries_0p0_0p25"], "number_of_entries_0p0_0p25", _xedges, _yedges);
+        book(_pr2_n["number_of_entries_0p25_0p5"], "number_of_entries_0p25_0p5", _xedges, _yedges);
+        book(_pr2_n["number_of_entries_0p5_0p75"], "number_of_entries_0p5_0p75", _xedges, _yedges);
+        book(_pr2_n["number_of_entries_0p75_1p0"], "number_of_entries_0p75_1p0", _xedges, _yedges);
+        
+        auto _slices_pr2_n = _pr3["_number_of_entries"]->mkProfiles<2>();  // along the 3rd axis (#2)
+        auto _it_sl_pr2_n = _slices_pr2_n.begin();
+        for ( auto& [_name, _profile] : _pr2_n) {
+          *_profile = *_it_sl_pr2_n;
+          ++_it_sl_pr2_n;
+        }
+        
+        book(_pr3["_weights"]           , "_weights"           , _xedges, _yedges, _zedges);
+        book(_pr3["_weights_rel_errors"], "_weights_rel_errors", _xedges, _yedges, _zedges);
+
+        book(_pr2_w["weights_0p0_0p25"]               , "weights_0p0_0p25" , _xedges, _yedges);
+        book(_pr2_w["weights_0p25_0p5"]               , "weights_0p25_0p5" , _xedges, _yedges);
+        book(_pr2_w["weights_0p5_0p75"]               , "weights_0p5_0p75" , _xedges, _yedges);
+        book(_pr2_w["weights_0p75_1p0"]               , "weights_0p75_1p0" , _xedges, _yedges);
+        book(_pr2_wrerr["weights_rel_errors_0p0_0p25"], "weights_rel_errors_0p0_0p25", _xedges, _yedges);
+        book(_pr2_wrerr["weights_rel_errors_0p25_0p5"], "weights_rel_errors_0p25_0p5", _xedges, _yedges);
+        book(_pr2_wrerr["weights_rel_errors_0p5_0p75"], "weights_rel_errors_0p5_0p75", _xedges, _yedges);
+        book(_pr2_wrerr["weights_rel_errors_0p75_1p0"], "weights_rel_errors_0p75_1p0", _xedges, _yedges);
+
+
+        if (_reweighting) {
+          for ( auto bin : _r["_3D__m_HH__pT_HH__cos_theta_star"]->bins()) {
+
+            string _key = make_string( {bin.xMid(), bin.yMid(), bin.zMid()}, "__");
+
+            if (_3DreweightingInput14TeV.count(_key) == 1) {  // Use this to be sure that no new elements are inserted into the map.
+              double _weight = _3DreweightingInput14TeV[_key][0];  // 0th position is weight
+              double _rel_err = _3DreweightingInput14TeV[_key][2];  // 2nd position is relative error
+              _pr3["_weights"]->fill(            { bin.xMid(), bin.yMid(), bin.zMid(),  _weight} );
+              _pr3["_weights_rel_errors"]->fill( { bin.xMid(), bin.yMid(), bin.zMid(), _rel_err} );
+            } 
+            else {
+              std::cerr << YELLOW "Error: " RESET "The key did not exist! key = " << _key << "." << std::endl;
+              std::exit(EXIT_FAILURE);
+            }
+          }
+
+          auto _slices_pr2_w = _pr3["_weights"]->mkProfiles<2>();  // along the 3rd axis (#2)
+          auto _it_sl_pr2_w = _slices_pr2_w.begin();
+          for ( auto& [_name, _profile] : _pr2_w) {
+            *_profile = *_it_sl_pr2_w;
+            ++_it_sl_pr2_w;
+          }
+
+          auto _slices_pr2_wrerr = _pr3["_weights_rel_errors"]->mkProfiles<2>();  // along the 3rd axis (#2)
+          auto _it_sl_pr2_wrerr = _slices_pr2_wrerr.begin();
+          for ( auto& [_name, _profile] : _pr2_wrerr) {
+            *_profile = *_it_sl_pr2_wrerr;
+            ++_it_sl_pr2_wrerr;
+          }
+          
+        }
+
       }
 
       /// @note Pearson correlation can only be computed with the full run information, 
       /// since all values of the _kinematic_variables["xx"] must to be available.
       /// Also: Only the nominal weight can be computed, since _kinematic_variables does not contain any weights / there is not event weight in 'void finalize()'
-      if (_wasAnalyzed && _nominalWeight) {
+      if (_wasAnalyzed && true) {  // _nominalWeight
 
         book(_p["correlations"], "correlations", _kinematic_variables.size(), 0.5, _kinematic_variables.size()+0.5
                                                , _kinematic_variables.size(), 0.5, _kinematic_variables.size()+0.5 );
@@ -662,12 +727,12 @@ namespace Rivet {
       // create 2D slices out of the 3D weights histogram
       /// @note assuming here, that the dimension of axis 3 (cos_theta_star) is the same as the length of 'map<string, Histo2DPtr> _w2',
       /// meaning, that the cos_theta_star axis has 4 bins, and 4 histograms are booked for the 2D weight histograms _w2
-      auto _slices_w2 = _w3["_w3D__m_HH__pT_HH__cos_theta_star"]->mkHistos<2>();
-      auto _it_sl = _slices_w2.begin();
-      for ( auto& [_weightH2_name, _weightH2] : _w2) {
-        *_weightH2 = *_it_sl;
-        ++_it_sl;
-      }
+      // auto _slices_w2 = _w3["_w3D__m_HH__pT_HH__cos_theta_star"]->mkHistos<2>();
+      // auto _it_sl = _slices_w2.begin();
+      // for ( auto& [_weightH2_name, _weightH2] : _w2) {
+      //   *_weightH2 = *_it_sl;
+      //   ++_it_sl;
+      // }
 
       _cutflows->binAt("Taus")->normalizeFirst(dbl(*_eventCount)/sumOfWeights()*(_eventCount->numEntries()));
       _cutflows->binAt("Bjets")->normalizeFirst(dbl(*_eventCount)/sumOfWeights()*(_eventCount->numEntries()));
@@ -954,6 +1019,20 @@ namespace Rivet {
       return result;
     }
 
+    string make_string(const doubles& input, const std::string& delimiter) {
+      std::ostringstream oss;
+      oss << std::fixed << std::setprecision(3);  // fixed format, always 3 digits
+  
+      for (size_t i = 0; i < input.size(); ++i) {
+          oss << input[i];
+          if (i + 1 < input.size()) {  // making sure the delimiter is not added to the end of the output string
+              oss << delimiter;
+          }
+      }
+  
+      return oss.str();
+    }
+
     double pearsonCorrelation(const doubles& x, const doubles& y) {
       size_t n = x.size();
 
@@ -983,9 +1062,13 @@ namespace Rivet {
 
     map<string, Histo1DPtr> _h;
     map<string, Histo1DPtr> _w;
-    map<string, Histo2DPtr> _w2;
-    map<string, Histo3DPtr> _w3;
+    // map<string, Histo2DPtr> _w2;
+    // map<string, Histo3DPtr> _w3;
     map<string, Histo3DPtr> _r;
+    map<string, Profile2DPtr> _pr2_n;
+    map<string, Profile2DPtr> _pr2_w;
+    map<string, Profile2DPtr> _pr2_wrerr;
+    map<string, Profile3DPtr> _pr3;
     map<string, Estimate1DPtr> _e;
     map<string, Histo2DPtr> _c;
     map<string, Profile2DPtr> _p;
@@ -1009,6 +1092,8 @@ namespace Rivet {
     bool _reweighting;
     std::vector<doubles> _reweightingInputValues;  // std::vector<doubles>
     std::map<string,double> _reweightingInputPairs;
+    // will be filled with {value, valueErr, relativeErr};
+    std::map<string,doubles> _3DreweightingInput14TeV;
     // For the correlations:
     // doubles _list_m_HH;
     // doubles _list_n_Jet;
