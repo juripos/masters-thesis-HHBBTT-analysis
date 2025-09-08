@@ -5,22 +5,46 @@ AnaOptions="TTTF"
 
 # Directory and pattern to check
 OUTDIR="/work/classic/fr_jp342-event_generation/rivet_run/000459"
-PATTERN="MyOutput_HHBBTT_MCGen_14TeV_000459_4450000_${AnaOptions}_*.yoda.gz"
-
-# Remove old files if they exist
-if compgen -G "$OUTDIR/$PATTERN" > /dev/null; then
-    echo "Found old output files, removing them:"
-    ls -1 $OUTDIR/$PATTERN
-    rm $OUTDIR/$PATTERN
-else
-    echo "No old output files with the Analysis Options ${AnaOptions} found in $OUTDIR"
-fi
+PATTERN="MyOutput_HHBBTT_MCGen_14TeV_000459_*_${AnaOptions}_*.yoda.gz"
 
 # Reweighting samples:
 ReweightingSamples=( "000044" "000045" "000046" "000047" "000048" "000049" )
 
-# How many iterations
-NITER=6
+# Ask if it should be compiled
+read -p "Should the rutine be compiled first? (y/n): " -n 1 -r
+echo ""
+if [[ $REPLY =~ ^[Yy]$ ]]; then
+    echo Compiling the routine once:
+    echo "/cvmfs/sft.cern.ch/lcg/releases/gcc/11.3.0-de683/x86_64-el9/bin/g++ -std=c++17 -o "RivetMY_HHBBTT_ANALYSIS.so" -shared -fPIC -DNDEBUG -I/home/fr/fr_jp342/rivet_installation_411/hdf5-1.14.6/src/H5FDsubfiling -I/home/fr/fr_jp342/rivet_installation_411/local/include -I/usr/include   -pedantic -Wall -Wunused-variable -Wno-long-long -Wno-format -Werror=delete-non-virtual-dtor -fopenmp -std=c++17 -O2   -ldl -lfastjet -lfastjetcontribfragile -lfastjetplugins -lfastjettools -lhdf5 -lhdf5_hl -lHepMC3 -lHepMC3search -L/home/fr/fr_jp342/rivet_installation_411/local/lib -L/home/fr/fr_jp342/rivet_installation_411/local/lib64 -lm -lsiscone -lsiscone_spherical -lsz -lYODA -lz -Wl,--no-as-needed  -lRivet    MY_HHBBTT_ANALYSIS.cc"
+    /cvmfs/sft.cern.ch/lcg/releases/gcc/11.3.0-de683/x86_64-el9/bin/g++ -std=c++17 -o "RivetMY_HHBBTT_ANALYSIS.so" -shared -fPIC -DNDEBUG -I/home/fr/fr_jp342/rivet_installation_411/hdf5-1.14.6/src/H5FDsubfiling -I/home/fr/fr_jp342/rivet_installation_411/local/include -I/usr/include   -pedantic -Wall -Wunused-variable -Wno-long-long -Wno-format -Werror=delete-non-virtual-dtor -fopenmp -std=c++17 -O2   -ldl -lfastjet -lfastjetcontribfragile -lfastjetplugins -lfastjettools -lhdf5 -lhdf5_hl -lHepMC3 -lHepMC3search -L/home/fr/fr_jp342/rivet_installation_411/local/lib -L/home/fr/fr_jp342/rivet_installation_411/local/lib64 -lm -lsiscone -lsiscone_spherical -lsz -lYODA -lz -Wl,--no-as-needed  -lRivet    MY_HHBBTT_ANALYSIS.cc
+fi
+
+# Ask for proceeding, since the compilation might have failed
+read -p "Proceed and submit jobs to slurm? (y/n): " -n 1 -r
+echo ""
+if [[ $REPLY =~ ^[Yy]$ ]]; then
+    echo "Proceeding..."
+    # Continue with the rest of your script
+else
+    echo "Aborting..."
+    exit 1
+fi
+
+# Remove old files if they exist
+if compgen -G "$OUTDIR/$PATTERN" > /dev/null; then
+    ls $OUTDIR/$PATTERN
+    read -p "Found old output files (see above), remove them? (y/n): " -n 1 -r
+    echo ""
+    if [[ $REPLY =~ ^[Yy]$ ]]; then
+        echo removing old output files
+        rm $OUTDIR/$PATTERN
+    fi
+else
+    echo "No old output files with the Analysis Options ${AnaOptions} found in $OUTDIR"
+fi
+
+# Number of iterations = number of samples
+NITER=${#ReweightingSamples[@]}
 
 # Function: wait until all job logs contain "waiting..."
 wait_for_jobs() {
@@ -28,6 +52,14 @@ wait_for_jobs() {
     echo "Waiting for jobs: ${jobids[*]}"
 
     while true; do
+
+        job_count=$(squeue | wc -l)
+        # "1" means only the headers are printed by squeue
+        if [ "$job_count" -eq "1" ]; then
+            echo "Error: the jobs might have failed or might have gotten canceled"
+            exit 1
+        fi
+
         all_ready=true
         for jid in "${jobids[@]}"; do
             logfile="slurm-${jid}.out"
@@ -40,11 +72,13 @@ wait_for_jobs() {
                 break
             fi
         done
+
         if $all_ready; then
             echo "All jobs reached 'waiting...'"
             break
         fi
-        sleep 10
+
+        sleep 5
     done
 }
 
@@ -53,14 +87,21 @@ for ((i=1; i<=NITER; i++)); do
 
     # Edit the reweighting variable
     index=$(( i - 1 ))
-    sed -i "s|REWEIGHTING=.*|REWEIGHTING=${ReweightingSamples[$index]}|" run_rivet_hepmc_14TeV.sh
+    sed -i "0,/REWEIGHTING=.*/s|REWEIGHTING=.*|REWEIGHTING=${ReweightingSamples[$index]}|" run_rivet_hepmc_14TeV.sh
 
+    # if [[ $i -lt 6 ]]; then
+    #     echo skipping iter $i
+    #     continue
+    # fi
+
+    sed -i "s|#SBATCH --ntasks-per-node=.*|#SBATCH --ntasks-per-node=142|" submit_rivet_hepmc_to_slurm.sh
     # Submit the three jobs
     jid1=$(sbatch submit_rivet_hepmc_to_slurm.sh 0 142     | awk '{print $4}')
     jid2=$(sbatch submit_rivet_hepmc_to_slurm.sh 0 142 142 | awk '{print $4}')
     jid3=$(sbatch submit_rivet_hepmc_to_slurm.sh 0 142 284 | awk '{print $4}')
 
     echo "Submitted jobs: $jid1 $jid2 $jid3"
+    jobids_per_iter[$i]="$jid1 $jid2 $jid3"
 
     # Wait until all logs contain "waiting..."
     wait_for_jobs "$jid1" "$jid2" "$jid3"
@@ -68,38 +109,56 @@ done
 
 echo "All ${NITER} SM batches submitted"
 
+# --- Keep track of job IDs per sample ---
+declare -A sample_jobs
+for ((i=1; i<=NITER; i++)); do
+    sample="${ReweightingSamples[$((i-1))]}"
+    sample_jobs[$sample]="${jobids_per_iter[$i]}"
+done
+
 echo "Checking logs and merging outputs..."
 
 OUTBASE="/home/fr/fr_jp342/my-hhbbtt-analysis-project"
 RUNDIR="/work/classic/fr_jp342-event_generation/rivet_run"
-AnaOptions="TTTF"
 
-for sample in "${ReweightingSamples[@]}"; do
+# Loop over all samples, wait for them to finish, and merge the outputs
+# echo "sleeping 11 mins"
+# sleep 660
+for sample in ${ReweightingSamples[@]}; do
     echo "Processing sample $sample"
 
-    # Find all slurm log files for this sample
-    logs=$(grep -l "waiting done." slurm-*.out | xargs grep -l "$sample")
+    # Extract job IDs stored earlier
+    jobids=${sample_jobs[$sample]}
+    all_done=true
+    for jid in $jobids; do
+        logfile="slurm-${jid}.out"
+        if [[ ! -f "$logfile" ]] || ! grep -q "waiting done." "$logfile"; then
+            all_done=false
+            break
+        fi
+    done
 
-    if [[ -z "$logs" ]]; then
-        echo "  No finished jobs found for $sample (no 'waiting done.' in logs)"
+    if ! $all_done; then
+        echo "  Sample $sample not finished (missing 'waiting done.' in one or more logs)"
         continue
     fi
 
-    echo "  Found finished jobs for $sample (logs: $logs)"
+    echo "  All jobs for $sample finished, merging outputs..."
 
     # Collect rivet outputs for this sample
     outputs=(${RUNDIR}/000459/MyOutput_HHBBTT_MCGen_14TeV_000459_*_${AnaOptions}_${sample}.yoda.gz)
 
-    if [[ ${#outputs[@]} -eq 0 ]]; then
+    if [[ ${#outputs[@]} -eq 1 ]]; then
         echo "  No Rivet output files found for $sample!"
         continue
     fi
 
-    # Merge into one file
     outfile="${OUTBASE}/MyOutput_HHBBTT_MCGen_14TeV_000459_${AnaOptions}_${sample}.yoda.gz"
-    echo "  Merging ${#outputs[@]} files -> $outfile"
+    rivet-merge --pwd --assume-reentrant -e -o "$outfile" ${outputs[@]}
+    echo "Merged into $outfile"
 
-    rivet-merge --pwd --assume-reentrant -e -o "$outfile" "${outputs[@]}"
+    outred="${OUTBASE}/MyOutput_HHBBTT_MCGen_14TeV_reduced_000459_${AnaOptions}_${sample}.yoda.gz"
+    yoda2yoda --unmatch "(.*/_.*|.*\[.*\].*|.*/n_Jet.*|.*/m_.*|.*/eta_HH|.*/dR.*|.*/cos.*|.*/HT_Jets|.*/MET.*)" $outfile $outred
 done
 
 echo "All merging steps finished."
