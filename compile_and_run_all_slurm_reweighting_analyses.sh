@@ -8,7 +8,7 @@ OUTDIR="/work/classic/fr_jp342-event_generation/rivet_run/000459"
 PATTERN="MyOutput_HHBBTT_MCGen_14TeV_000459_*_${AnaOptions}_*.yoda.gz"
 
 # Reweighting samples:
-ReweightingSamples=( "000044" "000045" "000046" "000047" "000048" "000049" )
+ReweightingSamples=( "000044" "000045" "000046" "000047" "000048" )  # "000049"
 
 # Ask if it should be compiled
 read -p "Should the rutine be compiled first? (y/n): " -n 1 -r
@@ -90,8 +90,8 @@ for ((i=1; i<=NITER; i++)); do
     sed -i "0,/REWEIGHTING=.*/s|REWEIGHTING=.*|REWEIGHTING=${ReweightingSamples[$index]}|" run_rivet_hepmc_14TeV.sh
 
     # if [[ $i -lt 6 ]]; then
-    #     echo skipping iter $i
-    #     continue
+    echo skipping iter $i
+    continue
     # fi
 
     sed -i "s|#SBATCH --ntasks-per-node=.*|#SBATCH --ntasks-per-node=142|" submit_rivet_hepmc_to_slurm.sh
@@ -107,6 +107,12 @@ for ((i=1; i<=NITER; i++)); do
     wait_for_jobs "$jid1" "$jid2" "$jid3"
 done
 
+jobids_per_iter[1]="2325165 2325166 2325167"
+jobids_per_iter[2]="2325169 2325170 2325171"
+jobids_per_iter[3]="2325173 2325174 2325175"
+jobids_per_iter[4]="2325176 2325177 2325178"
+jobids_per_iter[5]="2325179 2325180 2325181"
+
 echo "All ${NITER} SM batches submitted"
 
 # --- Keep track of job IDs per sample ---
@@ -121,39 +127,49 @@ echo "Checking logs and merging outputs..."
 OUTBASE="/home/fr/fr_jp342/my-hhbbtt-analysis-project"
 RUNDIR="/work/classic/fr_jp342-event_generation/rivet_run"
 
+# Function: wait until all job logs contain "waiting done."
+wait_for_done() {
+    local jobids=("$@")
+    while true; do
+        all_done=true
+        for jid in "${jobids[@]}"; do
+            logfile="slurm-${jid}.out"
+            if [[ ! -f "$logfile" ]]; then
+                all_done=false
+                break
+            fi
+            if ! grep -q "waiting done." "$logfile"; then
+                all_done=false
+                break
+            fi
+        done
+        if $all_done; then
+            echo "All jobs finished ('waiting done.')"
+            break
+        fi
+        sleep 5
+    done
+}
+
 # Loop over all samples, wait for them to finish, and merge the outputs
-# echo "sleeping 11 mins"
-# sleep 660
 for sample in ${ReweightingSamples[@]}; do
     echo "Processing sample $sample"
 
-    # Extract job IDs stored earlier
-    jobids=${sample_jobs[$sample]}
-    all_done=true
-    for jid in $jobids; do
-        logfile="slurm-${jid}.out"
-        if [[ ! -f "$logfile" ]] || ! grep -q "waiting done." "$logfile"; then
-            all_done=false
-            break
-        fi
-    done
-
-    if ! $all_done; then
-        echo "  Sample $sample not finished (missing 'waiting done.' in one or more logs)"
-        continue
-    fi
-
-    echo "  All jobs for $sample finished, merging outputs..."
+    # Wait for jobs linked to this sample
+    IFS=' ' read -r -a jobids <<< "${sample_jobs[$sample]}"
+    echo "  Waiting for job IDs: ${jobids[*]}"
+    wait_for_done "${jobids[@]}"
 
     # Collect rivet outputs for this sample
-    outputs=(${RUNDIR}/000459/MyOutput_HHBBTT_MCGen_14TeV_000459_*_${AnaOptions}_${sample}.yoda.gz)
+    outputs=(${OUTDIR}/MyOutput_HHBBTT_MCGen_14TeV_000459_*_${AnaOptions}_${sample}.yoda.gz)
 
     if [[ ${#outputs[@]} -eq 1 ]]; then
-        echo "  No Rivet output files found for $sample!"
+        echo "Error: no output files found for sample $sample, skipping..."
         continue
     fi
 
     outfile="${OUTBASE}/MyOutput_HHBBTT_MCGen_14TeV_000459_${AnaOptions}_${sample}.yoda.gz"
+    echo "  Merging ${#outputs[@]} files into $outfile"
     rivet-merge --pwd --assume-reentrant -e -o "$outfile" ${outputs[@]}
     echo "Merged into $outfile"
 
@@ -161,4 +177,4 @@ for sample in ${ReweightingSamples[@]}; do
     yoda2yoda --unmatch "(.*/_.*|.*\[.*\].*|.*/n_Jet.*|.*/m_.*|.*/eta_HH|.*/dR.*|.*/cos.*|.*/HT_Jets|.*/MET.*)" $outfile $outred
 done
 
-echo "All merging steps finished."
+echo "Outputs merged and reduced."
