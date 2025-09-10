@@ -1,0 +1,33 @@
+legend_handles = dict() # keep track of handles for the legend
+# reference data in main panel
+cmap = 'cividis'
+X = np.unique(dataf['xpoints'])
+left_xedge=0.0
+xedges = [left_xedge,]
+for i in range(len(X)):
+    xedges.append(xedges[i] + 2*(X[i]-xedges[i]))
+
+Y = np.unique(dataf['ypoints'])
+left_yedge=0.0
+yedges = [left_yedge,]
+for i in range(len(Y)):
+    yedges.append(yedges[i] + 2*(Y[i]-yedges[i]))
+# X, Y = np.meshgrid(xbin_cent, ybin_cent)
+# Z = np.array(dataf['zpoints']).reshape(X.shape[::-1])
+Z = np.array(dataf['ref_zvals']).reshape((len(Y), len(X)))
+# print("len: ", len(np.array(dataf['ref_zvals'])))
+# print("lenx leny", len(np.array(dataf['xpoints'])), len(np.array(dataf['ypoints'])), len([0., 20., 40., 70., 100., 140., 200., 290.])*len([ 270., 290., 310., 330., 350., 370., 390., 410., 430., 450., 490., 530., 570., 610., 650., 700., 750., 800., 850., 900., 1000., 1200., 5000.]))
+# pc = ax.pcolormesh(X, Y, Z.T, cmap=cmap, shading='auto',
+pc = ax.pcolormesh(xedges, yedges, Z, cmap=cmap, shading='auto',
+                   norm=mpl.colors.LogNorm(vmin=zLims[0], vmax=zLims[1]))
+cbar = fig.colorbar(pc, orientation='vertical', ax=ax, pad=0.01)
+cbar.set_label(ax_zLabel)
+
+
+ax.set_xlabel(ax_xLabel)
+ax.set_ylabel(ax_yLabel, loc='top')
+ax.set_title(ax_title, loc='left')
+ax.set_xscale(ax_xScale)
+ax.set_yscale(ax_yScale)
+ax.set_xlim(xLims)
+ax.set_ylim(yLims)

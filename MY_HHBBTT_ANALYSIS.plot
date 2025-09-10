@@ -1,3 +1,5 @@
+# Plotting must be done with AthGeneration 23.6.48 which contains rivet 4.1.0
+
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/Taus
 XMajorTicksAngle=45
 LogY=1
@@ -255,6 +257,8 @@ BEGIN PLOT /MY_HHBBTT_ANALYSIS/corr_pTHH_NJet
 Title=Correlation of $p^T_{HH}$ and $N_\mathrm{jet}$
 XLabel=$p^T_{HH}$ [GeV]
 YLabel=Number of Jets
+XMin=0
+XMax=400
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/corr_mHH_pTHH
@@ -263,6 +267,8 @@ XLabel=$m_{HH}$ [GeV]
 YLabel=$p^T_{HH}$ [GeV]
 XMin=0
 XMax=1600
+YMin=0
+YMax=400
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/corr_mHH_NJet
@@ -297,10 +303,14 @@ END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/weights_0p0_0p25
 Title=2D slice for $0\leq|cos(\theta^*)|<0.25$: Reweighting factors
-LogY=0
+LogY=1
+LogX=1
+LogZ=1
+ZMin=1
+ZMax=1200
 XMin=250.
 XMax=5000.
-YMin=0.
+YMin=1.
 YMax=4000.
 YLabel=$p^T_{HH}$ [GeV]
 XLabel=$m_{HH}$ [GeV]
@@ -308,10 +318,14 @@ END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/weights_0p25_0p5
 Title=2D slice for $0.25\leq|cos(\theta^*)|<0.5$: Reweighting factors
-LogY=0
+LogY=1
+LogX=1
+LogZ=1
+ZMin=1
+ZMax=1200
 XMin=250.
 XMax=5000.
-YMin=0.
+YMin=1.
 YMax=4000.
 YLabel=$p^T_{HH}$ [GeV]
 XLabel=$m_{HH}$ [GeV]
@@ -319,10 +333,14 @@ END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/weights_0p5_0p75
 Title=2D slice for $0.5\leq|cos(\theta^*)|<0.75$: Reweighting factors
-LogY=0
+LogY=1
+LogX=1
+LogZ=1
+ZMin=1
+ZMax=1200
 XMin=250.
 XMax=5000.
-YMin=0.
+YMin=1.
 YMax=4000.
 YLabel=$p^T_{HH}$ [GeV]
 XLabel=$m_{HH}$ [GeV]
@@ -330,10 +348,14 @@ END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/weights_0p75_1p0
 Title=2D slice for $0.75\leq|cos(\theta^*)|\leq 1.0$: Reweighting factors
-LogY=0
+LogY=1
+LogX=1
+LogZ=1
+ZMin=1
+ZMax=1200
 XMin=250.
 XMax=5000.
-YMin=0.
+YMin=1.
 YMax=4000.
 YLabel=$p^T_{HH}$ [GeV]
 XLabel=$m_{HH}$ [GeV]
@@ -341,10 +363,14 @@ END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/weights_rel_errors_0p0_0p25
 Title=2D slice for $0\leq|cos(\theta^*)|<0.25$: Relative errors on reweighting factors
-LogY=0
+LogY=1
+LogX=1
+LogZ=1
+ZMin=0.01
+ZMax=0.05
 XMin=250.
 XMax=5000.
-YMin=0.
+YMin=1.
 YMax=4000.
 YLabel=$p^T_{HH}$ [GeV]
 XLabel=$m_{HH}$ [GeV]
@@ -352,10 +378,14 @@ END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/weights_rel_errors_0p25_0p5
 Title=2D slice for $0.25\leq|cos(\theta^*)|<0.5$: Relative errors on reweighting factors
-LogY=0
+LogY=1
+LogX=1
+LogZ=1
+ZMin=0.01
+ZMax=0.05
 XMin=250.
 XMax=5000.
-YMin=0.
+YMin=1.
 YMax=4000.
 YLabel=$p^T_{HH}$ [GeV]
 XLabel=$m_{HH}$ [GeV]
@@ -363,10 +393,14 @@ END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/weights_rel_errors_0p5_0p75
 Title=2D slice for $0.5\leq|cos(\theta^*)|<0.75$: Relative errors on reweighting factors
-LogY=0
+LogY=1
+LogX=1
+LogZ=1
+ZMin=0.01
+ZMax=0.05
 XMin=250.
 XMax=5000.
-YMin=0.
+YMin=1.
 YMax=4000.
 YLabel=$p^T_{HH}$ [GeV]
 XLabel=$m_{HH}$ [GeV]
@@ -374,10 +408,14 @@ END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/weights_rel_errors_0p75_1p0
 Title=2D slice for $0.75\leq|cos(\theta^*)|\leq 1.0$: Relative errors on reweighting factors
-LogY=0
+LogY=1
+LogX=1
+LogZ=1
+ZMin=0.01
+ZMax=0.05
 XMin=250.
 XMax=5000.
-YMin=0.
+YMin=1.
 YMax=4000.
 YLabel=$p^T_{HH}$ [GeV]
 XLabel=$m_{HH}$ [GeV]
@@ -385,10 +423,14 @@ END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/number_of_entries_0p0_0p25
 Title=2D slice for $0\leq|cos(\theta^*)|<0.25$: Number of entries in each bin
-LogY=0
+LogY=1
+LogX=1
+LogZ=1
+ZMin=200
+ZMax=200000
 XMin=250.
 XMax=5000.
-YMin=0.
+YMin=1.
 YMax=4000.
 YLabel=$p^T_{HH}$ [GeV]
 XLabel=$m_{HH}$ [GeV]
@@ -396,10 +438,14 @@ END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/number_of_entries_0p25_0p5
 Title=2D slice for $0.25\leq|cos(\theta^*)|<0.5$: Number of entries in each bin
-LogY=0
+LogY=1
+LogX=1
+LogZ=1
+ZMin=200
+ZMax=200000
 XMin=250.
 XMax=5000.
-YMin=0.
+YMin=1.
 YMax=4000.
 YLabel=$p^T_{HH}$ [GeV]
 XLabel=$m_{HH}$ [GeV]
@@ -407,10 +453,14 @@ END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/number_of_entries_0p5_0p75
 Title=2D slice for $0.5\leq|cos(\theta^*)|<0.75$: Number of entries in each bin
-LogY=0
+LogY=1
+LogX=1
+LogZ=1
+ZMin=200
+ZMax=200000
 XMin=250.
 XMax=5000.
-YMin=0.
+YMin=1.
 YMax=4000.
 YLabel=$p^T_{HH}$ [GeV]
 XLabel=$m_{HH}$ [GeV]
@@ -418,18 +468,22 @@ END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/number_of_entries_0p75_1p0
 Title=2D slice for $0.75\leq|cos(\theta^*)|\leq 1.0$: Number of entries in each bin
-LogY=0
+LogY=1
+LogX=1
+LogZ=1
+ZMin=200
+ZMax=200000
 XMin=250.
 XMax=5000.
-YMin=0.
+YMin=1.
 YMax=4000.
 YLabel=$p^T_{HH}$ [GeV]
 XLabel=$m_{HH}$ [GeV]
 END PLOT
 
-# BEGIN TEXT /MY_HHBBTT_ANALYSIS/* logo
-# PlotText=\\fontsize{14pt}{14pt}\\selectfont {\\bfseries \\itshape ATLAS} \\fontsize{12pt}{12pt}\\selectfont Internal \n \\fontsize{10pt}{10pt}\\selectfont $\sqrt{s}$ = 14 TeV, ?? fb$^{-1}$
-# XPos=0.63
-# YPos=0.81
-# # FontSize=14
-# END TEXT
+BEGIN TEXT /MY_HHBBTT_ANALYSIS/* logo
+PlotText=\\fontsize{14pt}{14pt}\\selectfont {\\bfseries \\itshape ATLAS} \\fontsize{12pt}{12pt}\\selectfont Internal \n \\fontsize{10pt}{10pt}\\selectfont $\sqrt{s}$ = 14 TeV, ?? fb$^{-1}$
+XPos=0.63
+YPos=0.81
+# FontSize=14
+END TEXT

@@ -16,10 +16,16 @@ histo_names = ["e_m_bb","e_m_tautau","e_m_HH","e_pT_HH","e_pT_H_lead","e_pT_H_su
                "weights_0p0_0p25", "weights_0p25_0p5", "weights_0p5_0p75", "weights_0p75_1p0", "weights_rel_errors_0p0_0p25",
                "weights_rel_errors_0p25_0p5", "weights_rel_errors_0p5_0p75", "weights_rel_errors_0p75_1p0", ]
 
+profile_names2D = [ "number_of_entries_0p0_0p25",  "number_of_entries_0p25_0p5",  "number_of_entries_0p5_0p75",  "number_of_entries_0p75_1p0",
+                              "weights_0p0_0p25",            "weights_0p25_0p5",            "weights_0p5_0p75",            "weights_0p75_1p0",
+                   "weights_rel_errors_0p0_0p25", "weights_rel_errors_0p25_0p5", "weights_rel_errors_0p5_0p75", "weights_rel_errors_0p75_1p0",]
+
 correction_2DPlots_filename_correct = "./correcting_plots/2DPlots_correct_pattern.txt"
 correction_2DPlots_filename_wrong   = "./correcting_plots/2DPlots_wrong_pattern.txt"
 correction_2DCorrelationPlot_filename_correct = "./correcting_plots/2DCorrelationPlot_correct_pattern.txt"
 correction_2DCorrelationPlot_filename_wrong   = "./correcting_plots/2DCorrelationPlot_wrong_pattern.txt"
+correction_2DProfiles_filename_correct = "./correcting_plots/2DProfiles_correct_pattern.txt"
+correction_2DProfiles_filename_wrong = "./correcting_plots/2DProfiles_wrong_pattern.txt"
 
 print("- ' [TRUEBH=TRUE]' im 'legende'-Block werden gelöscht,\n- 2D Plots werden korrigiert,\n- der Ankerpunkt von um 45° " \
       "rotierten labels wird korrigiert,\n- Chi2 lables werden korrigiert, falls vorhanden\n... und die Dateien werden aktualisiert:\n")
@@ -57,6 +63,14 @@ for histo_name in histo_names:
         with open(correction_2DCorrelationPlot_filename_wrong, "r") as f:
             correction_2DCorrelationPlot_text_wrong = f.read()
         text = text.replace(correction_2DCorrelationPlot_text_wrong, correction_2DCorrelationPlot_text_correct)
+    elif histo_name in profile_names2D:
+        # Correct all the other provile 2D plots
+        with open(correction_2DProfiles_filename_correct, "r") as f:
+            correction_2DProfiles_text_correct = f.read()
+        with open(correction_2DProfiles_filename_wrong, "r") as f:
+            correction_2DProfiles_text_wrong = f.read()
+        text = text.replace(correction_2DProfiles_text_wrong, correction_2DProfiles_text_correct)
+        pass
     else:
         # In practice, this searches for every histogram.py, also in all the ones that do not even contain a 2D histogram.
         # This is not an issue, because it does simply not find anything there and the searching does not take much time.

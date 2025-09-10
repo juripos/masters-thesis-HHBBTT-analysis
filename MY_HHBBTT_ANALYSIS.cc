@@ -49,21 +49,30 @@ namespace Rivet {
         std::exit(EXIT_FAILURE);
       }
 
+      // Determine the luminosity
+      const strings _R2_IDS = {"600459", "602744", "602745", "602746", "602747", "602748", "602749"};
+      const strings _HL_IDS = {"000459", "000044", "000045", "000046", "000047", "000048", "000049"};
+      if (std::find(_R2_IDS.begin(), _R2_IDS.end(), _dataIdNr.substr(0, 6)) != _R2_IDS.end()) {
+        _luminosity = _run2Luminosity;
+      }
+      else if (std::find(_HL_IDS.begin(), _HL_IDS.end(), _dataIdNr.substr(0, 6)) != _HL_IDS.end()) {
+        _luminosity = _HLLHCLuminosity;
+      }
+      else {
+        std::cerr << "Error:" RESET " Failed to determine the luminosity" << std::endl;
+      }
+
       // If reweighting should be performed, check first if the current dataset is the SM (which schould always be the one that is reweighted)
-      if (_reweighting && ((_dataIdNr.substr(0, 6) != "600459") || (_dataIdNr.substr(0, 6) != "000459"))) {
+      if (_reweighting && (_dataIdNr.substr(0, 6) != "600459" && _dataIdNr.substr(0, 6) != "000459")) {
         std::cerr << YELLOW "Warning: " RESET "You tried to reweight a non SM sample." << std::endl;
         std::cerr <<        "         "       "-> This will be ignored!" << std::endl;
         _reweighting = false;
       }
 
-      // Open output files
-      // if (!_outputFileGeneral.is_open()) _outputFileGeneral.open("outputGeneral.txt");
-      // if (!_outputCutflow.is_open()) _outputCutflow.open("outputCutflow.txt");
+      // Open CSV output file
       std::stringstream _fileName;
       _fileName << "./plotting_outputs/plotting_output_" << _dataIdNr;
-      if (_reweighting) {
-        _fileName << "_" << _reweightingNr;
-      }
+      if (_reweighting) _fileName << "_" << _reweightingNr;
       _fileName << ".csv";
       if (!_outputCSV.is_open()) _outputCSV.open(_fileName.str());
       if (!_outputCSV.is_open()) {
@@ -448,7 +457,7 @@ namespace Rivet {
           ++_name;
         }
         else if (*_name == "3D_EFT_14TeV") {
-          _reweightingConst = getReweightingConst(m_HH, pT_HH, cos_theta_star, _reweightingInputPairs);  // _3DreweightingInput14TeV
+          _reweightingConst = getReweightingConst3D(m_HH, pT_HH, cos_theta_star, _reweightingInputPairs);  // _3DreweightingInput14TeV
           if (_reweightingConst == 9999.) {              
             std::cerr << YELLOW "Error: " RESET "some correct bin could not be found in event " << _tmpEventCount << ". m_HH = " << m_HH << " Sample: " << _dataIdNr;
             _reweightingConst = 1.;
@@ -596,14 +605,14 @@ namespace Rivet {
     /// Normalise histograms etc., after the run
     void finalize() {
       // scale(_h, crossSection()/sumOfWeights());
-      scale(_h, _run2Luminosity*crossSection()/sumOfWeights());
-      scale(_r, _run2Luminosity*crossSection()/sumOfWeights());
+      scale(_h, _luminosity*crossSection()/sumOfWeights());
+      scale(_r, _luminosity*crossSection()/sumOfWeights());
       normalize(_c, 1);
       normalize(_w, dbl(*_eventCount)/sumOfWeights()*(_eventCount->numEntries()));
       // normalize(_w3, dbl(*_eventCount)/sumOfWeights()*(_eventCount->numEntries()));
       std::cerr << YELLOW "Event count: " RESET << dbl(*_eventCount)/sumOfWeights()*(_eventCount->numEntries()) << std::endl;
 
-      if (true) {  // _nominalWeight
+      if (_nominalWeight) {  // true
         // const doubles bins_3DmHH = {250., 270., 290., 310., 330., 350., 370., 390., 410., 430., 450., 490., 530., 570., 610., 650., 700., 750., 800., 850., 900., 1000., 1200., 2500.};
         // const doubles bins_3DpT = {0., 20., 40., 70., 100., 140., 200., 290., 3000.};
         // const doubles bins_3Dcos = {0., 0.25, 0.5, 0.75, 1.0};
@@ -684,7 +693,7 @@ namespace Rivet {
       /// @note Pearson correlation can only be computed with the full run information, 
       /// since all values of the _kinematic_variables["xx"] must to be available.
       /// Also: Only the nominal weight can be computed, since _kinematic_variables does not contain any weights / there is not event weight in 'void finalize()'
-      if (_wasAnalyzed && true) {  // _nominalWeight
+      if (_wasAnalyzed && _nominalWeight) {  // true
 
         book(_p["correlations"], "correlations", _kinematic_variables.size(), 0.5, _kinematic_variables.size()+0.5
                                                , _kinematic_variables.size(), 0.5, _kinematic_variables.size()+0.5 );
@@ -1004,6 +1013,85 @@ namespace Rivet {
       return _reweightingConst;
     }
 
+    /// Returns 9999. if unsuccessfull
+    double getReweightingConst3D(double _m_HH_value, double _pT_HH_value, double _cos_theta_star_value, std::map<string,double> _inputValues) {
+
+      // _h[_variableName].binning().edges<0>();  // w/o overflow bins
+      // _h[_variableName].binning().axis<0>().edges();  // w overflow bins
+      // Set the reweighting factor based on the _variableValue
+      double _reweightingConst = 1.;
+      doubles _histogramEdges_m_HH = _r["_3D__m_HH__pT_HH__cos_theta_star"].binning().edges<0>();
+      doubles _histogramEdges_pT_HH = _r["_3D__m_HH__pT_HH__cos_theta_star"].binning().edges<1>();
+      doubles _histogramEdges_cos_theta_star = _r["_3D__m_HH__pT_HH__cos_theta_star"].binning().edges<2>();
+
+      // std::cout << "check bin edges m_HH" << _histogramEdges_m_HH << std::endl;
+      // std::cout << "check bin edges pT_HH" << _histogramEdges_pT_HH << std::endl;
+      // std::cout << "check bin edges cos_theta_star" << _histogramEdges_cos_theta_star << std::endl;
+
+      string _midpoint_m_HH;
+      string _midpoint_pT_HH;
+      string _midpoint_cos_theta_star;
+
+      auto _it_edges_m_HH = _histogramEdges_m_HH.begin();
+      if (_m_HH_value > _histogramEdges_m_HH.back()) {
+        _m_HH_value = _histogramEdges_m_HH.back();
+      }
+      for ( ; _it_edges_m_HH+1 != _histogramEdges_m_HH.end(); ++_it_edges_m_HH) {
+        if ((*_it_edges_m_HH <= _m_HH_value) && (_m_HH_value <= *(_it_edges_m_HH+1))) {
+          std::stringstream _midpoint_m_HH_stream;
+          _midpoint_m_HH_stream << std::fixed << std::setprecision(3) << (*_it_edges_m_HH + *(_it_edges_m_HH+1))/2;
+          _midpoint_m_HH = _midpoint_m_HH_stream.str();
+          break;
+        }
+      }
+
+      auto _it_edges_pT_HH = _histogramEdges_pT_HH.begin();
+      if (_pT_HH_value > _histogramEdges_pT_HH.back()) {
+        _pT_HH_value = _histogramEdges_pT_HH.back();
+      }
+      for ( ; _it_edges_pT_HH+1 != _histogramEdges_pT_HH.end(); ++_it_edges_pT_HH) {
+        if ((*_it_edges_pT_HH <= _pT_HH_value) && (_pT_HH_value <= *(_it_edges_pT_HH+1))) {
+          std::stringstream _midpoint_pT_HH_stream;
+          _midpoint_pT_HH_stream << std::fixed << std::setprecision(3) << (*_it_edges_pT_HH + *(_it_edges_pT_HH+1))/2;
+          _midpoint_pT_HH = _midpoint_pT_HH_stream.str();
+          break;
+        }
+      }
+
+      auto _it_edges_cos_theta_star = _histogramEdges_cos_theta_star.begin();
+      if (_cos_theta_star_value > _histogramEdges_cos_theta_star.back()) {
+        _cos_theta_star_value = _histogramEdges_cos_theta_star.back();
+      }
+      for ( ; _it_edges_cos_theta_star+1 != _histogramEdges_cos_theta_star.end(); ++_it_edges_cos_theta_star) {
+        if ((*_it_edges_cos_theta_star <= _cos_theta_star_value) && (_cos_theta_star_value <= *(_it_edges_cos_theta_star+1))) {
+          std::stringstream _midpoint_cos_theta_star_stream;
+          _midpoint_cos_theta_star_stream << std::fixed << std::setprecision(3) << (*_it_edges_cos_theta_star + *(_it_edges_cos_theta_star+1))/2;
+          _midpoint_cos_theta_star = _midpoint_cos_theta_star_stream.str();
+          break;
+        }
+      }
+
+      if (_midpoint_m_HH.empty() || _midpoint_pT_HH.empty() || _midpoint_cos_theta_star.empty()) {
+        std::cerr << "variable values: m_HH " << _m_HH_value << " pthh " << _pT_HH_value << " costhetastar " << _cos_theta_star_value << std::endl;
+        std::cerr << "midpoints: m_HH " << _midpoint_m_HH << " pthh " << _midpoint_pT_HH << " costhetastar " << _midpoint_cos_theta_star << std::endl;
+        return 9999.;
+      }
+
+      std::stringstream _key;
+      _key << _midpoint_m_HH << "__" << _midpoint_pT_HH << "__" << _midpoint_cos_theta_star;
+      // Use this to be sure that no new elements are inserted into the map.
+      // It seemed like using 'const std::map<string,double>&' for the _inputValues is more complicated.
+      if (_inputValues.count(_key.str()) == 1) {
+        _reweightingConst = _inputValues[_key.str()];
+      } 
+      else {
+        std::cerr << "The key did not exist! key = " << _key.str() << "." << std::endl;
+        return 9999.;
+      }
+
+      return _reweightingConst;
+    }
+
 
     strings splitString(std::string& input_string, const std::string& delimiter) {
       strings result;
@@ -1102,7 +1190,9 @@ namespace Rivet {
     
     int _tmpEventCount = 0;
     CounterPtr _eventCount;
-    double _run2Luminosity = 140068.94;
+    double _run2Luminosity = 140070.0;
+    double _HLLHCLuminosity = 4000000.0;
+    double _luminosity;
     bool _wasAnalyzed = false;
     bool _nominalWeight = true;
 

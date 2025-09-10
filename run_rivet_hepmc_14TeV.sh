@@ -35,8 +35,8 @@ InputDir="/work/classic/fr_jp342-event_generation/14TeV/hh_mc_gghh/hepmc"
 JOList=()
 ShellOutputs=()
 
-if [ $1 -gt 6 ]; then
-    echo The input was invalid
+if ! [[ "$1" =~ ^[0-6]$ ]]; then
+    echo "Invalid input: must be integer 0-6"
     exit 1
 fi
 
@@ -76,10 +76,10 @@ fi
 FileNr=0  # The name of this variable is a bit misleading. Must be understood as the ( number of inputfiles * number of jobs per inputfile )
 NJobs=0   # Number of actually submitted jobs
 LastEvent=0
-NJobsMax=$2
-NJobsSkip=$3
+NJobsMax=${2:-0}
+NJobsSkip=${3:-0}
 OutputFiles=()
-for f in ${InputFiles[@]}; do
+for f in "${InputFiles[@]}"; do
     for TimesPerFile in $(seq 1 $((100000 / $NEPerJob))); do
         ((FileNr++))
 
@@ -100,7 +100,7 @@ for f in ${InputFiles[@]}; do
         MUONS="TRUE"
         TRUEBH="TRUE"
         ANALYSISCUTS="FALSE"
-        REWEIGHTING=000049
+        REWEIGHTING=000048
         REWEIGHTINGVARS="3D_EFT_14TeV"
         IDNR=${id%%_*}
         #------------------------------------------------------------------------------------------------------------------#
@@ -119,9 +119,9 @@ for f in ${InputFiles[@]}; do
         fi
 
         # check if the output file exists and if so, delete it
-        if [ ! -z "$(ls -A ${OutputFile})" ]; then  # this has been validated and is working correctly
-            echo "Warning: Old outputfile was found and removed from ${OutputFile}"
-            rm ${OutputFile}
+        if [ -f "$OutputFile" ]; then
+            echo "Warning: Old outputfile found at $OutputFile, removing it."
+            rm "$OutputFile"
         fi
 
         # replace the IDENTIFYERNR space holder with the ID, replace the SkipEvents number, and replace the input files
@@ -137,7 +137,9 @@ for f in ${InputFiles[@]}; do
 done
 
 # Wait for the processes to finish and delete the split files after combination
+echo waiting...
 wait
+echo "waiting done."
 echo Time: $(date); elapsed=$(($(date +%s) - start_time))
 echo "Time elapsed: $((elapsed / 3600)):$(((elapsed % 3600) / 60)):$((elapsed % 60)) h"
 
@@ -159,6 +161,7 @@ else
     # might be useful to run all the follwoing commands.
     # might all need run separately
     # yoda2yoda --unmatch ".*/_.*" --unmatch ".*\[.*\].*" --unmatch ".*/n_Jet.*" --unmatch ".*/m_.*" --unmatch ".*/eta_HH" --unmatch ".*/dR.*" --unmatch ".*/cos.*" --unmatch ".*/HT_Jets" --unmatch ".*/MET.*" Reduced_Output.yoda.gz Reduced_Output.yoda.gz
+    yoda2yoda --unmatch "(.*/_.*|.*\[.*\].*|.*/n_Jet.*|.*/m_.*|.*/eta_HH|.*/dR.*|.*/cos.*|.*/HT_Jets|.*/MET.*)" /home/fr/fr_jp342/my-hhbbtt-analysis-project/MyOutput_HHBBTT_MCGen_14TeV_${id%%_*}_${OutputName##*_} /home/fr/fr_jp342/my-hhbbtt-analysis-project/MyOutput_HHBBTT_MCGen_14TeV_reduced_${id%%_*}_${OutputName##*_}
 fi
 # rivet-merge --pwd --assume-reentrant -j $FileNr -e -o /home/fr/fr_jp342/my-hhbbtt-analysis-project/MyOutput_HHBBTT_MCGen_14TeV_${id%%_*}_ev${LastEvent}_${OutputName##*_} ${OutputFiles[@]}
 # rivet-merge --pwd --assume-reentrant -j $FileNr -e -o /home/fr/fr_jp342/my-hhbbtt-analysis-project/MyOutput_HHBBTT_MCGen_14TeV_${id%%_*}_ev${LastEvent}_${OutputName##*_} ${OutputName%/*}/*

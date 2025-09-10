@@ -10,7 +10,7 @@ for key in HEFTKeys:
 # Histogram path constructor
 histoName = lambda key: (
     "/MY_HHBBTT_ANALYSIS:ANALYSISCUTS=FALSE:"
-    f"IDNR={key}:INVISIBLES=TRUE:MUONS=TRUE:REWEIGHTING=0:TRUEBH=TRUE/"
+    f"IDNR={key}:INVISIBLES=TRUE:MUONS=TRUE:REWEIGHTING=0:REWEIGHTINGVARS=3D_EFT_14TeV:TRUEBH=TRUE/"
     "_3D__m_HH__pT_HH__cos_theta_star"  # later change to _3D__m_HH__pT_HH__cos_theta_star
 )
 
@@ -19,6 +19,9 @@ aos = {
     key: yoda.read(fnames[key], patterns=".*_3D__m_HH__pT_HH__cos_theta_star.*")  # later change to _3D__m_HH__pT_HH__cos_theta_star
     for key in HEFTKeys + ["000459"]
 }
+
+# Print this for debugging key errors
+# print(aos["000044"])
 
 # Methods on signle bin: ['__add__', '__class__', '__delattr__', '__dict__', '__dir__', '__doc__', '__eq__', '__format__', '__ge__', '__getattribute__', '__gt__',
 #   '__hash__', '__init__', '__init_subclass__', '__le__', '__lt__', '__module__', '__ne__', '__new__', '__pyx_vtable__', '__radd__', '__reduce__',
@@ -87,6 +90,6 @@ for key, (ratio, abs_err, rel_err) in ratios.items():
         f"{i} {r:.16f} {ae:.16f} {re:.16f}"
         for i, r, ae, re in zip(identifiers, ratio, abs_err, rel_err)
     ])
-    filename = f"{output_dir}{key}_3D_EFT_14TeV.txt"
+    filename = f"{output_dir}{key[-2:]}_3D_EFT_14TeV.txt"
     np.savetxt(filename, full_entries, fmt="%s")
     print(f"Saved ratios for {key} to {filename}")

@@ -168,13 +168,21 @@ for sample in ${ReweightingSamples[@]}; do
         continue
     fi
 
-    outfile="${OUTBASE}/MyOutput_HHBBTT_MCGen_14TeV_000459_${AnaOptions}_${sample}.yoda.gz"
-    echo "  Merging ${#outputs[@]} files into $outfile"
-    rivet-merge --pwd --assume-reentrant -e -o "$outfile" ${outputs[@]}
-    echo "Merged into $outfile"
+    logfile="${RUNDIR}/output_logs/merge_and_reduce_reweighting_${sample}.log"
+    echo "=== Starting merge+reduction for sample ${sample} ==="
 
-    outred="${OUTBASE}/MyOutput_HHBBTT_MCGen_14TeV_reduced_000459_${AnaOptions}_${sample}.yoda.gz"
-    yoda2yoda --unmatch "(.*/_.*|.*\[.*\].*|.*/n_Jet.*|.*/m_.*|.*/eta_HH|.*/dR.*|.*/cos.*|.*/HT_Jets|.*/MET.*)" $outfile $outred
+    (
+        outfile="${OUTBASE}/MyOutput_HHBBTT_MCGen_14TeV_000459_${AnaOptions}_${sample}.yoda.gz"
+        echo "  Merging ${#outputs[@]} files into $outfile"
+        rivet-merge --pwd --assume-reentrant -e -o "$outfile" ${outputs[@]}
+        echo "Merged into $outfile"
+
+        outred="${OUTBASE}/MyOutput_HHBBTT_MCGen_14TeV_reduced_000459_${AnaOptions}_${sample}.yoda.gz"
+        yoda2yoda --unmatch '(.*/_.*|.*\[.*\].*|.*/n_Jet.*|.*/m_.*|.*/eta_HH|.*/dR.*|.*/cos.*|.*/HT_Jets|.*/MET.*)' $outfile $outred
+    ) > $logfile 2>&1 &
+
+    echo "Output written to $logfile"
 done
 
+wait
 echo "Outputs merged and reduced."
