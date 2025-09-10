@@ -1,0 +1,3 @@
+[submodule "efttools"]
+	path = efttools
+	url = https://gitlab.cern.ch/atlas-physics/higgs/hbb/efttools.git
