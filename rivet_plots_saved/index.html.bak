@@ -1781,6 +1781,15 @@
   All 14 TeV samples plotted together
 </pre></p>
 
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-09-08/index.html" style="text-decoration:none;">number of entries in 3D Histogram, SM</a></h2>
+<a  href='MY_HHBBTT_ANALYSIS_2025-09-08/e_m_HH.pdf' ><img src='MY_HHBBTT_ANALYSIS_2025-09-08/e_m_HH.png' alt='e_m_HH' style='height:200px; float:right; margin-top:-55px; margin-left:15px;'/></a>
+<p></p>
+<p id="timestamp">Generated at Monday, 08. September 2025 05:50PM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_MCGen_14TeV_reduced_000459_TTTF.yoda.gz:Title=SM:LineColor=#3f90da
+</pre></p><p id=command>Description: <pre>
+  number_of_entries histograms for the SM
+</pre></p>
+
 <p></p>
 <footer>
 </footer>
