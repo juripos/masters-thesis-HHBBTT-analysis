@@ -18,6 +18,33 @@ from efttools.utils.Parametrization import Parametrization
 # data = { "wilson_data" : [[0.5,0.0,-0.5,1.0], [0.5,0.0,-0.5,1.0]], "xsec_relative" : } 
 
 # -------------------------------
+# Utils
+# -------------------------------
+import re
+
+def assemble_design_matrix_legend(expr_string):
+    """
+    Parse an expression string like "[cgghh**2, ctthh**2, ctthh, cgghh, 1]"
+    into a legend list of lists:
+    [['cgghh','cgghh'], ['ctthh','ctthh'], ['ctthh'], ['cgghh'], ['1']]
+    """
+    expr_string = expr_string.strip()[1:-1]
+    terms = [t.strip() for t in expr_string.split(",")]
+
+    legend = []
+    for term in terms:
+        # match patterns like name**power, name, or 1
+        match = re.match(r"([a-zA-Z_][a-zA-Z0-9_]*|1)\s*(?:\*\*(\d+))?", term)
+        if not match:
+            raise ValueError(f"Could not parse term: {term}")
+        name, power = match.groups()
+        power = int(power) if power else 1
+        legend.append([name] * power)
+
+    return legend
+
+
+# -------------------------------
 # Settings
 # -------------------------------
 # Map each YODA file to its Wilson coefficient values
@@ -32,9 +59,20 @@ yoda_inputs = {
 }
 
 operator_names = [key for key in yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000459_TTTF.yoda.gz"].keys()]
-print("operator_names: ", operator_names)
-orders = [1, 2]   # linear + quadratic
+print("operator_names: ", operator_names, "")
+polynomial = lambda cgghh, ctthh: [cgghh**2, ctthh**2, ctthh, cgghh]
+legend = assemble_design_matrix_legend("[cgghh**2, ctthh**2, ctthh, cgghh]")
+print("legend: ", legend)
 tolerances = [0.2, 1.0, 10, 100, 1000]
+
+# if "'1'" in legend and not (legend[-6:] == "['1']]"):
+#     IndexError("The linear term of the polynomial MUST be last!")
+# raise IndexError("break.")
+
+# from my code, fitting the polynomial [cgghh**2, ctthh**2, ctthh, cgghh] and adding the 1 term manually like the original code.
+# Poly: (1.0) * one^1 + (120.07671275864288) * cgghh^2 + (89.67596729980411) * ctthh^2 + (-19.226056092805337) * ctthh^1 + (-24.180935390972458) * cgghh^1
+# from the original code, fitting order 2
+# Poly: (1.0) * one^1 + (0.05085865059186992) *  + (-24.153194308831488) * cgghh^1 + (-19.198315010664295) * ctthh^1 + (119.98424248483953) * cgghh^2 + (0.0) * ctthh^1cgghh^1 + (89.58349702600071) * ctthh^
 
 # -------------------------------
 # Load histograms
@@ -90,34 +128,23 @@ for SM_bin in SM_histogram.bins():
         entry = {"wilson_data": coeffs, "xsec_relative": xsec_rel(sigma_c)}
         data.append(entry)
 
-    # Perform fit
-    # try:
-    #     param = Parametrization.from_orders(data, orders=orders, operator_names=operator_names, tolerance=0.2)
-    #     poly_str = Parametrization.to_polynomial(param)
-    #     tex_str = Parametrization.to_tex_string(param)
-    #     print(f"Bin ({SM_bin.xMid()},{SM_bin.yMid()},{SM_bin.zMid()}):")
-    #     print(f"PolyString: {poly_str}")
-    #     print(f"LaTeX: {tex_str}")
-    # except RuntimeError as e:
-    #     print(f"Bin ({SM_bin.xMid()},{SM_bin.yMid()},{SM_bin.zMid()}): Fit failed -> {e}")
-
     # try tolerances in sequence
     succeeded = False
     for tol in tolerances:
         attempted[tol] += 1
         try:
-            param = Parametrization.from_orders(data, orders=orders, operator_names=operator_names, tolerance=tol)
+            param = Parametrization.from_orders(data, orders=None, operator_names=operator_names, tolerance=tol, polynomial=polynomial, legend=legend)
         except RuntimeError as e:
             failed_at[tol] += 1
             # concise message; keeps the loop going to next tolerance
             # you can enable more verbose prints if you want more detail per failure
             # print(f"Bin ({SM_bin.xMid()},{SM_bin.yMid()},{SM_bin.zMid()}: fit failed -> {e}")
             continue
-        except Exception as e:
-            failed_at[tol] += 1
-            failed_unexpected += 1
-            print(f"Bin ({SM_bin.xMid()},{SM_bin.yMid()},{SM_bin.zMid()}) tol={tol}: unexpected error -> {e}")
-            continue
+        # except Exception as e:
+        #     failed_at[tol] += 1
+        #     failed_unexpected += 1
+        #     print(f"Bin ({SM_bin.xMid()},{SM_bin.yMid()},{SM_bin.zMid()}) tol={tol}: unexpected error -> {e}")
+        #     continue
 
         # success
         succeeded_at[tol] += 1
@@ -132,6 +159,12 @@ for SM_bin in SM_histogram.bins():
     if not succeeded:
         failed_all += 1
         # print(f"Bin ({SM_bin.xMid()},{SM_bin.yMid()},{SM_bin.zMid()}) FAILED for all tolerances.")
+
+    # print("take a breake, you made it through the first try :)")
+    # break
+    # raise IndexError("take a breake :)")
+
+
 
 # -------------------------------
 # Summary
