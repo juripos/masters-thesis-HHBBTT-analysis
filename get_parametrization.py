@@ -2,6 +2,7 @@ import yoda
 import numpy as np
 from efttools.utils.Parametrization import Parametrization
 import matplotlib.pyplot as plt
+import json
 
 """
     data = {'wilson_data': ..., 'xsec_relative'}
@@ -67,9 +68,8 @@ legend = assemble_design_matrix_legend("[cgghh**2, ctthh**2, ctthh, cgghh]")
 print("legend: ", legend)
 tolerances = [0.2, 1.0, 5, 10, 100, 1000, 10000]
 
-# if "'1'" in legend and not (legend[-6:] == "['1']]"):
-#     IndexError("The linear term of the polynomial MUST be last!")
-# raise IndexError("break.")
+if ['1'] in legend and legend[-1] != ['1']:
+    raise IndexError("The linear term of the polynomial MUST be last!")
 
 # from my code, fitting the polynomial [cgghh**2, ctthh**2, ctthh, cgghh] and adding the 1 term manually like the original code.
 # Poly: (1.0) * one^1 + (120.07671275864288) * cgghh^2 + (89.67596729980411) * ctthh^2 + (-19.226056092805337) * ctthh^1 + (-24.180935390972458) * cgghh^1
@@ -114,10 +114,10 @@ SM_histogram = all_hists["MyOutput_HHBBTT_MCGen_14TeV_000459_TTTF.yoda.gz"]
 # nz = len(SM_histogram.zMids())
 # ---------------------------------------------------------------------------------------------------------------------------------------------------------
 
-collect_midpoints = [()]
+# collect_midpoints = [()]
 late_success = []
 latest_success = []
-data_cgghh_variation = []
+results = []
 
 # Get the parametrization for each bin
 for SM_bin in SM_histogram.bins():
@@ -148,7 +148,7 @@ for SM_bin in SM_histogram.bins():
         errs.append(xsec_err(relErr_c, xsec_rel(sigma_c)))
 
     #  collect plotting inputs:
-    collect_midpoints = [(SM_bin.xMid(), SM_bin.yMid(), SM_bin.zMid())]
+    # collect_midpoints = [(SM_bin.xMid(), SM_bin.yMid(), SM_bin.zMid())]
 
     # try tolerances in sequence
     succeeded = False
@@ -157,7 +157,7 @@ for SM_bin in SM_histogram.bins():
         attempted[tol] += 1
         attempts_per_bin += 1
         try:
-            param = Parametrization.from_orders(data, orders=None, operator_names=operator_names, tolerance=tol, polynomial=polynomial, legend=legend)
+            param = Parametrization.from_orders(data, orders=None, operator_names=operator_names, tolerance=tol, data_errs=errs, polynomial=polynomial, legend=legend)
         except RuntimeError as e:
             failed_at[tol] += 1
             # concise message; keeps the loop going to next tolerance
@@ -171,7 +171,7 @@ for SM_bin in SM_histogram.bins():
         #     continue
 
         # for late success, save midpoints:
-        if attempts_per_bin > 3:
+        if attempts_per_bin > 2:
             late_success.append(total_bins)
             if tol == tolerances[-1] :
                 latest_success.append(total_bins) 
@@ -181,14 +181,46 @@ for SM_bin in SM_histogram.bins():
         succeeded = True
         poly_str = Parametrization.to_polynomial(param)
         # tex_str = Parametrization.to_tex_string(param)
+        # if "Bin (400.0,170.0,0.875)" == f"Bin ({SM_bin.xMid()},{SM_bin.yMid()},{SM_bin.zMid()})":
+        #     print("total bins:: ", total_bins)
         print(f"Bin ({SM_bin.xMid()},{SM_bin.yMid()},{SM_bin.zMid()}) succeeded at tol={tol}")
         print(f"  Poly:  {poly_str}\n")
         # print(f"  LaTeX: {tex_str}")
 
         params = [coeff for (operator_content, coeff) in param]
 
+        # write results to Json file
+# [
+#     {
+#         "PtHH_bin":[
+#             0.0,
+#             20.0
+#         ],
+#         "CosThetaStar_bin":[
+#             0.0,
+#             0.25
+#         ],
+#         "mhh_bin":[
+#             250.0,
+#             270.0
+#         ],
+#         "A_coefficients":[
+#             0.000109922,
+#             0.0003763053,
+#             0.0000085579
+#         ]
+#     },
+# ]
+        json_bin = { "PtHH_bin":         [SM_bin.yMin(), SM_bin.yMax()] ,
+                     "CosThetaStar_bin": [SM_bin.zMin(), SM_bin.zMax()] ,
+                     "mhh_bin":          [SM_bin.xMin(), SM_bin.xMax()] , 
+                     "A_coefficients":   params
+                   }
+        results.append(json_bin)
+
+
         # plot the results
-        if total_bins in [2, 3, 6, 23, 47, 161, 164, 276, 415, 717]:
+        if total_bins in [2, 4, 6, 23, 58, 102, 219, 415, 448, 675, 797]:  # 415 is the one with very large weight, 675 is in the regime around m_HH =~ 400 GeV
             xsteps = np.linspace(-0.7, 1.2)
             
             fig, (ax1, ax2) = plt.subplots(1, 2)
@@ -239,6 +271,13 @@ for SM_bin in SM_histogram.bins():
     # break
     # raise IndexError("take a breake :)")
 
+
+
+# -------------------------------
+# Store results to ACoefs.json for the klambdareweighttool
+# -------------------------------
+with open("/home/fr/fr_jp342/klambdareweighttool/data/HEFTandSMEFTAcoefsmhhcospthh/ACoefs/HEFT/HLLHC/ACoefs.json", "w") as f:
+    json.dump(results, f, indent = 4)
 
 
 # -------------------------------

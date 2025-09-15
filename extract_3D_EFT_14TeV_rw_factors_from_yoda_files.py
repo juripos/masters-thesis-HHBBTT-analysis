@@ -78,6 +78,20 @@ histo_000459 = aos["000459"][histoName("000459")]
 bins_000459 = histo_000459.bins()
 x_mid, y_mid, z_mid, values, errors, relErrors = extract_bin_values(bins_000459)
 
+# all attributes of yoda histo: dir(histo) =  ['__add__', '__class__', '__delattr__', '__dir__', '__doc__', '__eq__', '__format__'
+#     , '__getattribute__', '__getitem__', '__gt__', '__hash__', '__iadd__', '__init1', '__init2', '__init3', '__init4', '__init__', '__ge__'
+#     , '__init_subclass__', '__isub__', '__iter__', '__le__', '__len__', '__lt__', '__ne__', '__new__', '__pyx_vtable__', '__radd__'
+#     , '__reduce__', '__reduce_ex__', '__repr__', '__rsub__', '__rtruediv__', '__setattr__', '__setstate__', '__sizeof__', '__str__'
+#     , '__sub__', '__subclasshook__', '__truediv__', '_bin', '_binning', '_config', '_global_set', '_local_set', '_mknp', '_set_config'
+#     , 'annotation', 'annotations', 'annotationsDict', 'areaUnderCurve', 'auc', 'axisConfig', 'bin', 'binAt', 'binDim', 'bins', 'clearAnnotations'
+#     , 'clearBins', 'clone', 'covarianceMatrix', 'deserializeContent', 'deserializeMeta', 'dim', 'divideBy', 'hasAnnotation', 'indexAt'
+#     , 'isMasked', 'isVisible', 'lengthContent', 'lengthMeta', 'localToGlobalIndex', 'maskBin', 'maskBinAt', 'maskBins', 'maskSlice'
+#     , 'maskedBins', 'mkInert', 'mkScatter', 'name', 'numBins', 'numBinsAt', 'numBinsX', 'numBinsY', 'numBinsZ', 'path', 'rebinX', 'rebinXBy'
+#     , 'rebinXTo', 'rebinY', 'rebinYBy', 'rebinYTo', 'rebinZ', 'rebinZBy', 'rebinZTo', 'reset', 'rmAnnotation', 'scale', 'serializeContent'
+#     , 'serializeMeta', 'set', 'setAnnotation', 'setPath', 'setTitle', 'sources', 'title', 'type', 'vals', 'xEdges', 'xMax', 'xMaxs', 'xMids'
+#     , 'xMin', 'xMins', 'xWidths', 'yEdges', 'yMax', 'yMaxs', 'yMids', 'yMin', 'yMins', 'yWidths', 'zEdges', 'zMax', 'zMaxs', 'zMids', 'zMin'
+#     , 'zMins', 'zWidths']
+
 identifiers = np.array([
     f"{m_hh:.3f}__{pt_hh:.3f}__{cos:.3f}"
     for m_hh, pt_hh, cos in zip(x_mid, y_mid, z_mid)

@@ -7,12 +7,15 @@ PoolFileCatalog.xml
 outputGeneral*
 .asetup.save
 slurm-*.out
+rshell*.log
 hostnamelookup.tmp
 outputCutflow.txt
 _outputCutflow.txt
 # !rivet_plots_saved/MY*ANALYSIS*/outputCutflow.txt
 *.so
 *__pycache__*
+param_plots/
+param_plots_SM_ref/
 trashbin/
 plotting_outputs/
 athena_output/
