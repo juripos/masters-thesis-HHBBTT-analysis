@@ -104,6 +104,6 @@ for key, (ratio, abs_err, rel_err) in ratios.items():
         f"{i} {r:.16f} {ae:.16f} {re:.16f}"
         for i, r, ae, re in zip(identifiers, ratio, abs_err, rel_err)
     ])
-    filename = f"{output_dir}{key[-2:]}_3D_EFT_14TeV.txt"
+    filename = f"{output_dir}{key[-2:]}_3D_EFT_14TeV_perHist.txt"
     np.savetxt(filename, full_entries, fmt="%s")
     print(f"Saved ratios for {key} to {filename}")

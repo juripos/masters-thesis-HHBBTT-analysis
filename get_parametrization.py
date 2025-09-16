@@ -62,14 +62,16 @@ yoda_inputs = {
 
 operator_names = [key for key in yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000459_TTTF.yoda.gz"].keys()]
 print("operator_names: ", operator_names, "")
-polynomial = lambda cgghh, ctthh: [cgghh**2, ctthh**2, ctthh, cgghh]
-output_polynomial = lambda params, ctthh, cgghh: params[0] * cgghh**2 +  params[1] * ctthh**2 + params[2] * ctthh +  params[3] * cgghh
-legend = assemble_design_matrix_legend("[cgghh**2, ctthh**2, ctthh, cgghh]")
+# ------- needs to be adjusted ---------------------------------------------
+polynomial = lambda cgghh, ctthh: [1, cgghh**2, ctthh**2, ctthh, cgghh]
+output_polynomial = lambda params, cgghh, ctthh: params[0] * 1 + params[1] * cgghh**2 +  params[2] * ctthh**2 + params[3] * ctthh +  params[4] * cgghh
+legend = assemble_design_matrix_legend("[1, cgghh**2, ctthh**2, ctthh, cgghh]")
+# --------------------------------------------------------------------------
 print("legend: ", legend)
 tolerances = [0.2, 1.0, 5, 10, 100, 1000, 10000]
 
-if ['1'] in legend and legend[-1] != ['1']:
-    raise IndexError("The linear term of the polynomial MUST be last!")
+# if ['1'] in legend and legend[-1] != ['1']:
+#     raise IndexError("The linear term of the polynomial MUST be last!")
 
 # from my code, fitting the polynomial [cgghh**2, ctthh**2, ctthh, cgghh] and adding the 1 term manually like the original code.
 # Poly: (1.0) * one^1 + (120.07671275864288) * cgghh^2 + (89.67596729980411) * ctthh^2 + (-19.226056092805337) * ctthh^1 + (-24.180935390972458) * cgghh^1
@@ -122,33 +124,22 @@ results = []
 # Get the parametrization for each bin
 for SM_bin in SM_histogram.bins():
     total_bins+=1
-    # Get the SM bin separately, as a reference bin for extracting midpoints, calculating xsec_rel, etc.
-    sigma_SM = SM_bin.val()
-    # print("look at attribtes with dir(SM_bin): ", dir(SM_bin))
-    # print("look at help with help(SM_bin.val): ", help(SM_bin.val))
-    # print("look at type with type(SM_bin.relErr): ", (SM_bin.sources()))
-    # relErr_SM = SM_bin.relErr()
-    relErr_SM = np.abs(SM_bin.relErr("stats")[-1])
-    print("relErr_SM = ", relErr_SM)
-    # print("!!!!!!!!!! relErr_SM = ", relErr_SM)
-    xsec_rel = lambda sigma: (sigma - sigma_SM) / (sigma_SM)
-    xsec_err = lambda relErr_sigma, xsec: np.abs(xsec * np.sqrt((relErr_SM)**2 + (relErr_sigma)**2))
-    errs = [xsec_err(relErr_SM, xsec_rel(sigma_SM))]
     
-    # Build dataset for each bin
-    data = [{"wilson_data": {"cgghh":  0.0, "ctthh":  0.0}, "xsec_relative": xsec_rel(sigma_SM)}]
+    # Build dataset for each bin 
+    # {"wilson_data": {"cgghh":  0.0, "ctthh":  0.0}, "xsec_relative": sigma}
+    # the key "xsec_relative" is not exactly telling the right thing here, but is for simplicity not changed in the Parametrization.py tool
+    data = []
+    errs = []
 
     for fname, coeffs in yoda_inputs.items():
-        if fname == "MyOutput_HHBBTT_MCGen_14TeV_000459_TTTF.yoda.gz": continue
-        sigma_c = all_hists[fname]._bin(SM_bin.index()).val()
-        relErr_c = np.abs(all_hists[fname]._bin(SM_bin.index()).relErr("stats")[-1])
-        print("relErr_c = ", relErr_c)
-        entry = {"wilson_data": coeffs, "xsec_relative": xsec_rel(sigma_c)}
+        Bin = all_hists[fname]._bin(SM_bin.index())
+        sigma = Bin.val()
+        err = np.abs(Bin.err("stats")[-1])
+        print("Bin error: ", err)  # , Bin.err("stats")
+        entry = {"wilson_data": coeffs, "xsec_relative": sigma}
         data.append(entry)
-        errs.append(xsec_err(relErr_c, xsec_rel(sigma_c)))
+        errs.append(err)
 
-    #  collect plotting inputs:
-    # collect_midpoints = [(SM_bin.xMid(), SM_bin.yMid(), SM_bin.zMid())]
 
     # try tolerances in sequence
     succeeded = False
@@ -220,7 +211,7 @@ for SM_bin in SM_histogram.bins():
 
 
         # plot the results
-        if total_bins in [2, 4, 6, 23, 58, 102, 219, 415, 448, 675, 797]:  # 415 is the one with very large weight, 675 is in the regime around m_HH =~ 400 GeV
+        if total_bins in [2, 4, 6, 23, 58, 102, 219, 415, 448, 675, 797]:  # 415 is the one with very large weight, 675 is in the regime around m_HH =~ 400 GeV  # obsolete: binning has changed
             xsteps = np.linspace(-0.7, 1.2)
             
             fig, (ax1, ax2) = plt.subplots(1, 2)
@@ -245,7 +236,7 @@ for SM_bin in SM_histogram.bins():
                            yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000046_TTTF.yoda.gz"]["cgghh"] ],
                          [p["xsec_relative"] for p in [data[0], data[1], data[2], data[3]]] , 
                          yerr=[errs[0], errs[1], errs[2], errs[3]], fmt=".")
-            ax1.plot(xsteps, [output_polynomial(params, 0, x) for x in xsteps])
+            ax1.plot(xsteps, [output_polynomial(params, x, 0) for x in xsteps])
             ax1.set_title("cgghh")
             # ax2.scatter([ yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000459_TTTF.yoda.gz"]["ctthh"],
             #               yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000047_TTTF.yoda.gz"]["ctthh"], 
@@ -258,7 +249,7 @@ for SM_bin in SM_histogram.bins():
                            yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000049_TTTF.yoda.gz"]["ctthh"] ],
                          [p["xsec_relative"] for p in [data[0], data[4], data[5], data[6]]], 
                          yerr=[errs[0], errs[4], errs[5], errs[6]], fmt=".")
-            ax2.plot(xsteps, [output_polynomial(params, x, 0) for x in xsteps])
+            ax2.plot(xsteps, [output_polynomial(params, 0, x) for x in xsteps])
             ax2.set_title("ctthh")
             fig.savefig(f"/home/fr/fr_jp342/my-hhbbtt-analysis-project/param_plots/bin_{total_bins}")
         break

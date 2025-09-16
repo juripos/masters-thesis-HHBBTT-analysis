@@ -23,6 +23,8 @@ identifier3="000046_cgghhm0p5"
 identifier4="000047_ctthh0p5"
 identifier5="000048_ctthh1p0"
 identifier6="000049_ctthhm0p5"
+identifier7="000091_cgghh0p5_ctthh0p5"
+identifier8="000093_cgghh0p5_ctthhm0p5"
 
 
 echo "Start time: $(date)"
@@ -35,7 +37,7 @@ InputDir="/work/classic/fr_jp342-event_generation/14TeV/hh_mc_gghh/hepmc"
 JOList=()
 ShellOutputs=()
 
-if ! [[ "$1" =~ ^[0-6]$ ]]; then
+if ! [[ "$1" =~ ^[0-8]$ ]]; then
     echo "Invalid input: must be integer 0-6"
     exit 1
 fi
@@ -100,7 +102,7 @@ for f in "${InputFiles[@]}"; do
         MUONS="TRUE"
         TRUEBH="TRUE"
         ANALYSISCUTS="FALSE"
-        REWEIGHTING=000048
+        REWEIGHTING=0
         REWEIGHTINGVARS="3D_EFT_14TeV"
         IDNR=${id%%_*}
         #------------------------------------------------------------------------------------------------------------------#
@@ -136,6 +138,12 @@ for f in "${InputFiles[@]}"; do
     done
 done
 
+OutputName=${OutputFiles[0]}
+if [ -z "$OutputName" ]; then 
+    echo "'OutputName' was empty! exiting.."
+    exit 1
+fi
+
 # Wait for the processes to finish and delete the split files after combination
 echo waiting...
 wait
@@ -143,11 +151,6 @@ echo "waiting done."
 echo Time: $(date); elapsed=$(($(date +%s) - start_time))
 echo "Time elapsed: $((elapsed / 3600)):$(((elapsed % 3600) / 60)):$((elapsed % 60)) h"
 
-OutputName=${OutputFiles[0]}
-if [ -z "$OutputName" ]; then 
-    echo "'OutputName' was empty! exiting.."
-    exit 1
-fi
 echo the output name was: ${OutputName}
 echo the output path was: ${OutputName%/*}     # used below in the merge command
 echo the output ending was: ${OutputName##*_}  # used below in the merge command

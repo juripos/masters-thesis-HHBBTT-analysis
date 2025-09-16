@@ -4,6 +4,7 @@ BEGIN PLOT /MY_HHBBTT_ANALYSIS/Taus
 XMajorTicksAngle=45
 LogY=1
 YMin=10000
+YLabel=Events
 # YMax=27500
 LegendAlign=l
 LegendAnchor=upper left
@@ -16,6 +17,7 @@ BEGIN PLOT /MY_HHBBTT_ANALYSIS/Bjets
 XMajorTicksAngle=45
 LogY=1
 YMin=10000
+YLabel=Events
 # YMax=27500
 LegendAlign=l
 LegendAnchor=upper left
@@ -43,8 +45,8 @@ LogY=0
 IncludeOverflows=1
 OverflowWidthFrac=0.03
 UnderflowWidthFrac=0.03
-# GofLegend=1
-# GofType=naiveChi2
+GofLegend=1
+GofType=naiveChi2
 RatioPlotYMin=0.
 RatioPlotYMax=2.
 END PLOT
@@ -482,8 +484,12 @@ XLabel=$m_{HH}$ [GeV]
 END PLOT
 
 BEGIN TEXT /MY_HHBBTT_ANALYSIS/* logo
-PlotText=\\fontsize{14pt}{14pt}\\selectfont {\\bfseries \\itshape ATLAS} \\fontsize{12pt}{12pt}\\selectfont Internal \n \\fontsize{10pt}{10pt}\\selectfont $\sqrt{s}$ = 14 TeV, ?? fb$^{-1}$
-XPos=0.63
-YPos=0.81
+# PlotText=\\fontsize{12pt}{12pt}\\selectfont Simulation \n \\fontsize{10pt}{10pt}\\selectfont $\sqrt{s}$ = 13 TeV, 140 fb$^{-1}$
+# PlotText=\\fontsize{14pt}{14pt}\\selectfont {\\bfseries \\itshape ATLAS} \\fontsize{12pt}{12pt}\\selectfont Internal \n \\fontsize{10pt}{10pt}\\selectfont $\sqrt{s}$ = 14 TeV, 3000 fb$^{-1}$
+PlotText=\\fontsize{14pt}{14pt}\\selectfont Simulation \n \\fontsize{10pt}{10pt}\\selectfont $\sqrt{s}$ = 14 TeV, 3 ab$^{-1}$
+# XPos=0.63
+# YPos=0.81
+XPos=0.66
+YPos=0.74
 # FontSize=14
 END TEXT

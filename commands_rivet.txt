@@ -9,6 +9,7 @@ rivet -n 2000 -o Rivet1.yoda --pwd -a MY_HHBBTT_ANALYSIS:INVISIBLES=TRUE:MUONS=T
 rivet-merge --assume-reentrant -e -o Rivet.yoda Rivet[1,2].yoda --pwd
 
 rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_MCGen_14TeV_reduced_000459_TTTF.yoda.gz:"Title=SM":"LineColor=${COLORS[0]}" MyOutput_HHBBTT_MCGen_14TeV_reduced_000044_TTTF.yoda.gz:"Title=000044":"LineColor=${COLORS[1]}" MyOutput_HHBBTT_MCGen_14TeV_reduced_000045_TTTF.yoda.gz:"Title=000045":"LineColor=${COLORS[2]}" MyOutput_HHBBTT_MCGen_14TeV_reduced_000046_TTTF.yoda.gz:"Title=000046":"LineColor=${COLORS[3]}" MyOutput_HHBBTT_MCGen_14TeV_reduced_000047_TTTF.yoda.gz:"Title=000047":"LineColor=${COLORS[4]}" MyOutput_HHBBTT_MCGen_14TeV_reduced_000048_TTTF.yoda.gz:"Title=000048":"LineColor=${COLORS[5]}" MyOutput_HHBBTT_MCGen_14TeV_reduced_000049_TTTF.yoda.gz:"Title=000049":"LineColor=${COLORS[6]}"
+rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_MCGen_14TeV_reduced_000045_TTTF.yoda.gz:"Title=000045":"LineColor=${COLORS[1]}" MyOutput_HHBBTT_MCGen_14TeV_reduced_000459_TTTF_000045.yoda.gz:"Title=SM rw":"LineColor=${COLORS[2]}" MyOutput_HHBBTT_MCGen_14TeV_reduced_000459_TTTF.yoda.gz:"Title=SM":"LineColor=${COLORS[0]}"
 
 for i in $(seq 10 21); do
   {

@@ -2,9 +2,9 @@
 
 #SBATCH --partition=cpu
 #SBATCH --nodes=1
-#SBATCH --ntasks-per-node=142
+#SBATCH --ntasks-per-node=38
 #SBATCH --cpus-per-task=1
-#SBATCH --time=01:00:00
+#SBATCH --time=00:45:00
 #SBATCH --mem=700gb
 # export THE_JOB_ID=${SLURM_JOB_ID}
 

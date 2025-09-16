@@ -1,5 +1,27 @@
 #!/bin/bash
 
+### Inputs: #################################
+# $1:  Reference numbers that should be executed (e.g. 123456 to execute all.)
+#############################################
+
+### Numbers correspond to: ##################
+# "000044"   #1
+# "000045"   #2
+# "000046"   #3
+# "000047"   #4
+# "000048"   #5
+# "000049"   #6
+#############################################
+
+if [ "$#" -ne 1 ]; then
+    echo "Error: Exactly one argument required!"
+    exit 1
+fi
+input1=$1
+
+echo checking if rivet is active:
+rivet --version
+
 # Ending:
 AnaOptions="TTTF"
 
@@ -8,7 +30,14 @@ OUTDIR="/work/classic/fr_jp342-event_generation/rivet_run/000459"
 PATTERN="MyOutput_HHBBTT_MCGen_14TeV_000459_*_${AnaOptions}_*.yoda.gz"
 
 # Reweighting samples:
-ReweightingSamples=( "000044" "000045" "000046" "000047" "000048" )  # "000049"
+PossibleReweightingSamples=( "000044" "000045" "000046" "000047" "000048" "000049" )
+ReweightingSamples=()
+for (( i=0; i<${#input1}; i++ )); do
+    char="${input1:$i:1}"
+    char=$(( $char - 1 ))
+    ReweightingSamples+=("${PossibleReweightingSamples[$char]}")
+done
+echo Running for these samples: ${ReweightingSamples[@]}
 
 # Ask if it should be compiled
 read -p "Should the rutine be compiled first? (y/n): " -n 1 -r
@@ -89,10 +118,10 @@ for ((i=1; i<=NITER; i++)); do
     index=$(( i - 1 ))
     sed -i "0,/REWEIGHTING=.*/s|REWEIGHTING=.*|REWEIGHTING=${ReweightingSamples[$index]}|" run_rivet_hepmc_14TeV.sh
 
-    # if [[ $i -lt 6 ]]; then
-    echo skipping iter $i
-    continue
-    # fi
+    # # # if [[ $i -lt 6 ]]; then
+    # echo skipping iter $i
+    # continue
+    # # # fi
 
     sed -i "s|#SBATCH --ntasks-per-node=.*|#SBATCH --ntasks-per-node=142|" submit_rivet_hepmc_to_slurm.sh
     # Submit the three jobs
@@ -107,11 +136,11 @@ for ((i=1; i<=NITER; i++)); do
     wait_for_jobs "$jid1" "$jid2" "$jid3"
 done
 
-jobids_per_iter[1]="2325165 2325166 2325167"
-jobids_per_iter[2]="2325169 2325170 2325171"
-jobids_per_iter[3]="2325173 2325174 2325175"
-jobids_per_iter[4]="2325176 2325177 2325178"
-jobids_per_iter[5]="2325179 2325180 2325181"
+# jobids_per_iter[1]="2656282 2656283 2656284"
+# jobids_per_iter[2]="2325169 2325170 2325171"
+# jobids_per_iter[3]="2325173 2325174 2325175"
+# jobids_per_iter[4]="2325176 2325177 2325178"
+# jobids_per_iter[5]="2325179 2325180 2325181"
 
 echo "All ${NITER} SM batches submitted"
 

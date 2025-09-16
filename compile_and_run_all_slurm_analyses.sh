@@ -26,6 +26,7 @@ sed -i "s|#SBATCH --ntasks-per-node=.*|#SBATCH --ntasks-per-node=142|" submit_ri
 sbatch submit_rivet_hepmc_to_slurm.sh 0 142
 sbatch submit_rivet_hepmc_to_slurm.sh 0 142 142
 sbatch submit_rivet_hepmc_to_slurm.sh 0 142 284
+sleep 3
 sed -i "s|#SBATCH --ntasks-per-node=.*|#SBATCH --ntasks-per-node=38|" submit_rivet_hepmc_to_slurm.sh
 sbatch submit_rivet_hepmc_to_slurm.sh 1
 sbatch submit_rivet_hepmc_to_slurm.sh 2
@@ -50,7 +51,7 @@ RUNDIR="/work/classic/fr_jp342-event_generation/rivet_run/000459"
 OUTBASE="/home/fr/fr_jp342/my-hhbbtt-analysis-project"
 AnaOptions="TTTF"
 
-# Collect only the correct non-SM outputs
+# Collect only the correct non-reweighting outputs
 outputs=(${RUNDIR}/MyOutput_HHBBTT_MCGen_14TeV_000459_*_${AnaOptions}.yoda.gz)
 
 if [[ ${#outputs[@]} -eq 1 ]]; then  # there is one element in the array if it fails to find the output files
