@@ -2,13 +2,68 @@
 
 #SBATCH --partition=cpu
 #SBATCH --nodes=1
-#SBATCH --ntasks-per-node=38
+#SBATCH --ntasks-per-node=142
 #SBATCH --cpus-per-task=1
 #SBATCH --time=00:45:00
 #SBATCH --mem=700gb
 # export THE_JOB_ID=${SLURM_JOB_ID}
 
-./helper_run_rivet_hepmc_14TeV_slurm.sh $1 $2 $3
+### Inputs handling: #######################################################################
+PositionCount=0
+# unsetting all option arguments, for being able to use default values instead
+unset n
+unset r
+unset a
+while getopts ":n:r:a:" opt; do
+    case $opt in
+        # 'n:' in the string above tells that n takes an option argument
+        n)
+            echo "-n was triggered, Parameter: $OPTARG" >&2
+            n=$OPTARG
+            ((++PositionCount))  # needs to be increased by 1 for the argument
+            ;;
+        r)
+            echo "-r was triggered, Parameter: $OPTARG" >&2
+            r=$OPTARG
+            ((++PositionCount))
+            ;;
+        a)
+            echo "-a was triggered, Parameter: $OPTARG" >&2
+            a=$OPTARG
+            ((++PositionCount))
+            ;;
+        # examples for options without an argument (flag / switch)
+        # x)
+        #     echo "-x was triggered" >&2
+        #     ;;
+        # y)
+        #     echo "-y was triggered" >&2
+        #     ;;
+        \?)
+            echo "Invalid option: -$OPTARG" >&2
+            exit 1
+            ;;
+        # checks if there is an argument following for options with ":"
+        :)
+            echo "Option -$OPTARG requires an argument." >&2
+            exit 1
+            ;;
+    esac
+
+    # checks if the argument is valid i.e. not starting with "-"
+    case $OPTARG in
+        -*) echo "Option $opt needs a valid argument, but got $OPTARG"
+        exit 1
+        ;;
+    esac
+    ((++PositionCount))
+done
+# shift the positional arguments by the number of options + option arguments
+shift $PositionCount
+echo done processing arguments: n=${n:-none}, r=${r:-none}, a=${a:-none} positional args = $@
+############################################################################################
+
+./helper_run_rivet_hepmc_14TeV_slurm.sh -n "$n" -r "$r" -a "$a" $1 $2 $3
 
 # expected: (HEFT)
 ## running time: 2:30h

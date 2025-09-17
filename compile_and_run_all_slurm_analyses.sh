@@ -1,6 +1,10 @@
 #!/bin/bash
 
-# Ask if it should be compiled
+### Inputs: ###
+# -n and -a are allowed
+###############
+
+# Ask if it should be compiled, saves time if not needed
 read -p "Should the rutine be compiled first? (y/n): " -n 1 -r
 echo ""
 if [[ $REPLY =~ ^[Yy]$ ]]; then
@@ -19,21 +23,80 @@ else
     exit 1
 fi
 
-sed -i "0,/REWEIGHTING=.*/s|REWEIGHTING=.*|REWEIGHTING=0|" run_rivet_hepmc_14TeV.sh
+### Inputs handling: #######################################################################
+PositionCount=0
+# unsetting all option arguments, for being able to use default values instead
+unset n
+unset r
+unset a
+while getopts ":n:r:a:" opt; do
+    case $opt in
+        # 'n:' in the string above tells that n takes an option argument
+        n)
+            echo "-n was triggered, Parameter: $OPTARG" >&2
+            n=$OPTARG
+            ((++PositionCount))  # needs to be increased by 1 for the argument
+            ;;
+        r)
+            echo "-r was triggered, Parameter: $OPTARG" >&2
+            r=$OPTARG
+            ((++PositionCount))
+            ;;
+        a)
+            echo "-a was triggered, Parameter: $OPTARG" >&2
+            a=$OPTARG
+            ((++PositionCount))
+            ;;
+        # examples for options without an argument (flag / switch)
+        # x)
+        #     echo "-x was triggered" >&2
+        #     ;;
+        # y)
+        #     echo "-y was triggered" >&2
+        #     ;;
+        \?)
+            echo "Invalid option: -$OPTARG" >&2
+            exit 1
+            ;;
+        # checks if there is an argument following for options with ":"
+        :)
+            echo "Option -$OPTARG requires an argument." >&2
+            exit 1
+            ;;
+    esac
+
+    # checks if the argument is valid i.e. not starting with "-"
+    case $OPTARG in
+        -*) echo "Option $opt needs a valid argument, but got $OPTARG"
+        exit 1
+        ;;
+    esac
+    ((++PositionCount))
+done
+# shift the positional arguments by the number of options + option arguments
+shift $PositionCount
+echo done processing arguments: n=${n:-none}, r=${r:-none}, a=${a:-none} positional args = $@
+############################################################################################
+if [ -n "$r" ]; then
+    echo "Error: the reweighting flagg '-r' should not be provided here"
+    exit 1
+fi
+
+# sed -i "0,/REWEIGHTING=.*/s|REWEIGHTING=.*|REWEIGHTING=0|" run_rivet_hepmc_14TeV.sh
 
 
 sed -i "s|#SBATCH --ntasks-per-node=.*|#SBATCH --ntasks-per-node=142|" submit_rivet_hepmc_to_slurm.sh
-sbatch submit_rivet_hepmc_to_slurm.sh 0 142
-sbatch submit_rivet_hepmc_to_slurm.sh 0 142 142
-sbatch submit_rivet_hepmc_to_slurm.sh 0 142 284
+sbatch submit_rivet_hepmc_to_slurm.sh -n "$n" -a "$a" 0 142
+sbatch submit_rivet_hepmc_to_slurm.sh -n "$n" -a "$a" 0 142 142
+sbatch submit_rivet_hepmc_to_slurm.sh -n "$n" -a "$a" 0 142 284
 sleep 3
 sed -i "s|#SBATCH --ntasks-per-node=.*|#SBATCH --ntasks-per-node=38|" submit_rivet_hepmc_to_slurm.sh
-sbatch submit_rivet_hepmc_to_slurm.sh 1
-sbatch submit_rivet_hepmc_to_slurm.sh 2
-sbatch submit_rivet_hepmc_to_slurm.sh 3
-sbatch submit_rivet_hepmc_to_slurm.sh 4
-sbatch submit_rivet_hepmc_to_slurm.sh 5
-sbatch submit_rivet_hepmc_to_slurm.sh 6
+sbatch submit_rivet_hepmc_to_slurm.sh -n "$n" -a "$a" 1
+sbatch submit_rivet_hepmc_to_slurm.sh -n "$n" -a "$a" 2
+sbatch submit_rivet_hepmc_to_slurm.sh -n "$n" -a "$a" 3
+sbatch submit_rivet_hepmc_to_slurm.sh -n "$n" -a "$a" 4
+sbatch submit_rivet_hepmc_to_slurm.sh -n "$n" -a "$a" 5
+sbatch submit_rivet_hepmc_to_slurm.sh -n "$n" -a "$a" 6
 
 squeue
 echo "Waiting for the jobs to finish, and then combine the SM outputs"

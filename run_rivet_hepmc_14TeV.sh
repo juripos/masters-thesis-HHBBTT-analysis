@@ -5,6 +5,9 @@
 ############################################s#
 
 ### Inputs: #################################
+# -n:  forces a user defined number of events to be processed for each file
+# -r:  option for providing the reweightingNr.
+# -a:  [not yet implemented] can be used to provide the Analysis Options in a string like "TTTF" for TRUE TRUE TRUE FALSE
 # $1:  Reference number that should be executed (e.g. 0 for SM, or 5 for ctthh1p0)
 # $2:  ($NJobsMax) Can be used to provide max number of jobs (maximum is --tasks-per-node)
 # $3:  ($NJobsSkip) Can be used to provide a number of jobs to skip (skips the first $3 jobs)
@@ -26,6 +29,63 @@ identifier6="000049_ctthhm0p5"
 identifier7="000091_cgghh0p5_ctthh0p5"
 identifier8="000093_cgghh0p5_ctthhm0p5"
 
+### Inputs handling: #######################################################################
+PositionCount=0
+# unsetting all option arguments, for being able to use default values instead
+unset n
+unset r
+unset a
+while getopts ":n:r:a:" opt; do
+    case $opt in
+        # 'n:' in the string above tells that n takes an option argument
+        n)
+            echo "-n was triggered, Parameter: $OPTARG" >&2
+            n=$OPTARG
+            ((++PositionCount))  # needs to be increased by 1 for the argument
+            ;;
+        r)
+            echo "-r was triggered, Parameter: $OPTARG" >&2
+            r=$OPTARG
+            ((++PositionCount))
+            ;;
+        a)
+            echo "-a was triggered, Parameter: $OPTARG" >&2
+            a=$OPTARG
+            ((++PositionCount))
+            ;;
+        # examples for options without an argument (flag / switch)
+        # x)
+        #     echo "-x was triggered" >&2
+        #     ;;
+        # y)
+        #     echo "-y was triggered" >&2
+        #     ;;
+        \?)
+            echo "Invalid option: -$OPTARG" >&2
+            exit 1
+            ;;
+        # checks if there is an argument following for options with ":"
+        :)
+            echo "Option -$OPTARG requires an argument." >&2
+            exit 1
+            ;;
+    esac
+
+    # checks if the argument is valid i.e. not starting with "-"
+    case $OPTARG in
+        -*) echo "Option $opt needs a valid argument, but got $OPTARG"
+        exit 1
+        ;;
+    esac
+    ((++PositionCount))
+done
+# shift the positional arguments by the number of options + option arguments
+shift $PositionCount
+echo done processing arguments: n=${n:-none}, r=${r:-none}, a=${a:-none} positional args = $@
+############################################################################################
+
+# echo number of inuputs $#
+# exit 1
 
 echo "Start time: $(date)"
 start_time=$(date +%s)
@@ -45,7 +105,7 @@ fi
 char="$1"
 id="identifier"$char
 id=${!id}
-echo "the following identifier has be identified: $id :), ID: ${id%%_*}, Name: ${id##*_}"
+echo "the following identifier has be identified: $id :), ID: ${id%%_*}, Name: ${id#*_}"
 
 # Determine the number of jobs, dependent on the sample size
 if [[ "${id%%_*}" == "000459" ]]; then
@@ -75,6 +135,7 @@ if (( 100000 % NEPerJob != 0 )); then
     echo NEPerJob must be divisor of 100000, but is $NEPerJob
     exit 1
 fi
+NEPerJob=
 FileNr=0  # The name of this variable is a bit misleading. Must be understood as the ( number of inputfiles * number of jobs per inputfile )
 NJobs=0   # Number of actually submitted jobs
 LastEvent=0
@@ -84,6 +145,12 @@ OutputFiles=()
 for f in "${InputFiles[@]}"; do
     for TimesPerFile in $(seq 1 $((100000 / $NEPerJob))); do
         ((FileNr++))
+
+        # if -n is provided, start only jobs where --nskip is 0, to avoid waiting time for small n or double counting for large n
+        N=${n:-0}
+        if (( TimesPerFile !=1 && N != 0 )); then
+            continue
+        fi
 
         # Skip a certain range of 
         if (( NJobs == NJobsMax && NJobsMax != 0 )); then
@@ -102,7 +169,7 @@ for f in "${InputFiles[@]}"; do
         MUONS="TRUE"
         TRUEBH="TRUE"
         ANALYSISCUTS="FALSE"
-        REWEIGHTING=0
+        REWEIGHTING=${r:-0}
         REWEIGHTINGVARS="3D_EFT_14TeV"
         IDNR=${id%%_*}
         #------------------------------------------------------------------------------------------------------------------#
@@ -127,7 +194,7 @@ for f in "${InputFiles[@]}"; do
         fi
 
         # replace the IDENTIFYERNR space holder with the ID, replace the SkipEvents number, and replace the input files
-        rivet --pwd -n "$NEPerJob" --nskip "$(( ($TimesPerFile - 1) * $NEPerJob ))" -o "${OutputFile}" -a "MY_HHBBTT_ANALYSIS:INVISIBLES=$INVISIBLES:MUONS=$MUONS:TRUEBH=$TRUEBH:ANALYSISCUTS=$ANALYSISCUTS:REWEIGHTING=$REWEIGHTING:REWEIGHTINGVARS=$REWEIGHTINGVARS:IDNR=${id%%_*}" "$f" > $ShellOutput &  # std::cout goes to ShellOutput, std::cerr goes to slurm-<JobID>.out
+        rivet --pwd -n "${n:-$NEPerJob}" --nskip "$(( ($TimesPerFile - 1) * $NEPerJob ))" -o "${OutputFile}" -a "MY_HHBBTT_ANALYSIS:INVISIBLES=$INVISIBLES:MUONS=$MUONS:TRUEBH=$TRUEBH:ANALYSISCUTS=$ANALYSISCUTS:REWEIGHTING=$REWEIGHTING:REWEIGHTINGVARS=$REWEIGHTINGVARS:IDNR=${id%%_*}" "$f" > $ShellOutput &  # std::cout goes to ShellOutput, std::cerr goes to slurm-<JobID>.out
         # echo "rivet --pwd -n '$NEPerJob' --nskip '$(( ($TimesPerFile - 1) * $NEPerJob ))' -o '${OutputFile}' -a 'MY_HHBBTT_ANALYSIS:INVISIBLES=$INVISIBLES:MUONS=$MUONS:TRUEBH=$TRUEBH:ANALYSISCUTS=$ANALYSISCUTS:REWEIGHTING=$REWEIGHTING:IDNR=${id%%_*}' '$f' > $ShellOutput &"
 
         OutputFiles+=("${OutputFile}")

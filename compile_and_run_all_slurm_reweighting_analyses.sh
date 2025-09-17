@@ -1,6 +1,8 @@
 #!/bin/bash
 
 ### Inputs: #################################
+# -n:  forces a user defined number of events to be processed for each file
+# -a:  can be used to provide the Analysis Options in a string like "TTTF" for TRUE TRUE TRUE FALSE
 # $1:  Reference numbers that should be executed (e.g. 123456 to execute all.)
 #############################################
 
@@ -12,6 +14,65 @@
 # "000048"   #5
 # "000049"   #6
 #############################################
+
+### Inputs handling: #######################################################################
+PositionCount=0
+# unsetting all option arguments, for being able to use default values instead
+unset n
+unset r
+unset a
+while getopts ":n:r:a:" opt; do
+    case $opt in
+        # 'n:' in the string above tells that n takes an option argument
+        n)
+            echo "-n was triggered, Parameter: $OPTARG" >&2
+            n=$OPTARG
+            ((++PositionCount))  # needs to be increased by 1 for the argument
+            ;;
+        r)
+            echo "-r was triggered, Parameter: $OPTARG" >&2
+            r=$OPTARG
+            ((++PositionCount))
+            ;;
+        a)
+            echo "-a was triggered, Parameter: $OPTARG" >&2
+            a=$OPTARG
+            ((++PositionCount))
+            ;;
+        # examples for options without an argument (flag / switch)
+        # x)
+        #     echo "-x was triggered" >&2
+        #     ;;
+        # y)
+        #     echo "-y was triggered" >&2
+        #     ;;
+        \?)
+            echo "Invalid option: -$OPTARG" >&2
+            exit 1
+            ;;
+        # checks if there is an argument following for options with ":"
+        :)
+            echo "Option -$OPTARG requires an argument." >&2
+            exit 1
+            ;;
+    esac
+
+    # checks if the argument is valid i.e. not starting with "-"
+    case $OPTARG in
+        -*) echo "Option $opt needs a valid argument, but got $OPTARG"
+        exit 1
+        ;;
+    esac
+    ((++PositionCount))
+done
+# shift the positional arguments by the number of options + option arguments
+shift $PositionCount
+echo done processing arguments: n=${n:-none}, r=${r:-none}, a=${a:-none} positional args = $@
+############################################################################################
+if [ -n "$r" ]; then
+    echo "Error: the reweighting flagg '-r' should not be provided here"
+    exit 1
+fi
 
 if [ "$#" -ne 1 ]; then
     echo "Error: Exactly one argument required!"
@@ -30,7 +91,7 @@ OUTDIR="/work/classic/fr_jp342-event_generation/rivet_run/000459"
 PATTERN="MyOutput_HHBBTT_MCGen_14TeV_000459_*_${AnaOptions}_*.yoda.gz"
 
 # Reweighting samples:
-PossibleReweightingSamples=( "000044" "000045" "000046" "000047" "000048" "000049" )
+PossibleReweightingSamples=( "000044" "000045" "000046" "000047" "000048" "000049" "000091" "000093" )
 ReweightingSamples=()
 for (( i=0; i<${#input1}; i++ )); do
     char="${input1:$i:1}"
@@ -116,7 +177,8 @@ for ((i=1; i<=NITER; i++)); do
 
     # Edit the reweighting variable
     index=$(( i - 1 ))
-    sed -i "0,/REWEIGHTING=.*/s|REWEIGHTING=.*|REWEIGHTING=${ReweightingSamples[$index]}|" run_rivet_hepmc_14TeV.sh
+    r=${ReweightingSamples[$index]}
+    # sed -i "0,/REWEIGHTING=.*/s|REWEIGHTING=.*|REWEIGHTING=${ReweightingSamples[$index]}|" run_rivet_hepmc_14TeV.sh
 
     # # # if [[ $i -lt 6 ]]; then
     # echo skipping iter $i
@@ -125,15 +187,15 @@ for ((i=1; i<=NITER; i++)); do
 
     sed -i "s|#SBATCH --ntasks-per-node=.*|#SBATCH --ntasks-per-node=142|" submit_rivet_hepmc_to_slurm.sh
     # Submit the three jobs
-    jid1=$(sbatch submit_rivet_hepmc_to_slurm.sh 0 142     | awk '{print $4}')
-    jid2=$(sbatch submit_rivet_hepmc_to_slurm.sh 0 142 142 | awk '{print $4}')
-    jid3=$(sbatch submit_rivet_hepmc_to_slurm.sh 0 142 284 | awk '{print $4}')
+    jid1=$(sbatch submit_rivet_hepmc_to_slurm.sh -n "$n" -r "$r" -a "$a" 0 142     | awk '{print $4}')
+    jid2=$(sbatch submit_rivet_hepmc_to_slurm.sh -n "$n" -r "$r" -a "$a" 0 142 142 | awk '{print $4}')
+    jid3=$(sbatch submit_rivet_hepmc_to_slurm.sh -n "$n" -r "$r" -a "$a" 0 142 284 | awk '{print $4}')
 
     echo "Submitted jobs: $jid1 $jid2 $jid3"
     jobids_per_iter[$i]="$jid1 $jid2 $jid3"
 
     # Wait until all logs contain "waiting..."
-    wait_for_jobs "$jid1" "$jid2" "$jid3"
+    # wait_for_jobs "$jid1" "$jid2" "$jid3"
 done
 
 # jobids_per_iter[1]="2656282 2656283 2656284"
