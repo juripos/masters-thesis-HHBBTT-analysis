@@ -1799,6 +1799,132 @@
   All 14 TeV samples plotted together
 </pre></p>
 
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-09-16/index.html" style="text-decoration:none;">[000044] Check the large weight</a></h2>
+<a  href='MY_HHBBTT_ANALYSIS_2025-09-16/e_m_HH.pdf' ><img src='MY_HHBBTT_ANALYSIS_2025-09-16/e_m_HH.png' alt='e_m_HH' style='height:200px; float:right; margin-top:-55px; margin-left:15px;'/></a>
+<p></p>
+<p id="timestamp">Generated at Tuesday, 16. September 2025 11:07AM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml -o rivet_plots Rivet_000044_reduced_1.yoda.gz:LineColor=#3f90da Rivet_000044_reduced_2.yoda.gz:LineColor=#ffa90d Rivet_000044_reduced_3.yoda.gz:LineColor=#bc1e00 Rivet_000044_reduced_4.yoda.gz:LineColor=#94a4a2 Rivet_000044_reduced_5.yoda.gz:LineColor=#832db5 Rivet_000044_reduced_6.yoda.gz:LineColor=#a96b59 Rivet_000044_reduced_7.yoda.gz:LineColor=#e76300 Rivet_000044_reduced_10.yoda.gz:LineColor=#b8ab6f
+</pre></p><p id=command>Description: <pre>
+  Plotted the 000044 sample for each file separately, to check for the event with the large weight.
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-09-16_1/index.html" style="text-decoration:none;">Overview 14TeV samples [new m_HH binning]</a></h2>
+<a  href='MY_HHBBTT_ANALYSIS_2025-09-16_1/e_m_HH.pdf' ><img src='MY_HHBBTT_ANALYSIS_2025-09-16_1/e_m_HH.png' alt='e_m_HH' style='height:200px; float:right; margin-top:-55px; margin-left:15px;'/></a>
+<p></p>
+<p id="timestamp">Generated at Tuesday, 16. September 2025 02:53PM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_MCGen_14TeV_reduced_000459_TTTF.yoda.gz:Title=SM:LineColor=#3f90da MyOutput_HHBBTT_MCGen_14TeV_reduced_000044_TTTF.yoda.gz:Title=000044:LineColor=#ffa90d MyOutput_HHBBTT_MCGen_14TeV_reduced_000045_TTTF.yoda.gz:Title=000045:LineColor=#bc1e00 MyOutput_HHBBTT_MCGen_14TeV_reduced_000046_TTTF.yoda.gz:Title=000046:LineColor=#94a4a2 MyOutput_HHBBTT_MCGen_14TeV_reduced_000047_TTTF.yoda.gz:Title=000047:LineColor=#832db5 MyOutput_HHBBTT_MCGen_14TeV_reduced_000048_TTTF.yoda.gz:Title=000048:LineColor=#a96b59 MyOutput_HHBBTT_MCGen_14TeV_reduced_000049_TTTF.yoda.gz:Title=000049:LineColor=#e76300
+</pre></p><p id=command>Description: <pre>
+  All 14 TeV samples plotted together
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-09-16_2/index.html" style="text-decoration:none;">Overview: 14 TeV SM</a></h2>
+<a  href='MY_HHBBTT_ANALYSIS_2025-09-16_2/e_m_HH.pdf' ><img src='MY_HHBBTT_ANALYSIS_2025-09-16_2/e_m_HH.png' alt='e_m_HH' style='height:200px; float:right; margin-top:-55px; margin-left:15px;'/></a>
+<p></p>
+<p id="timestamp">Generated at Tuesday, 16. September 2025 03:01PM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_MCGen_14TeV_reduced_000459_TTTF.yoda.gz:Title=SM:LineColor=#3f90da
+</pre></p><p id=command>Description: <pre>
+  Overview 14TeV samples, new m_HH binning [000459]
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-09-16_3/index.html" style="text-decoration:none;">Overview: 14 TeV cgghh0p5</a></h2>
+<a  href='MY_HHBBTT_ANALYSIS_2025-09-16_3/e_m_HH.pdf' ><img src='MY_HHBBTT_ANALYSIS_2025-09-16_3/e_m_HH.png' alt='e_m_HH' style='height:200px; float:right; margin-top:-55px; margin-left:15px;'/></a>
+<p></p>
+<p id="timestamp">Generated at Tuesday, 16. September 2025 03:10PM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_MCGen_14TeV_reduced_000044_TTTF.yoda.gz:Title=000044:LineColor=#ffa90d
+</pre></p><p id=command>Description: <pre>
+  Overview 14TeV samples, new m_HH binning [000044]
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-09-16_4/index.html" style="text-decoration:none;">Overview: 14 TeV cgghh1p0</a></h2>
+<a  href='MY_HHBBTT_ANALYSIS_2025-09-16_4/e_m_HH.pdf' ><img src='MY_HHBBTT_ANALYSIS_2025-09-16_4/e_m_HH.png' alt='e_m_HH' style='height:200px; float:right; margin-top:-55px; margin-left:15px;'/></a>
+<p></p>
+<p id="timestamp">Generated at Tuesday, 16. September 2025 03:13PM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_MCGen_14TeV_reduced_000045_TTTF.yoda.gz:Title=000045:LineColor=#bc1e00
+</pre></p><p id=command>Description: <pre>
+  Overview 14TeV samples, new m_HH binning [000045]
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-09-16_5/index.html" style="text-decoration:none;">Overview: 14 TeV cgghhm0p5</a></h2>
+<a  href='MY_HHBBTT_ANALYSIS_2025-09-16_5/e_m_HH.pdf' ><img src='MY_HHBBTT_ANALYSIS_2025-09-16_5/e_m_HH.png' alt='e_m_HH' style='height:200px; float:right; margin-top:-55px; margin-left:15px;'/></a>
+<p></p>
+<p id="timestamp">Generated at Tuesday, 16. September 2025 03:16PM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_MCGen_14TeV_reduced_000046_TTTF.yoda.gz:Title=000046:LineColor=#94a4a2
+</pre></p><p id=command>Description: <pre>
+  Overview 14TeV samples, new m_HH binning [000046]
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-09-16_6/index.html" style="text-decoration:none;">Overview: 14 TeV ctthh0p5</a></h2>
+<a  href='MY_HHBBTT_ANALYSIS_2025-09-16_6/e_m_HH.pdf' ><img src='MY_HHBBTT_ANALYSIS_2025-09-16_6/e_m_HH.png' alt='e_m_HH' style='height:200px; float:right; margin-top:-55px; margin-left:15px;'/></a>
+<p></p>
+<p id="timestamp">Generated at Tuesday, 16. September 2025 03:17PM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_MCGen_14TeV_reduced_000047_TTTF.yoda.gz:Title=000047:LineColor=#832db5
+</pre></p><p id=command>Description: <pre>
+  Overview 14TeV samples, new m_HH binning [000047]
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-09-16_7/index.html" style="text-decoration:none;">Overview: 14 TeV ctthh1p0</a></h2>
+<a  href='MY_HHBBTT_ANALYSIS_2025-09-16_7/e_m_HH.pdf' ><img src='MY_HHBBTT_ANALYSIS_2025-09-16_7/e_m_HH.png' alt='e_m_HH' style='height:200px; float:right; margin-top:-55px; margin-left:15px;'/></a>
+<p></p>
+<p id="timestamp">Generated at Tuesday, 16. September 2025 03:17PM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_MCGen_14TeV_reduced_000048_TTTF.yoda.gz:Title=000048:LineColor=#a96b59
+</pre></p><p id=command>Description: <pre>
+  Overview 14TeV samples, new m_HH binning [000048]
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-09-16_8/index.html" style="text-decoration:none;">Overview: 14 TeV ctthhm0p5</a></h2>
+<a  href='MY_HHBBTT_ANALYSIS_2025-09-16_8/e_m_HH.pdf' ><img src='MY_HHBBTT_ANALYSIS_2025-09-16_8/e_m_HH.png' alt='e_m_HH' style='height:200px; float:right; margin-top:-55px; margin-left:15px;'/></a>
+<p></p>
+<p id="timestamp">Generated at Tuesday, 16. September 2025 03:17PM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_MCGen_14TeV_reduced_000049_TTTF.yoda.gz:Title=000049:LineColor=#e76300
+</pre></p><p id=command>Description: <pre>
+  Overview 14TeV samples, new m_HH binning [000049]
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-09-17/index.html" style="text-decoration:none;">Reweighting 3D parametrization [000044]</a></h2>
+<a  href='MY_HHBBTT_ANALYSIS_2025-09-17/e_m_HH.pdf' ><img src='MY_HHBBTT_ANALYSIS_2025-09-17/e_m_HH.png' alt='e_m_HH' style='height:200px; float:right; margin-top:-55px; margin-left:15px;'/></a>
+<p></p>
+<p id="timestamp">Generated at Wednesday, 17. September 2025 03:04PM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_MCGen_14TeV_reduced_000044_TTTF.yoda.gz:Title=000044:LineColor=#ffa90d MyOutput_HHBBTT_MCGen_14TeV_reduced_000459_TTTF_000044.yoda.gz:Title=SM rw:LineColor=#bc1e00 MyOutput_HHBBTT_MCGen_14TeV_reduced_000459_TTTF.yoda.gz:Title=SM:LineColor=#3f90da
+</pre></p><p id=command>Description: <pre>
+  First try for the reweighting using the parametrization
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-09-17_1/index.html" style="text-decoration:none;">Reweighting 3D parametrization [000045]</a></h2>
+<a  href='MY_HHBBTT_ANALYSIS_2025-09-17_1/e_m_HH.pdf' ><img src='MY_HHBBTT_ANALYSIS_2025-09-17_1/e_m_HH.png' alt='e_m_HH' style='height:200px; float:right; margin-top:-55px; margin-left:15px;'/></a>
+<p></p>
+<p id="timestamp">Generated at Wednesday, 17. September 2025 03:10PM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_MCGen_14TeV_reduced_000045_TTTF.yoda.gz:Title=000045:LineColor=#ffa90d MyOutput_HHBBTT_MCGen_14TeV_reduced_000459_TTTF_000045.yoda.gz:Title=SM rw:LineColor=#bc1e00 MyOutput_HHBBTT_MCGen_14TeV_reduced_000459_TTTF.yoda.gz:Title=SM:LineColor=#3f90da
+</pre></p><p id=command>Description: <pre>
+  First try for the reweighting using the parametrization
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-09-17_2/index.html" style="text-decoration:none;">Reweighting 3D parametrization [000046]</a></h2>
+<a  href='MY_HHBBTT_ANALYSIS_2025-09-17_2/e_m_HH.pdf' ><img src='MY_HHBBTT_ANALYSIS_2025-09-17_2/e_m_HH.png' alt='e_m_HH' style='height:200px; float:right; margin-top:-55px; margin-left:15px;'/></a>
+<p></p>
+<p id="timestamp">Generated at Wednesday, 17. September 2025 03:10PM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_MCGen_14TeV_reduced_000046_TTTF.yoda.gz:Title=000046:LineColor=#ffa90d MyOutput_HHBBTT_MCGen_14TeV_reduced_000459_TTTF_000046.yoda.gz:Title=SM rw:LineColor=#bc1e00 MyOutput_HHBBTT_MCGen_14TeV_reduced_000459_TTTF.yoda.gz:Title=SM:LineColor=#3f90da
+</pre></p><p id=command>Description: <pre>
+  First try for the reweighting using the parametrization
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-09-17_3/index.html" style="text-decoration:none;">Reweighting 3D parametrization [000047]</a></h2>
+<a  href='MY_HHBBTT_ANALYSIS_2025-09-17_3/e_m_HH.pdf' ><img src='MY_HHBBTT_ANALYSIS_2025-09-17_3/e_m_HH.png' alt='e_m_HH' style='height:200px; float:right; margin-top:-55px; margin-left:15px;'/></a>
+<p></p>
+<p id="timestamp">Generated at Wednesday, 17. September 2025 03:10PM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_MCGen_14TeV_reduced_000047_TTTF.yoda.gz:Title=000047:LineColor=#ffa90d MyOutput_HHBBTT_MCGen_14TeV_reduced_000459_TTTF_000047.yoda.gz:Title=SM rw:LineColor=#bc1e00 MyOutput_HHBBTT_MCGen_14TeV_reduced_000459_TTTF.yoda.gz:Title=SM:LineColor=#3f90da
+</pre></p><p id=command>Description: <pre>
+  First try for the reweighting using the parametrization
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-09-17_4/index.html" style="text-decoration:none;">Reweighting 3D parametrization [000048]</a></h2>
+<a  href='MY_HHBBTT_ANALYSIS_2025-09-17_4/e_m_HH.pdf' ><img src='MY_HHBBTT_ANALYSIS_2025-09-17_4/e_m_HH.png' alt='e_m_HH' style='height:200px; float:right; margin-top:-55px; margin-left:15px;'/></a>
+<p></p>
+<p id="timestamp">Generated at Wednesday, 17. September 2025 03:11PM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_MCGen_14TeV_reduced_000048_TTTF.yoda.gz:Title=000048:LineColor=#ffa90d MyOutput_HHBBTT_MCGen_14TeV_reduced_000459_TTTF_000048.yoda.gz:Title=SM rw:LineColor=#bc1e00 MyOutput_HHBBTT_MCGen_14TeV_reduced_000459_TTTF.yoda.gz:Title=SM:LineColor=#3f90da
+</pre></p><p id=command>Description: <pre>
+  First try for the reweighting using the parametrization
+</pre></p>
+
 <p></p>
 <footer>
 </footer>

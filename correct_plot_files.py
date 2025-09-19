@@ -94,10 +94,10 @@ for histo_name in histo_names:
 
     # Check if chi2 annotation exists:
     pattern_chi2 = r', \$\\chi\^2=.*?\$'
-    match_chi2 = re.search(pattern_chi2, text)
+    match_chi2 = re.findall(pattern_chi2, text)
     if match_chi2:
-        # Speicher den block
-        block_chi2 = match_chi2.group(0)
+        # Speicher die blöcke (findall gibt eine Liste zurück)
+        blocks_chi2 = match_chi2
 
         # Berechne chi2 neu
         # Histogram yvals und yerrs einlesen um chi2 berechnen zu können
@@ -128,11 +128,13 @@ for histo_name in histo_names:
             # Ersetelle den neuen Baustein
             new_block_annotation = block_annotation + "\\n$\\chi^2/\\mathrm{ndf} = " + "{:.2f}$".format(chi2_red)
 
-            text = text.replace(block_chi2, "")  # remove the old and broken chi2 label
+            for block in blocks_chi2:
+                text = text.replace(block, "")  # remove the old and broken chi2 labels
             text = text.replace(block_annotation, new_block_annotation)  # add the new chi2 annotation to the ATLAS logo text
-            text = text.replace('ax.text(0.63, 0.81', 'ax.text(0.63, 0.74')  # adjust the ATLAS logo location to the new amount of text
+            text = text.replace('ax.text(0.66, 0.78', 'ax.text(0.66, 0.73')  # adjust the ATLAS logo location to the new amount of text
         else:
-            text = text.replace(block_chi2, ", $\\chi^2/\\mathrm{ndf} = " + "{:.2f}$".format(chi2_red))
+            print("\nWarning: can only display the new chi2 value if the annotation text is present")
+            # text = text.replace(blocks_chi2[0], ", $\\chi^2/\\mathrm{ndf} = " + "{:.2f}$".format(chi2_red))
 
     # Correct the weights1D histogram: 
     # Make it be displayed with uniform binsize, by editing the weights1D__data file,

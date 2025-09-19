@@ -490,6 +490,6 @@ PlotText=\\fontsize{14pt}{14pt}\\selectfont Simulation \n \\fontsize{10pt}{10pt}
 # XPos=0.63
 # YPos=0.81
 XPos=0.66
-YPos=0.74
+YPos=0.78
 # FontSize=14
 END TEXT
