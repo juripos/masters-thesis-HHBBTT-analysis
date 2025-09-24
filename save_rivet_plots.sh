@@ -171,7 +171,9 @@ else
 
         echo Inside store_to_dir: "1 = $1, 2 = $2, 3 = $3, 4 = $4"
 
+        # check if the desired target directory contains a subdir
         if [ ${DEST#*/} != $DEST ]; then
+            # check if the subdir exists already, and create it if not
             if [ ! -d "${DEST_BASE}/${PREDEST}${DEST%%/*}" ]; then
                 echo
                 echo Destination folder did not exist.
@@ -183,6 +185,7 @@ else
                 mkdir ${DEST_BASE}/${PREDEST}${DEST%%/*}
                 cp "rivet_plots_latex/base_index.html" "${DEST_BASE}/${PREDEST}${DEST%%/*}/index.html"
                 cp "rivet_plots_latex/default.mplstyle" "${DEST_BASE}/${PREDEST}${DEST%%/*}/default.mplstyle"
+                sed -i "s|<h1>Plots from Rivet analyses</h1>|<h2>Plots/${PREDEST}${DEST%%/*}</h2>|" "${DEST_BASE}/${PREDEST}${DEST%%/*}/index.html"
 
                 # create the html fragmet that should be inserted in the "current" folders index.html
                 echo "<h2><a href=\"${DEST%%/*}/index.html\" style=\"text-decoration:none;\">${DEST%%/*}</a></h2>" > tmp_fragment.html
@@ -257,7 +260,7 @@ else
 
             # Add the same header and description also to the top of the webside where plots are displayed
             # The pattern "<h2>MY_HHBBTT_ANALYSIS</h2>" occurs exactly once, so this is unambiguous.
-            sed -i "s|<h2>MY_HHBBTT_ANALYSIS</h2>|<h2>$2</h2>\n <p id=description>Description: <pre>\n  $1\n</pre></p>|" ${DEST_BASE}/${PREDEST}$NEW_FOLDER_NAME/index.html
+            sed -i "s|<h2>MY_HHBBTT_ANALYSIS</h2>|<h2>Plots/${PREDEST} $2</h2>\n<p id=description>Description: <pre>\n  $1\n</pre></p>|" ${DEST_BASE}/${PREDEST}$NEW_FOLDER_NAME/index.html
 
 
             # create a dummy file that indicates the plos have been saved to the latex export folder
@@ -276,8 +279,27 @@ else
             echo Overwriting with new version of plots
             echo
             # Perform the copy
+            rm -rf "$DEST_FOLDER"
             cp -r "$SRC_FOLDER" "$DEST_FOLDER"
+            echo "cp -r" "$SRC_FOLDER" "$DEST_FOLDER"
             echo "Copied to $DEST_FOLDER"
+
+            NEW_FOLDER_NAME="${DEST_FOLDER##*/}"
+            PREDEST=${d%/*}/
+
+            # When overwriting the folder, also description and title should be edited
+            sed -i "s|<h2><a href=\"$NEW_FOLDER_NAME/index.html\" style=\"text-decoration:none;\">.*</a></h2>|<h2><a href=\"$NEW_FOLDER_NAME/index.html\" style=\"text-decoration:none;\">$2</a></h2>|" ${DEST_BASE}/${PREDEST}index.html
+            DESCRIPTION_START=$(awk "/<h2><a href=\"$NEW_FOLDER_NAME\/index.html\"/ {found=1} found && /id=command>Description: <pre>/ {print NR; exit}" ${DEST_BASE}/${PREDEST}index.html)
+            DESCRIPTION_END=$(awk "/<h2><a href=\"$NEW_FOLDER_NAME\/index.html\"/ {found=1} found && /id=command>Description: <pre>/ {found1=1} found1 && /<\/pre><\/p>/ { ++c; if(c==2) {print NR; exit}}" ${DEST_BASE}/${PREDEST}index.html)
+            echo $DESCRIPTION_START ___ $DESCRIPTION_END
+            sed -i "${DESCRIPTION_START},${DESCRIPTION_END}c\</pre></p><p id=command>Description: <pre>\n  $1\n</pre></p>" ${DEST_BASE}/${PREDEST}index.html
+
+            # Add the same header and description also to the top of the webside where plots are displayed
+            # The pattern "<h2>MY_HHBBTT_ANALYSIS</h2>" occurs exactly once, so this is unambiguous.
+            sed -i "s|<h2>MY_HHBBTT_ANALYSIS</h2>|<h2>Plots/${PREDEST}${NEW_FOLDER_NAME}: $2</h2>\n<p id=description>Description: <pre>\n  $1\n</pre></p>|" ${DEST_BASE}/${PREDEST}$NEW_FOLDER_NAME/index.html
+
+            # create a dummy file that indicates the plos have been saved to the latex export folder
+            echo "Plots have been saved to the latex export folder" > rivet_plots/saved_tex.bak
         else
             echo Abborting to overwrite
             exit 0
