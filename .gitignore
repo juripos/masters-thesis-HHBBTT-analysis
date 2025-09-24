@@ -30,6 +30,11 @@ rivet_plots_export/
 rivet_plots_saved/MY_HHBBTT_ANALYSIS*
 rivet_plots_saved/MY_TRUEHH_ANALYSIS_2025-04-04
 
+##########
+# add a sub repo for the latex plots
+##########
+
+
 # # Un-ignore directories from July 21st onwards
 # # !rivet_plots_saved/
 # !rivet_plots_saved/MY_HHBBTT_ANALYSIS_2025-07-21*/

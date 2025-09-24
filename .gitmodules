@@ -1,3 +1,6 @@
 [submodule "efttools"]
 	path = efttools
 	url = https://gitlab.cern.ch/atlas-physics/higgs/hbb/efttools.git
+[submodule "rivet_plots_latex"]
+	path = rivet_plots_latex
+	url = https://gitlab.cern.ch/jpospiec/masters-thesis-plots.git
