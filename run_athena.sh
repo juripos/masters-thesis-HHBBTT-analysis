@@ -58,4 +58,15 @@ else
     done
 fi
 
-# wait
+read -p "Wait until jobs finished and reduce the .yoda output (the newest ${#JOBS[@]} by then will be affected)? (y/n): " -n 1 -r
+echo ""
+if [[ $REPLY =~ ^[Yy]$ ]]; then
+    echo Waiting for the processes to finish, then reducing the output files
+    wait
+
+    for i in $(ls -1t MyOutput_HHBBTT_60* | head -n "${#JOBS[@]}"); do
+        yoda2yoda --unmatch "(.*/_.*|.*\[.*\].*|.*/n_Jet.*|.*/m_.*|.*/eta_HH|.*/dR.*|.*/cos.*|.*/HT_Jets|.*/MET.*)" $i ${i%_*}_reduced_${i##*_}
+    done
+else
+    echo Exiting the run skript.
+fi

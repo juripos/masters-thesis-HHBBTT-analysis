@@ -16,7 +16,8 @@
 
 ### Inputs: #################################
 # $1:  Reference numbers that should be plotted 
-#      (usually just one: e.g. 5 to plot the 602748 histograms together with the respective reweighted SM histograms)
+#      Usually just one: e.g. 5 to plot the 602748 histograms together with the respective reweighted SM histograms
+#                        or 50 to plot 602748 & rweighted + the SM
 #############################################
 
 # Save the default plot file
@@ -39,7 +40,10 @@ FILES=()
 # e.g. TITLES=("SM" "cgghh1p0")
 TITLES=()
 
-COLORS=("#3f90da" "#ffa90d" "#bc1e00" "#94a4a2" "#832db5" "#a96b59" "#e76300")  # (see https://atlas-mpl.readthedocs.io/en/latest/colors.html) I used to use #92dadd as pre last color
+# (see https://atlas-mpl.readthedocs.io/en/latest/colors.html)
+# default:
+# COLORS=("#3f90da" "#ffa90d" "#bc1e00" "#94a4a2" "#832db5" "#a96b59" "#e76300" "#b8ab6f" "#707480" "#92dadd")
+COLORS=(            "#ffa90d" "#bc1e00" "#3f90da")  # put the SM blue in 3rd (and last) position
 
 for (( i=0; i<${#input1}; i++ )); do
     char="${input1:$i:1}"
@@ -48,10 +52,10 @@ for (( i=0; i<${#input1}; i++ )); do
         FILES+=("MyOutput_HHBBTT_${!id}_TTT.yoda.gz")
         TITLES+=("SM")
     else
-        FILES+=("MyOutput_HHBBTT_${identifier0}_TTT_${!id%%_*}.yoda.gz")
-        TITLES+=("SM_rw_${!id##*_}")
         FILES+=("MyOutput_HHBBTT_${!id}_TTT.yoda.gz")
         TITLES+=("${!id##*_}")
+        FILES+=("MyOutput_HHBBTT_${identifier0}_TTT_${!id%%_*}.yoda.gz")
+        TITLES+=("SM rw ${!id##*_}")
     fi
 done
 echo "${FILES[@]}"

@@ -46,7 +46,7 @@ COLORS=("#3f90da" "#ffa90d" "#bc1e00" "#94a4a2" "#832db5" "#a96b59" "#e76300")  
 for (( i=0; i<${#input1}; i++ )); do
     char="${input1:$i:1}"
     id="identifier"$char
-    FILES+=("MyOutput_HHBBTT_${!id}_TTT.yoda.gz")
+    FILES+=("MyOutput_HHBBTT_${!id}_reduced_TTT.yoda.gz")
     if [ "$char" = "0" ]; then
         TITLES+=("SM")
     else
