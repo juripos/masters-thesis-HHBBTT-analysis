@@ -36,7 +36,7 @@ if _test:
     output_name += "_test.yoda.gz"
 else:
     output_name += ".yoda.gz"
-subprocess.run(["cp", output_name, output_name+".last"])
+# subprocess.run(["cp", output_name, output_name+".last"])
 rivet.HistoFile = output_name
 # rivet.CrossSection = 1.0  # ?
 # rivet.IgnoreBeamCheck = True
