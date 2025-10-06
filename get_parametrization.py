@@ -119,6 +119,7 @@ SM_histogram = all_hists["MyOutput_HHBBTT_MCGen_14TeV_000459_TTTF.yoda.gz"]
 # collect_midpoints = [()]
 late_success = []
 latest_success = []
+special_bins = []
 results = []
 
 # Get the parametrization for each bin
@@ -139,6 +140,8 @@ for SM_bin in SM_histogram.bins():
         entry = {"wilson_data": coeffs, "xsec_relative": sigma}
         data.append(entry)
         errs.append(err)
+        if err > 1:
+            special_bins.append(total_bins)
 
 
     # try tolerances in sequence
@@ -211,7 +214,7 @@ for SM_bin in SM_histogram.bins():
 
 
         # plot the results
-        if total_bins in [2, 4, 6, 23, 58, 102, 219, 415, 448, 675, 797]:  # 415 is the one with very large weight, 675 is in the regime around m_HH =~ 400 GeV  # obsolete: binning has changed
+        if total_bins in [2, 4, 6, 23, 58, 102, 219, 481, 649, 675, 797]:  # 415 is the one with very large weight, 675 is in the regime around m_HH =~ 400 GeV  # obsolete: binning has changed
             xsteps = np.linspace(-0.7, 1.2)
             
             fig, (ax1, ax2) = plt.subplots(1, 2)
@@ -283,3 +286,4 @@ for t in tolerances:
     print(f" tol={t:8g} : attempted ={attempted[t]:5d}, succeeded ={succeeded_at[t]:5d}, failed ={failed_at[t]:5d}")
 print(f"Bad attempts that took more than one try: {late_success}")
 print(f"Bad attempts that succeeded in last try: {latest_success}")
+print(f"Other special bins: {special_bins}")
