@@ -94,4 +94,8 @@ echo done processing arguments: n=${n:-none}, r=${r:-none}, a=${a:-none} positio
 # $1:  Reference number that should be executed (e.g. 0 for SM, or 5 for ctthh1p0)
 # $2:  ($NJobsMax) Can be used to provide max number of jobs (maximum is --tasks-per-node)
 # $3:  ($NJobsSkip) Can be used to provide a number of jobs to skip (skips the first $3 jobs)
+# -n:  forces a user defined number of events to be processed for each file
+# -r:  option for providing the reweightingNr.
+# -a:  Can be used to provide the Analysis Options in a string.
+#      Default: "TTTF" for TRUE TRUE TRUE FALSE
 #############################################

@@ -4,7 +4,8 @@
 # -n and -a are allowed:
 # -n:  forces a user defined number of events to be processed for each file
 # -r:  option for providing the reweightingNr.
-# -a:  [not yet implemented] can be used to provide the Analysis Options in a string like "TTTF" for TRUE TRUE TRUE FALSE
+# -a:  Can be used to provide the Analysis Options in a string.
+#      Default: "TTTF" for TRUE TRUE TRUE FALSE
 ###############
 
 # Ask if it should be compiled, saves time if not needed
