@@ -7,7 +7,8 @@
 ### Inputs: #################################
 # -n:  forces a user defined number of events to be processed for each file
 # -r:  option for providing the reweightingNr.
-# -a:  [not yet implemented] can be used to provide the Analysis Options in a string like "TTTF" for TRUE TRUE TRUE FALSE
+# -a:  Can be used to provide the Analysis Options in a string.
+#      Default: "TTTF" for TRUE TRUE TRUE FALSE
 # $1:  Reference number that should be executed (e.g. 0 for SM, or 5 for ctthh1p0)
 # $2:  ($NJobsMax) Can be used to provide max number of jobs (maximum is --tasks-per-node)
 # $3:  ($NJobsSkip) Can be used to provide a number of jobs to skip (skips the first $3 jobs)
@@ -96,6 +97,7 @@ InputDir="/work/classic/fr_jp342-event_generation/14TeV/hh_mc_gghh/hepmc"
 # collect all jOs in a list, to remove them after running
 JOList=()
 ShellOutputs=()
+AnaOptions=${a:-TTTF}
 
 if ! [[ "$1" =~ ^[0-8]$ ]]; then
     echo "Invalid input: must be integer 0-6"
@@ -107,7 +109,18 @@ id="identifier"$char
 id=${!id}
 echo "the following identifier has be identified: $id :), ID: ${id%%_*}, Name: ${id#*_}"
 
-# Determine the number of jobs, dependent on the sample size
+if [ -z "$r" ]; then
+    # remove old output files if some are found
+    if compgen -G "${DIR}/${id%%_*}/MyOutput_HHBBTT_MCGen_14TeV_${id%%_*}_*_$AnaOptions.yoda.gz" > /dev/null; then
+        ls ${DIR}/${id%%_*}/MyOutput_HHBBTT_MCGen_14TeV_${id%%_*}_*_$AnaOptions.yoda.gz
+        echo removing old output files
+        rm ${DIR}/${id%%_*}/MyOutput_HHBBTT_MCGen_14TeV_${id%%_*}_*_$AnaOptions.yoda.gz
+    else
+        echo "No old output files with the Analysis Options ${AnaOptions} found in $DIR/"
+    fi
+fi
+
+# Determine the number of jobs, dependent on the sample. (100,000 events per file)
 if [[ "${id%%_*}" == "000459" ]]; then
     NEPerJob="50000"  # can be used to process more events per job for the SM
 else
@@ -135,7 +148,6 @@ if (( 100000 % NEPerJob != 0 )); then
     echo NEPerJob must be divisor of 100000, but is $NEPerJob
     exit 1
 fi
-NEPerJob=
 FileNr=0  # The name of this variable is a bit misleading. Must be understood as the ( number of inputfiles * number of jobs per inputfile )
 NJobs=0   # Number of actually submitted jobs
 LastEvent=0
@@ -165,10 +177,20 @@ for f in "${InputFiles[@]}"; do
         echo ShellOutput = $ShellOutput
 
         #---- The following is used to set the Analysis Options -----------------------------------------------------------#
-        INVISIBLES="TRUE"
-        MUONS="TRUE"
-        TRUEBH="TRUE"
-        ANALYSISCUTS="FALSE"
+        OptsArr=()
+        for (( i=0; i<${#AnaOptions}; i++ )); do
+            char=${AnaOptions:$i:1}
+            if [[ $char == "T" ]]; then
+                OptsArr+=("TRUE")
+            else
+                OptsArr+=("FALSE")
+            fi
+        done
+
+        INVISIBLES=${OptsArr[0]}
+        MUONS=${OptsArr[1]}
+        TRUEBH=${OptsArr[2]}
+        ANALYSISCUTS=${OptsArr[3]}
         REWEIGHTING=${r:-0}
         REWEIGHTINGVARS="3D_EFT_14TeV"
         IDNR=${id%%_*}

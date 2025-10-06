@@ -84,7 +84,7 @@ echo checking if rivet is active:
 rivet --version
 
 # Ending:
-AnaOptions="TTTF"
+AnaOptions=${a:-TTTF}
 
 # Directory and pattern to check
 OUTDIR="/work/classic/fr_jp342-event_generation/rivet_run/000459"
