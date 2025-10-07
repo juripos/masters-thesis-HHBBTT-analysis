@@ -1,0 +1,11 @@
+ax.set_title(ax_title, loc='left')
+ax.set_xscale(ax_xScale)
+ax.set_yscale(ax_yScale)
+ax.set_xlim(xLims)
+ax.set_ylim(yLims)
+
+if not ax.yaxis.get_scale() == "log":
+    ax.ticklabel_format(style='sci', axis='y', scilimits=(-4, 4))
+    fig.canvas.draw()
+    if ax.yaxis.get_offset_text().get_text():
+        ax.set_title(ax_title, loc='left').set_position((0.07, 0))

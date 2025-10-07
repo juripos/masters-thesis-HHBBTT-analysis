@@ -19,7 +19,7 @@ def import_data_and_err_dicts(filename : str) -> tuple[dict, dict]:
     # return module.data_dict
     return module.yvals, module.yerrs
 
-def my_chi2(yvals1 : np.array, yerrs1 : np.array, yvals2 : np.array, yerrs2 : np.array) -> float:
+def my_chi2(yvals1 : np.array, yerrs1 : np.array, yvals2 : np.array, yerrs2 : np.array, reduced = True) -> float:
     """
     Based on ROOTs TH1::Chi2Test()
     w1i = yvals1i
@@ -51,7 +51,7 @@ def my_chi2(yvals1 : np.array, yerrs1 : np.array, yvals2 : np.array, yerrs2 : np
     # print(f"Chi² = {chi2:.2f}")
     # print(f"ndof = {ndof}")
     # print(f"Chi²/ndof = {chi2_red:.2f}")
-    return chi2_red
+    return chi2_red if reduced else chi2
 
 # Utility for correcting the weights histogram: ###################################################
 def import_xedges_xpoints_xerrs_dict(filename : str) -> tuple[dict, dict, dict]:

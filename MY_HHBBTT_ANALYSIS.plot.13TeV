@@ -68,7 +68,7 @@ XLabel=$m_{\tau\tau}$ [GeV]
 LogY=0
 YLabel=$\text{d}\sigma/\text{d}m_{\tau\tau}$ [events/GeV]
 # LegendAnchor=upper left
-YLabelSep=-0.13
+# YLabelSep=-0.13
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_m_bb
@@ -77,7 +77,7 @@ XLabel=$m_{bb}$ [GeV]
 YLabel=$\text{d}\sigma/\text{d}m_{bb}$ [events/GeV]
 LogY=0
 # LegendAnchor=upper left
-YLabelSep=-0.13
+# YLabelSep=-0.13
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_m_HH
@@ -127,7 +127,7 @@ XLabel=$N_\text{jet}$
 YLabel=$\text{d}\sigma/\text{d}N_\text{jet}$ [events]
 LegendXPos=0.55
 LegendYPos=0.71
-YLabelSep=-0.12
+# YLabelSep=-0.12
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_dR_tautau
@@ -136,7 +136,7 @@ XLabel=$\Delta R_{\tau\tau}$
 YLabel=$\text{d}\sigma/\text{d}\Delta R_{\tau\tau}$ [events]
 LegendXPos=0.55
 LegendYPos=0.71
-YLabelSep=-0.13
+# YLabelSep=-0.13
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_dR_bb
@@ -145,7 +145,7 @@ XLabel=$\Delta R_{bb}$
 YLabel=$\text{d}\sigma/\text{d}\Delta R_{bb}$ [events]
 LegendXPos=0.55
 LegendYPos=0.71
-YLabelSep=-0.13
+# YLabelSep=-0.13
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_MET
@@ -224,35 +224,35 @@ XLabel=$|cos(\theta^*)|$
 YLabel=$\text{d}\sigma/\text{d}|\cos(\theta^*)|$ [events]
 LegendXPos=0.0
 LegendYPos=0.71
-YLabelSep=-0.13
+# YLabelSep=-0.13
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_dR_HH
 Title=Angular distance $\Delta R_{HH}$
 XLabel=$\Delta R_{HH}$
 YLabel=$\text{d}\sigma/\text{d}\Delta R_{HH}$ [events]
-YLabelSep=-0.12
+# YLabelSep=-0.12
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_dR_b1tau1
 Title=Angular distance of leading $b$ and $\tau$
 XLabel=$\Delta R({b_\text{lead},\tau_\text{lead}})$
 YLabel=$\text{d}\sigma/\text{d}\Delta R$ [events]
-YLabelSep=-0.13
+# YLabelSep=-0.13
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_dR_b2tau2
 Title=Angular distance of sub-leading $b$ and $\tau$
 XLabel=$\Delta R({b_\text{sub-lead},\tau_\text{sub-lead}})$
 YLabel=$\text{d}\sigma/\text{d}\Delta R$ [events]
-YLabelSep=-0.13
+# YLabelSep=-0.13
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_eta_HH
 Title=Pseudorapidity of the Di-Higgs system
 XLabel=$\eta_{HH}$
 YLabel=$\text{d}\sigma/\text{d}\eta_{HH}$ [events]
-YLabelSep=-0.12
+# YLabelSep=-0.12
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/corr.*

@@ -11,6 +11,8 @@ LegendAnchor=upper left
 LegendXPos=0.0
 LegendYPos=0.7
 BottomMargin=3
+RatioPlotYMin=0
+RatioPlotYMax=1.8
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/Bjets
@@ -24,6 +26,8 @@ LegendAnchor=upper left
 LegendXPos=0.0
 LegendYPos=0.7
 BottomMargin=3
+RatioPlotYMin=0
+RatioPlotYMax=1.8
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/.*m_.*
@@ -54,17 +58,17 @@ END PLOT
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_pT_.*
 LogY=1
 # XMin=0
-UnderflowWidthFrac=0.001
+# UnderflowWidthFrac=0.001
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_m_tautau
-Title=Ditau invariant mass spectrum ($m_H$)
+Title="Ditau invariant mass spectrum ($m_H$)"
 # XMinorTickMarks=0
 XLabel=$m_{\tau\tau}$ [GeV]
 LogY=0
 YLabel=$\text{d}\sigma/\text{d}m_{\tau\tau}$ [events/GeV]
 # LegendAnchor=upper left
-YLabelSep=-0.13
+# YLabelSep=-0.1
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_m_bb
@@ -73,7 +77,7 @@ XLabel=$m_{bb}$ [GeV]
 YLabel=$\text{d}\sigma/\text{d}m_{bb}$ [events/GeV]
 LogY=0
 # LegendAnchor=upper left
-YLabelSep=-0.13
+# YLabelSep=-0.1
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_m_HH
@@ -84,7 +88,7 @@ YLabel=$\text{d}\sigma/\text{d}m_{HH}$ [events/GeV]
 LegendXPos=0.55
 LegendYPos=0.71
 # XMin=0
-UnderflowWidthFrac=0.001
+# UnderflowWidthFrac=0.001
 # LegendAnchor=upper left
 # RatioPlot=1
 # RatioPlot1=1
@@ -104,7 +108,7 @@ YLabel=$\text{d}\sigma/\text{d}m_{HH}$ [events/GeV]
 LegendXPos=0.55
 LegendYPos=0.71
 # XMin=0
-UnderflowWidthFrac=0.001
+# UnderflowWidthFrac=0.001
 # LegendAnchor=upper left
 # RatioPlot=1
 # RatioPlot1=1
@@ -121,9 +125,9 @@ Title=Jet multiplicity
 XLabel=$N_\text{jet}$
 #Number of jets
 YLabel=$\text{d}\sigma/\text{d}N_\text{jet}$ [events]
-LegendXPos=0.55
-LegendYPos=0.71
-YLabelSep=-0.12
+LegendXPos=0.64
+LegendYPos=0.69
+# YLabelSep=-0.14
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_dR_tautau
@@ -132,7 +136,7 @@ XLabel=$\Delta R_{\tau\tau}$
 YLabel=$\text{d}\sigma/\text{d}\Delta R_{\tau\tau}$ [events]
 LegendXPos=0.55
 LegendYPos=0.71
-YLabelSep=-0.13
+# YLabelSep=-0.13
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_dR_bb
@@ -141,13 +145,13 @@ XLabel=$\Delta R_{bb}$
 YLabel=$\text{d}\sigma/\text{d}\Delta R_{bb}$ [events]
 LegendXPos=0.55
 LegendYPos=0.71
-YLabelSep=-0.13
+# YLabelSep=-0.13
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_MET
 Title=Missing transverse momentum
-XLabel=$p_\text{T}^\text{miss}$ [GeV]
-YLabel=$\text{d}\sigma/\text{d}p_\text{T}^\text{miss}$ [events / GeV]
+XLabel=$E_\text{T}^\text{miss}$ [GeV]
+YLabel=$\text{d}\sigma/\text{d}E_\text{T}^\text{miss}$ [events / GeV]
 LegendXPos=0.55
 LegendYPos=0.71
 YMin=0.0
@@ -220,35 +224,35 @@ XLabel=$|cos(\theta^*)|$
 YLabel=$\text{d}\sigma/\text{d}|\cos(\theta^*)|$ [events]
 LegendXPos=0.0
 LegendYPos=0.71
-YLabelSep=-0.13
+# YLabelSep=-0.13
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_dR_HH
 Title=Angular distance $\Delta R_{HH}$
 XLabel=$\Delta R_{HH}$
 YLabel=$\text{d}\sigma/\text{d}\Delta R_{HH}$ [events]
-YLabelSep=-0.12
+# YLabelSep=-0.12
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_dR_b1tau1
 Title=Angular distance of leading $b$ and $\tau$
 XLabel=$\Delta R({b_\text{lead},\tau_\text{lead}})$
 YLabel=$\text{d}\sigma/\text{d}\Delta R$ [events]
-YLabelSep=-0.13
+# YLabelSep=-0.13
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_dR_b2tau2
 Title=Angular distance of sub-leading $b$ and $\tau$
 XLabel=$\Delta R({b_\text{sub-lead},\tau_\text{sub-lead}})$
 YLabel=$\text{d}\sigma/\text{d}\Delta R$ [events]
-YLabelSep=-0.13
+# YLabelSep=-0.13
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_eta_HH
 Title=Pseudorapidity of the Di-Higgs system
 XLabel=$\eta_{HH}$
 YLabel=$\text{d}\sigma/\text{d}\eta_{HH}$ [events]
-YLabelSep=-0.12
+# YLabelSep=-0.12
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/corr.*

@@ -26,6 +26,8 @@ correction_2DCorrelationPlot_filename_correct = "./correcting_plots/2DCorrelatio
 correction_2DCorrelationPlot_filename_wrong   = "./correcting_plots/2DCorrelationPlot_wrong_pattern.txt"
 correction_2DProfiles_filename_correct = "./correcting_plots/2DProfiles_correct_pattern.txt"
 correction_2DProfiles_filename_wrong = "./correcting_plots/2DProfiles_wrong_pattern.txt"
+correction_yticks_filename_correct = "./correcting_plots/yticks_correct.txt"
+correction_yticks_filename_wrong = "./correcting_plots/yticks_wrong.txt"
 
 print("- ' [TRUEBH=TRUE]' im 'legende'-Block werden gelöscht,\n- 2D Plots werden korrigiert,\n- der Ankerpunkt von um 45° " \
       "rotierten labels wird korrigiert,\n- Chi2 lables werden korrigiert, falls vorhanden\n... und die Dateien werden aktualisiert:\n")
@@ -171,10 +173,17 @@ for histo_name in histo_names:
         text = text.replace("xMajorTickMarks = [-40000.0, 0.0, 40000.0]", "xMajorTickMarks = " + str(xedges_new))
         text = text.replace("xCustomTickLabels = ['alibi1', 'label2', 'label3']", "xCustomTickLabels = " + str(xedges_old))
 
-    # Correct the title placement for some plots. Was not needed for 13TeV!
-    if (histo_name in ["e_m_tautau", "e_m_bb", "e_dR_HH", "e_dR_b1tau1", "e_cos_theta_star_3Dbinning", "e_cos_theta_star"]) and True :
-        print("Correcting Title placement. Should only be applied for 14 TeV plots.                    ")
-        text = text.replace("ax.set_title(ax_title, loc='left')", "ax.set_title(ax_title, loc='left').set_position((0.07, 0))")
+    # Correct the title placements
+    if histo_name in ["e_m_bb","e_m_tautau","e_m_HH","e_pT_HH","e_pT_H_lead","e_pT_H_sublead","e_n_Jet","e_dR_HH",
+                      "e_dR_bb","e_dR_tautau","e_dR_b1tau1","e_dR_b2tau2","e_MET","e_eta_HH","e_pT_Jet_lead",
+                      "e_pT_Jet_sublead","Taus","Bjets","e_m_HH_normal","e_pT_HH_normal","e_HT_Jets","e_n_Jet_normal",
+                      "e_cos_theta_star","weights1D","e_m_HH_3Dbinning",
+                      "e_cos_theta_star_3Dbinning","e_pT_HH_3Dbinning"] :
+        with open(correction_yticks_filename_correct, "r") as f:
+            correction_yticks_text_correct = f.read()
+        with open(correction_yticks_filename_wrong, "r") as f:
+            correction_yticks_text_wrong = f.read()
+        text = text.replace(correction_yticks_text_wrong, correction_yticks_text_correct)
 
     
     # Überschreibe die Originaldatei mit dem modifizierten Text

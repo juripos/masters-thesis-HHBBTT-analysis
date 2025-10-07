@@ -1,0 +1,5 @@
+ax.set_title(ax_title, loc='left')
+ax.set_xscale(ax_xScale)
+ax.set_yscale(ax_yScale)
+ax.set_xlim(xLims)
+ax.set_ylim(yLims)
