@@ -21,8 +21,8 @@ PtHHSyst_bin_midpoints=($(get_midpoints PtHHSyst_bin_arr))
 CosStar_bin_midpoints=($(get_midpoints CosStar_bin_arr))
 
 # Sample IDs and coefficients
-sample_ids=("000044" "000045" "000046" "000047" "000048" "000049")
-coefficients_list=("1 1 0 0 0.5" "1 1 0 0 1" "1 1 0 0 -0.5" "1 1 0.5 0 0" "1 1 1 0 0" "1 1 -0.5 0 0")
+sample_ids=("000044" "000045" "000046" "000047" "000048" "000049" "000091" "000093")
+coefficients_list=("1 1 0 0 0.5" "1 1 0 0 1" "1 1 0 0 -0.5" "1 1 0.5 0 0" "1 1 1 0 0" "1 1 -0.5 0 0" "1 1 0.5 0 0.5" "1 1 -0.5 0 0.5")
 
 # Paths
 JSON_FILE="/home/fr/fr_jp342/klambdareweighttool/data/HEFTandSMEFTAcoefsmhhcospthh/ACoefs/HEFT/HLLHC/ACoefs.json"

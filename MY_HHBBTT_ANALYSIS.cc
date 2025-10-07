@@ -34,10 +34,10 @@ namespace Rivet {
 
       // standard order of the options: INVISIBLES MUONS TRUEBH ANALYSISCUTS REWEIGHTING REWEIGHTINGVARS IDNR (e.g. MY_HHBBTT_ANALYSIS:INVISIBLES=TRUE:MUONS=TRUE:TRUEBH=TRUE:IDNR=xyz)
       /// @note [old] IDNR must be last, so that the _test option in local_jO.py works, which appends a '_test' flag to IDNR
-      _includeInvisibles = getOption("INVISIBLES",true);
+      _analysisCuts = getOption("ANALYSISCUTS",false);
+      _includeInvisibles = getOption("INVISIBLES",!_analysisCuts);
       _includeMuonsInJets = getOption("MUONS",true);
       _trueHFromBjet = getOption("TRUEBH",true);
-      _analysisCuts = getOption("ANALYSISCUTS",false);
       _reweightingNr = getOption<size_t>("REWEIGHTING",0);
       _reweighting = _reweightingNr;
       std::string _reweightingVariablesInput;
@@ -48,18 +48,29 @@ namespace Rivet {
         std::cerr << YELLOW "Error: " RESET "It is required and can be provided by the Analysis Option IDNR." << std::endl;
         std::exit(EXIT_FAILURE);
       }
+      
+      // Logic check
+      if (_analysisCuts && _includeInvisibles) {
+        std::cerr << YELLOW "Error: " RESET "You tried to include invisibles while using the analysis cuts." << std::endl;
+        std::cerr << YELLOW "       " RESET "I don't think this makes sense. Exiting.." << std::endl;
+        std::exit(EXIT_FAILURE);
+      }
 
       // Determine the luminosity
       const strings _R2_IDS = {"600459", "602744", "602745", "602746", "602747", "602748", "602749"};
-      const strings _HL_IDS = {"000459", "000044", "000045", "000046", "000047", "000048", "000049"};
+      bool _R2;
+      const strings _HL_IDS = {"000459", "000044", "000045", "000046", "000047", "000048", "000049", "000091", "000093"};
       if (std::find(_R2_IDS.begin(), _R2_IDS.end(), _dataIdNr.substr(0, 6)) != _R2_IDS.end()) {
         _luminosity = _run2Luminosity;
+        _R2 = true;
       }
       else if (std::find(_HL_IDS.begin(), _HL_IDS.end(), _dataIdNr.substr(0, 6)) != _HL_IDS.end()) {
         _luminosity = _HLLHCLuminosity;
+        _R2 = false;
       }
       else {
         std::cerr << "Error:" RESET " Failed to determine the luminosity" << std::endl;
+        std::exit(EXIT_FAILURE);
       }
 
       // If reweighting should be performed, check first if the current dataset is the SM (which schould always be the one that is reweighted)
@@ -114,16 +125,16 @@ namespace Rivet {
               _reweightingInputPairs[key] = value;
             }
           } 
-          // else if (_variableName == "3D_EFT_14TeV") {
-          //   string key;
-          //   double value;
-          //   double valueErr;
-          //   double relativeErr;
-          //   while (_inputFile >> key >> value >> valueErr >> relativeErr ) {
-          //     _3DreweightingInput14TeV[key] = {value, valueErr, relativeErr};
-          //     _reweightingInputPairs[key] = value;
-          //   }
-          // } 
+          else if (_variableName == "3D_EFT_14TeV_perHist") {
+            string key;
+            double value;
+            double valueErr;
+            double relativeErr;
+            while (_inputFile >> key >> value >> valueErr >> relativeErr ) {
+              _3DreweightingInput14TeV[key] = {value, valueErr, relativeErr};
+              _reweightingInputPairs[key] = value;
+            }
+          } 
           else {
             double i;
             doubles _inputValues;
@@ -143,6 +154,14 @@ namespace Rivet {
       // The basic final-state projection:
       // all final-state particles
       /// @todo include overall eta acceptance? (Cuts::abseta < 4.9)
+      // Cut fs_cut = Cuts::NOCUT; // muon + electron cuts. @todo might split them up?
+      if (_analysisCuts) {
+        fs_cut = (Cuts::abspid == PID::ELECTRON && Cuts::pT > 7*GeV && ( Cuts::absetaIn(0., 1.37) || Cuts::absetaIn(1.52, 2.47) ) ) || 
+                 (Cuts::abspid == PID::MUON && Cuts::pT > 7*GeV && Cuts::abseta < 2.7 );
+        jet_cut = (Cuts::pT > 20*GeV && Cuts::abseta < 2.5) || 
+                  (Cuts::pT > 30*GeV && Cuts::absetaIn(2.5, 4.5));
+        tau_cut = (Cuts::pT > 20*GeV && ( Cuts::absetaIn(0., 1.37) || Cuts::absetaIn(1.52, 2.5) ));
+      }
       const FinalState fs;
 
       // The final-state particles declared above are clustered using FastJet with
@@ -150,7 +169,8 @@ namespace Rivet {
       // muons and neutrinos are included or excluded based on the respective Analysis Options INVISIBLES and MUONS
       /// @todo ALL or DECAY?
       const double jet_radius = 0.4;  // standard is 0.4
-      FastJets jetfs(fs, JetAlg::ANTIKT, jet_radius, _includeMuonsInJets ? JetMuons::ALL : JetMuons::NONE, _includeInvisibles ? JetInvisibles::ALL : JetInvisibles::NONE);  
+      /// @todo might use JetInvisibles::DECAY instead of JetInvisibles::NONE if _analysisCuts 
+      FastJets jetfs(fs, JetAlg::ANTIKT, jet_radius, _includeMuonsInJets ? ( _analysisCuts ? JetMuons::DECAY : JetMuons::ALL) : JetMuons::NONE, _includeInvisibles ? JetInvisibles::ALL : JetInvisibles::NONE);  
       declare(jetfs, "jets");
 
       // _outputCSV << "Neutrinos: " << getOption("INVISIBLES") << ", Muons: " << getOption("MUONS") << ", TrueBH: " << getOption("TRUEBH") << ", R = " << jet_radius << std::endl;
@@ -186,8 +206,15 @@ namespace Rivet {
       book(_cutflows, cfheaders, {cfnames_Taus, cfnames_Bjets});  // _trueHFromBjet ? cfnames_Bjets_trueH : cfnames_Bjets
 
       // Book histograms
-      book(_h["m_tautau"],         "m_tautau",  60,  _includeInvisibles ? 115. : 0., _includeInvisibles ? 135. : 250);
-      book(_h["m_bb"],                 "m_bb",  60,   _trueHFromBjet ? 115. : 0., _trueHFromBjet ? 135. : 250);
+      if (_includeInvisibles) {
+        book(_h["m_tautau"],         "m_tautau",  {122.5, 123.5, 124.5, 125.5, 126.5, 127.5});
+        book(_h["m_bb"],                 "m_bb",  {122.5, 123.5, 124.5, 125.5, 126.5, 127.5});
+      } else {
+        book(_h["m_tautau"],         "m_tautau",  40,  0., 250.);
+        book(_h["m_bb"],                 "m_bb",  40,  0., 250.);
+      }
+      // std::cerr << "bins: " << makeBinsExp(1., 1400., 20, 0.5);
+      // std::exit(EXIT_FAILURE);
       book(_h["m_HH_normal"],   "m_HH_normal",  60,   0., 1200.);
       // (This was the latest from my own studies)
       // book(_h["m_HH"],                 "m_HH",  {0., 240., 260., 290., 330., 360.0, 380.0, 400.0, 420., 440., 460., 480., 500., 530., 560., 600., 650., 710., 770., 850., 920., 970., 1060., 1150., 1250., 1350., 1450., 1575., 1700.});
@@ -196,8 +223,8 @@ namespace Rivet {
       // (This was the latest from my own studies) 
       // book(_h["pT_HH"],               "pT_HH",  {0.0, 3., 6., 9., 12., 15., 18., 21., 24., 27., 30.0, 35., 40.0, 50.0, 60.0, 70.0, 87.0, 110.0, 140.0, 170.0, 230.0, 300.0, 400.0, 500.0, 650.0});  // , 600.0,.. , 700.0, 800.0, 900.0, 1000.});
       book(_h["pT_HH"],               "pT_HH",  {0., 20., 40., 70., 100., 140., 200., 290., 2500.});
-      const doubles bins_3DmHH = {250., 270., 290., 310., 330., 350., 370., 390., 410., 430., 450., 490., 530., 570., 610., 650., 700., 750., 800., 850., 900., 1000., 1200., 1600., 6000.};
-      const doubles bins_3DpT = {0., 20., 40., 70., 100., 140., 200., 290., 4000.};
+      const doubles bins_3DmHH = {250., 270., 290., 310., 330., 350., 370., 390., 410., 430., 450., 490., 530., 570., 610., 650., 700., 750., 800., 850., 900., 1000., 1200., 1400., 8000.};
+      const doubles bins_3DpT = {0., 20., 40., 70., 100., 140., 200., 290., 420., 4000.};  // added the new binedge at 420.,
       const doubles bins_3Dcos = {0., 0.25, 0.5, 0.75, 1.0};
       book(_h["m_HH_3Dbinning"],                     "m_HH_3Dbinning",  bins_3DmHH);
       book(_h["pT_HH_3Dbinning"],                   "pT_HH_3Dbinning",  bins_3DpT );
@@ -213,20 +240,47 @@ namespace Rivet {
       // book(_w2["m_HH__pT_HH__3"],    "m_HH__pT_HH__3", bins_3DmHH, bins_3DpT);
       // book(_w2["m_HH__pT_HH__4"],    "m_HH__pT_HH__4", bins_3DmHH, bins_3DpT);
       book(_h["cos_theta_star"],   "cos_theta_star",  {0., 0.25, 0.5, 0.75, 1.0});
-      book(_h["pT_H_lead"],       "pT_H_lead",  60,   0., 500.);
-      book(_h["pT_H_sublead"], "pT_H_sublead",  60,   0., 500.);
+
+      if (_R2) {
+        book(_h["pT_H_lead"],       "pT_H_lead",  60,   0., 500.);
+        book(_h["pT_H_sublead"], "pT_H_sublead",  60,   0., 500.);
+        book(_h["dR_bb"],                "dR_bb",  30,   0., 6.);
+        book(_h["dR_tautau"],        "dR_tautau",  30,   0., 6.);
+        book(_h["HT_Jets"],            "HT_Jets",  60,   0., 2000.);
+        book(_h["MET"],                    "MET",  60,   0., 500.);
+        book(_h["pT_Jet_lead"],       "pT_Jet_lead",  60,   0., 500.);
+        book(_h["pT_Jet_sublead"], "pT_Jet_sublead",  60,   0., 500.);
+        book(_h["eta_HH"],              "eta_HH",  60,  -8., 8.);
+      } else {
+        std::cout <<       "pT_H_lead bins: " << makeBinsExp(1., 1000., 20, 0.6) << " exponent: 0.6" << std::endl;
+        book(_h["pT_H_lead"],       "pT_H_lead", makeBinsExp(1., 1000., 20, 0.6));
+
+        std::cout <<    "pT_H_sublead bins: " << makeBinsExp(1.,  700., 20, 0.5) << " exponent: 0.5" << std::endl;
+        book(_h["pT_H_sublead"], "pT_H_sublead", makeBinsExp(1.,  700., 20, 0.5));
+        
+        book(_h["dR_bb"],                "dR_bb",  20,   0., 4.);
+        book(_h["dR_tautau"],        "dR_tautau",  20,   0., 4.);
+        
+        std::cout <<         "HT_Jets bins: " << makeBinsExp(1., 4000., 15, 0.5) << " exponent: 0.5" << std::endl;
+        book(_h["HT_Jets"],          "HT_Jets",  makeBinsExp(1., 4000., 15, 0.5));
+        
+        std::cout <<             "MET bins: " << makeBinsExp(1.,  800., 10, 0.5) << " exponent: 0.5" << std::endl;
+        book(_h["MET"],                  "MET",  makeBinsExp(1.,  800., 10, 0.5));
+        
+        std::cout <<     "pT_Jet_lead bins: " << makeBinsExp(1., 2000., 20, 0.5) << " exponent: 0.5" << std::endl;
+        book(_h["pT_Jet_lead"],   "pT_Jet_lead", makeBinsExp(1., 2000., 20, 0.5));
+        
+        std::cout <<      "pT_Jet_sublead bins: " << makeBinsExp(1., 1000., 20, 0.5) << " exponent: 0.5" << std::endl;
+        book(_h["pT_Jet_sublead"], "pT_Jet_sublead", makeBinsExp(1., 1000., 20, 0.5));
+        
+        book(_h["eta_HH"],              "eta_HH",  40,  -6.5, 6.5);
+      }
+
       book(_h["n_Jet_normal"], "n_Jet_normal",  26, -0.5, 25.5);
       book(_h["n_Jet"],               "n_Jet",   9,  1.5, 10.5);
       book(_h["dR_HH"],                "dR_HH",  30,   0., 6.);
-      book(_h["dR_bb"],                "dR_bb",  30,   0., 6.);
-      book(_h["dR_tautau"],        "dR_tautau",  30,   0., 6.);
       book(_h["dR_b1tau1"],        "dR_b1tau1",  30,   0., 6.);
       book(_h["dR_b2tau2"],        "dR_b2tau2",  30,   0., 6.);
-      book(_h["HT_Jets"],            "HT_Jets",  60,   0., 2000.);
-      book(_h["MET"],                    "MET",  60,   0., 500.);
-      book(_h["pT_Jet_lead"],       "pT_Jet_lead",  60,   0., 500.);
-      book(_h["pT_Jet_sublead"], "pT_Jet_sublead",  60,   0., 500.);
-      book(_h["eta_HH"],              "eta_HH",  60,  -8., 8.);
       book(_w["weights1D"],         "weights1D", {-40000.,-4.,-2.,-1.,0.,1.,2.,3.,4.,6.,10.,40.,100.,500.,2000.,10000.,40000.});
 
       // Book correlation histogram
@@ -260,14 +314,14 @@ namespace Rivet {
       _cutflows->groupfillinit();
       
       // Retreive MET
-      const double MET = apply<MissingMomentum>(event, "MET").missingPt();
+      const double MET = apply<MissingMomentum>(event, "MET").missingEt();
       
       // Retrieve clustered jets, sorted by pT
       /// @note could already include minimum pT cut here
-      Jets jets = apply<FastJets>(event, "jets").jetsByPt();
+      Jets jets = apply<FastJets>(event, "jets").jetsByPt(jet_cut);
       
       // Retrieve taus, sorted by pT
-      Particles taus = apply<TauFinder>(event, "Taus").particlesByPt();
+      Particles taus = apply<TauFinder>(event, "Taus").particlesByPt(tau_cut);
 
       
       /// @todo why does the following always return false?
@@ -297,12 +351,13 @@ namespace Rivet {
       // Calculate the momentum and dress visible or invisible taus based on the Analysis Option INVISIBLES
       for (Particle& tau : taus) {
         FourMomentum correct_tau_momentum;
-        // Sum up the momentum of all descendants
+        // Throw a warning if the Tau has no descending partilces. I've never seen this happen, but the code is more robust like this.
         if(tau.children().empty()) {
           correct_tau_momentum += tau.momentum();
           std::cerr << YELLOW "Warning: " RESET "No child descending from the tau lepton. Its momentum was added directly. event nr.:" << _tmpEventCount << std::endl;
         } 
         else {
+          // Sum up the momentum of all descendants
           correct_tau_momentum += totalDescendantsMomentum(tau, _includeInvisibles);
         }
         // Add the momentum of all radiated photons
@@ -617,7 +672,7 @@ namespace Rivet {
       normalize(_c, 1);
       normalize(_w, dbl(*_eventCount)/sumOfWeights()*(_eventCount->numEntries()));
       // normalize(_w3, dbl(*_eventCount)/sumOfWeights()*(_eventCount->numEntries()));
-      std::cerr << YELLOW "Event count: " RESET << dbl(*_eventCount)/sumOfWeights()*(_eventCount->numEntries()) << std::endl;
+      std::cout << YELLOW "Event count: " RESET << dbl(*_eventCount)/sumOfWeights()*(_eventCount->numEntries()) << std::endl;
 
       if (_nominalWeight) {  // true
         // const doubles bins_3DmHH = {250., 270., 290., 310., 330., 350., 370., 390., 410., 430., 450., 490., 530., 570., 610., 650., 700., 750., 800., 850., 900., 1000., 1200., 2500.};
@@ -665,7 +720,7 @@ namespace Rivet {
         if (_reweighting && !_3DreweightingInput14TeV.empty()) {
           for ( auto bin : _r["_3D__m_HH__pT_HH__cos_theta_star"]->bins()) {
 
-            string _key = make_string( {bin.xMid(), bin.yMid(), bin.zMid()}, "__");
+            string _key = makeString( {bin.xMid(), bin.yMid(), bin.zMid()}, "__");
 
             if (_3DreweightingInput14TeV.count(_key) == 1) {  // Use this to be sure that no new elements are inserted into the map.
               double _weight = _3DreweightingInput14TeV[_key][0];  // 0th position is weight
@@ -692,9 +747,7 @@ namespace Rivet {
             *_profile = *_it_sl_pr2_wrerr;
             ++_it_sl_pr2_wrerr;
           }
-          
         }
-
       }
 
       /// @note Pearson correlation can only be computed with the full run information, 
@@ -723,9 +776,6 @@ namespace Rivet {
         if (_outputCSV.is_open()) _outputCSV.close();
       }
 
-      // scale(_h, 1./sumOfWeights());
-      // normalize(_h, 1.);
-
       // Generate estimates that contain the overflow bins:
       /// @note By taking the ->path() from _h, the original histogram is replaced with the Estimate one and _e stays empty:
       /// *_e["e_m_HH"] = _h["m_HH"]->mkEstimate(_h["m_HH"]->path(), "stats", true, 1.0);
@@ -738,6 +788,8 @@ namespace Rivet {
       for (const auto& [_histo_name, _histo] : _h) {
         const double _width_of_last_bin = _histo.binning().widths<0>().back();
         *_e["e_"s+_histo_name] = _histo->mkEstimate(_e["e_"s+_histo_name]->path(), "stats", true, _width_of_last_bin);
+        /// might want to rescale the underflow bin of all regular histograms to the width of the first instead of last bin:
+        // _e["e_"s+_histo_name]->bin( _e["e_"s+_histo_name]->binning().overflowBins()[0] ).scale( _width_of_first_bin/_width_of_last_bin );
       }
 
       // create 2D slices out of the 3D weights histogram
@@ -1114,7 +1166,7 @@ namespace Rivet {
       return result;
     }
 
-    string make_string(const doubles& input, const std::string& delimiter) {
+    string makeString(const doubles& input, const std::string& delimiter) {
       std::ostringstream oss;
       oss << std::fixed << std::setprecision(3);  // fixed format, always 3 digits
   
@@ -1126,6 +1178,23 @@ namespace Rivet {
       }
   
       return oss.str();
+    }
+
+    doubles makeBinsExp(const double& _start, const double& _stop, const size_t& _n_steps, const double& exponent) {
+      if (_start <= 0) {
+        std::cerr << YELLOW "Warning: " RESET "you should not use values <= 0 as starting point in the makeBinsExp() method" << std::endl;
+        return makeBinsExp((_start + 1.), _stop, _n_steps, exponent);
+      } else {
+        const function<double(double)> _func    = [exponent](double x) { return pow(x, exponent);   }; 
+        const function<double(double)> _invfunc = [exponent](double x) { return pow(x, 1/exponent); };
+        doubles _bins = fnspace(_n_steps, _start, _stop, _func, _invfunc);
+        for ( auto _it = _bins.begin(); _it != _bins.end(); ++_it ) {
+          long int _valby10 = round( (*_it / 10.) );
+          // std::cerr << round(*_it) << " < rounded, long int rounded / 10 >" << _valby10 << std::endl;
+          *_it = _valby10 * 10.;
+        }
+        return _bins;
+      }
     }
 
     double pearsonCorrelation(const doubles& x, const doubles& y) {
@@ -1222,6 +1291,11 @@ namespace Rivet {
     // Analysis Option IDNR: get the analyzed datasets identification number. 
     //                       Required for the output file naming: expect either "123456" or "123456_test"
     std::string _dataIdNr;
+
+    // Declare some Cut objets
+    Cut fs_cut = Cuts::NOCUT;
+    Cut jet_cut = Cuts::NOCUT;
+    Cut tau_cut = Cuts::NOCUT;
     /// @}
 
   };

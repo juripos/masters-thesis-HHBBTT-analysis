@@ -3,7 +3,7 @@
 ### Inputs: #################################
 # -n:  forces a user defined number of events to be processed for each file
 # -a:  can be used to provide the Analysis Options in a string like "TTTF" for TRUE TRUE TRUE FALSE
-# $1:  Reference numbers that should be executed (e.g. 123456 to execute all.)
+# $1:  Reference numbers that should be executed (e.g. 123456[78] to execute all.)
 #############################################
 
 ### Numbers correspond to: ##################
@@ -13,6 +13,8 @@
 # "000047"   #4
 # "000048"   #5
 # "000049"   #6
+# "000091"   #7
+# "000093"   #8
 #############################################
 
 ### Inputs handling: #######################################################################
@@ -122,7 +124,7 @@ fi
 
 # Remove old files if they exist
 if compgen -G "$OUTDIR/$PATTERN" > /dev/null; then
-    ls $OUTDIR/$PATTERN
+    ls -v $OUTDIR/$PATTERN
     read -p "Found old output files (see above), remove them? (y/n): " -n 1 -r
     echo ""
     if [[ $REPLY =~ ^[Yy]$ ]]; then
