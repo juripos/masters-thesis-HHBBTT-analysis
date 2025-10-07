@@ -98,7 +98,7 @@ for (( i=0; i<${#input1}; i++ )); do
     char="${input1:$i:1}"
     id="identifier"$char
     if [ "$char" = "0" ]; then
-        FILES+=("MyOutput_HHBBTT_${!id}_TTT.yoda.gz")
+        FILES+=("MyOutput_HHBBTT_MCGen_14TeV_reduced_${!id%%_*}_${a:-TTTF}.yoda.gz")
         TITLES+=("SM")
     else
         FILES+=("MyOutput_HHBBTT_MCGen_14TeV_reduced_${!id%%_*}_${a:-TTTF}.yoda.gz")
@@ -123,7 +123,7 @@ else
     done
 
     # Run the command
-    rivet-mkhtml -o "rivet_plots" ${ARGS[@]}
+    rivet-mkhtml -o "rivet_plots" "${ARGS[@]}"
 fi
 
 # copy the default plot file back in place
