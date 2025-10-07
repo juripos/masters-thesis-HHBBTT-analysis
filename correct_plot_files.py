@@ -126,7 +126,10 @@ for histo_name in histo_names:
             block_annotation = match_annotation.group(0)
 
             # Ersetelle den neuen Baustein
-            new_block_annotation = block_annotation + "\\n$\\chi^2/\\mathrm{ndf} = " + "{:.2f}$".format(chi2_red)
+            if not np.isnan(chi2_red):
+                new_block_annotation = block_annotation + "\\n$\\chi^2/\\mathrm{ndf} = " + "{:.2f}$".format(chi2_red)
+            else:
+                new_block_annotation = block_annotation + "\\n$\\chi^2 = " + "{:.2f}$".format(my_chi2(*values_and_errors[:4],False))
 
             for block in blocks_chi2:
                 text = text.replace(block, "")  # remove the old and broken chi2 labels
@@ -168,7 +171,12 @@ for histo_name in histo_names:
         text = text.replace("xMajorTickMarks = [-40000.0, 0.0, 40000.0]", "xMajorTickMarks = " + str(xedges_new))
         text = text.replace("xCustomTickLabels = ['alibi1', 'label2', 'label3']", "xCustomTickLabels = " + str(xedges_old))
 
-        
+    # Correct the title placement for some plots. Was not needed for 13TeV!
+    if (histo_name in ["e_m_tautau", "e_m_bb", "e_dR_HH", "e_dR_b1tau1", "e_cos_theta_star_3Dbinning", "e_cos_theta_star"]) and True :
+        print("Correcting Title placement. Should only be applied for 14 TeV plots.                    ")
+        text = text.replace("ax.set_title(ax_title, loc='left')", "ax.set_title(ax_title, loc='left').set_position((0.07, 0))")
+
+    
     # Überschreibe die Originaldatei mit dem modifizierten Text
     with open(dateiname__data, "w") as f_out:
         f_out.write(text__data)
