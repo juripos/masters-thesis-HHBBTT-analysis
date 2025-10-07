@@ -50,8 +50,8 @@ namespace Rivet {
       }
       
       // Logic check
-      if (_analysisCuts && _includeInvisibles) {
-        std::cerr << YELLOW "Error: " RESET "You tried to include invisibles while using the analysis cuts." << std::endl;
+      if ((_analysisCuts && _includeInvisibles) || (_analysisCuts && _trueHFromBjet)) {
+        std::cerr << YELLOW "Error: " RESET "You tried to include invisibles or true Higgses from b-jets while using the analysis cuts." << std::endl;
         std::cerr << YELLOW "       " RESET "I don't think this makes sense. Exiting.." << std::endl;
         std::exit(EXIT_FAILURE);
       }
@@ -150,18 +150,17 @@ namespace Rivet {
 
 
       // Initialise and register projections
-
+      if (_analysisCuts) {
+        el_cut = ( Cuts::pT > 7*GeV && ( Cuts::absetaIn(0., 1.37) || Cuts::absetaIn(1.52, 2.47) ) );
+        mu_cut = ( Cuts::pT > 7*GeV && Cuts::abseta < 2.7 );
+        jet_cut = (Cuts::pT > 20*GeV && Cuts::abseta < 2.5) || 
+        (Cuts::pT > 30*GeV && Cuts::absetaIn(2.5, 4.5));
+        tau_cut = (Cuts::pT > 20*GeV && ( Cuts::absetaIn(0., 1.37) || Cuts::absetaIn(1.52, 2.5) ));
+      }
+      
       // The basic final-state projection:
       // all final-state particles
       /// @todo include overall eta acceptance? (Cuts::abseta < 4.9)
-      // Cut fs_cut = Cuts::NOCUT; // muon + electron cuts. @todo might split them up?
-      if (_analysisCuts) {
-        fs_cut = (Cuts::abspid == PID::ELECTRON && Cuts::pT > 7*GeV && ( Cuts::absetaIn(0., 1.37) || Cuts::absetaIn(1.52, 2.47) ) ) || 
-                 (Cuts::abspid == PID::MUON && Cuts::pT > 7*GeV && Cuts::abseta < 2.7 );
-        jet_cut = (Cuts::pT > 20*GeV && Cuts::abseta < 2.5) || 
-                  (Cuts::pT > 30*GeV && Cuts::absetaIn(2.5, 4.5));
-        tau_cut = (Cuts::pT > 20*GeV && ( Cuts::absetaIn(0., 1.37) || Cuts::absetaIn(1.52, 2.5) ));
-      }
       const FinalState fs;
 
       // The final-state particles declared above are clustered using FastJet with
@@ -173,14 +172,22 @@ namespace Rivet {
       FastJets jetfs(fs, JetAlg::ANTIKT, jet_radius, _includeMuonsInJets ? ( _analysisCuts ? JetMuons::DECAY : JetMuons::ALL) : JetMuons::NONE, _includeInvisibles ? JetInvisibles::ALL : JetInvisibles::NONE);  
       declare(jetfs, "jets");
 
-      // _outputCSV << "Neutrinos: " << getOption("INVISIBLES") << ", Muons: " << getOption("MUONS") << ", TrueBH: " << getOption("TRUEBH") << ", R = " << jet_radius << std::endl;
-
       // The taus are not part of the final state, but Rivet can find them automatically
       // The taus are not dressed with photons in this step.
       // Instead this is done later using the truth level information.
       /// @todo include overall eta acceptance? (Cuts::abseta < 4.9)
       TauFinder taus(TauDecay::ANY);
       declare(taus, "Taus");
+
+      // Find electrons and muons. Important when applying analysis cuts
+      PromptFinalState bare_els(Cuts::abspid == PID::ELECTRON);
+      PromptFinalState bare_mus(Cuts::abspid == PID::MUON);
+      PromptFinalState photons(Cuts::abspid == PID::PHOTON);
+      const double photon_radius = 0.1;
+      LeptonFinder dressed_els(bare_els, photons, photon_radius);
+      LeptonFinder dressed_mus(bare_mus, photons, photon_radius);
+      declare(dressed_els, "dressed_electrons");
+      declare(dressed_mus, "dressed_muons");
 
       /// @todo MET could be used later
       // Missing momentum
@@ -317,36 +324,26 @@ namespace Rivet {
       const double MET = apply<MissingMomentum>(event, "MET").missingEt();
       
       // Retrieve clustered jets, sorted by pT
-      /// @note could already include minimum pT cut here
       Jets jets = apply<FastJets>(event, "jets").jetsByPt(jet_cut);
       
+
       // Retrieve taus, sorted by pT
-      Particles taus = apply<TauFinder>(event, "Taus").particlesByPt(tau_cut);
-
-      
-      /// @todo why does the following always return false?
-      // if (_cutflows->groupfillnext((taus.size()>0 && jets.size()>0))) vetoEvent;  // "Taus and Jets",
-      // I'm a bit unsure about the
-      // logic of the if statement
-      // here, but it seems to be
-      // correct.. (see EXAMPLE_CUTFLOW.cc)
-      // Use this instead:
-      _cutflows->groupfillnext((taus.size()>0 && jets.size()>0));  // "Taus and Jets",
-      if ( !(taus.size()>0 && jets.size()>0) ) {
-        std::cerr << YELLOW "Warning: " RESET "somethinng vetoed 0 in event nr.: " << _tmpEventCount << std::endl;
-        vetoEvent;
-      };
-
+      Particles taus = apply<TauFinder>(event, "Taus").particlesByPt();
       
       // Filter for the correct taus that are descending from a Higgs Boson
-      Particles taus_filtered;
-      for (const Particle& tau : taus) {
-        if (hasHiggsParent(tau)) {
-          taus_filtered.push_back(tau);
-        }
+      if (!_analysisCuts) {
+        // Particles taus_filtered;
+        // for (const Particle& tau : taus) {
+        //   if (hasHiggsParent(tau)) {
+        //     taus_filtered.push_back(tau);
+        //   }
+        // }
+        // // Replace taus with taus_filtered
+        // taus = taus_filtered;
+
+        // discovered the inplace-select method
+        iselect(taus, hasHiggsParent);
       }
-      // Replace taus with taus_filtered
-      taus = taus_filtered;
       
       // Calculate the momentum and dress visible or invisible taus based on the Analysis Option INVISIBLES
       for (Particle& tau : taus) {
@@ -364,7 +361,39 @@ namespace Rivet {
         correct_tau_momentum += totalRadiatedPhotonMomentum(tau);
         tau.setMomentum(correct_tau_momentum);
       }
+      iselect(taus, tau_cut);
       _cutflows->fillnext("Taus",taus.size()>1);  // "Higgs as parent"
+
+
+      // Retrive electrons
+      Particles electrons = apply<LeptonFinder>(event, "dressed_electrons").particlesByPt(el_cut);
+      // Retrive muons
+      Particles muons = apply<LeptonFinder>(event, "dressed_muons").particlesByPt(mu_cut);
+
+      // Apply cut logic bullit points 1. - 8. from legacy analysis
+      if (_analysisCuts) {
+        // idiscardIfAnyDeltaRLess ist für Jets gedacht, ich nehme also an dass es DeltaR_y verwendet, wie für üblich für massive Jets
+        // 2.
+        idiscardIfAnyDeltaRLess(taus, electrons, 0.2);
+        idiscardIfAnyDeltaRLess(taus, muons, 0.2);
+        
+        // 4.
+        idiscardIfAnyDeltaRLess(jets, electrons, 0.2);
+        
+        // 5.
+        idiscardIfAnyDeltaRLess(electrons, jets, 0.4);
+        
+        // 6.
+        idiscard(jets, containsLessThanThreeParticles);
+        
+        // 7.
+        idiscardIfAnyDeltaRLess(muons, jets, 0.4);
+        
+        // 8.
+        idiscardIfAnyDeltaRLess(jets, taus, 0.2);
+        
+        // 9.: futher down
+      }
 
       
       // Find bjets:
@@ -373,6 +402,13 @@ namespace Rivet {
       Jets bjets = select(jets, hasBTag());
       _cutflows->fillnext("Bjets");  // , bjets.size()>1  // "Bjets"
       Jets no_bjets = select(jets, !hasBTag());
+      
+      // Apply cut logic bullit point 9. from legacy analysis
+      if (_analysisCuts) {
+        // 9.
+        // idiscardIfAnyDeltaRLess(antitau, bjets, 0.2);
+        // deltaRLess(taus[0], bjets[0], 0.2);
+      }
       
       // Retreive the true Higgs from the bjets based on the Analysis Option TRUEBH
       // And discard all events with too little bjets or #taus != 2 or where retreiving the true Higgs failed
@@ -402,32 +438,18 @@ namespace Rivet {
       }
       
       
-      // Apply basic cuts on taus and bjets:
-      /// @todo Double check the cuts w.r.t. to the paper JHEP07(2023)040. Make it an Analysis Option
+      // Make sure enouth particles are present
       if (_trueHFromBjet) {
-        // if (_analysisCuts && (higgs_from_bjets.pT() > 20*GeV && higgs_from_bjets.abseta() < 2.5) || (higgs_from_bjets.pT() > 30*GeV && higgs_from_bjets.abseta() > 2.5 && higgs_from_bjets.abseta() < 4.5)) {
-        //   vetoEvent;
-        // }
-        if (!_cutflows->fillnext("Taus",(taus.size() == 2))) {
-          std::cerr << YELLOW "WARNING:" RESET " an event is vetoed because of the Taus cutflow. Event: " << _tmpEventCount << ", Sample: " << _dataIdNr << std::endl;
+        if ( !(taus.size() == 2) ) {
+          std::cerr << YELLOW "WARNING:" RESET " Event vetoed (TRUEBH): too little taus or b-jets. Event: " << _tmpEventCount << ", Sample: " << _dataIdNr << std::endl;
           vetoEvent;
-        };  // "bb$\\tau\\tau$"
-        if (!_cutflows->fillnext("Bjets",(taus.size() == 2))) {
-          std::cerr << YELLOW "WARNING:" RESET " an event is vetoed because of the Bjets cutflow. Event: " << _tmpEventCount << ", Sample: " << _dataIdNr << std::endl;
-          vetoEvent;
-        };  // "bb$\\tau\\tau$"
+        }
       } else {
-        if (!_cutflows->groupfillnext((taus.size() == 2) && (bjets.size() >= 2))) {
-          std::cerr << YELLOW "WARNING:" RESET " groupfillnext has been vetoed. Event: " << _tmpEventCount << ", Sample: " << _dataIdNr << std::endl;
+        if (!(taus.size() >= 2) && (bjets.size() >= 2)) {
+          std::cerr << YELLOW "WARNING:" RESET " Event vetoed: too little taus or b-jets. Event: " << _tmpEventCount << ", Sample: " << _dataIdNr << std::endl;
           vetoEvent;
-        };  // "bb$\\tau\\tau$"
+        }
       }
-      // if (_analysisCuts) {
-      //   bjets = select(bjets, (Cuts::pT > 20*GeV && Cuts::abseta < 2.5) || (Cuts::pT > 30*GeV && Cuts::abseta > 2.5 && Cuts::abseta < 4.5));
-      //   taus = select(taus, Cuts::pT > 20*GeV && Cuts::abseta < 2.5 && !(Cuts::abseta > 1.37 && Cuts::abseta < 1.52));
-      // }
-      _cutflows->fillnext("Taus", taus.size()>1);  // "Basic cuts (JHEP07(2023)040)"
-      _cutflows->fillnext("Bjets");  // , bjets.size()>1  // "Basic cuts (JHEP07(2023)040)"
 
       
       // Single tau momenta, sorted by pT
@@ -883,10 +905,10 @@ namespace Rivet {
       return best_mass;
     }
 
-    bool hasHiggsParent(const Particle& particle, bool isNotTau = false) {
-      bool outcome = false;
+    Cut hasHiggsParent(const Particle& particle, bool isNotTau = false) {
+      Cut outcome = Cuts:: false;
       for (const Particle& parent : particle.parents()) {
-        if (parent.pid() == PID::HIGGS) { // @todo wieso steht hier nur .pid() und nicht .abspid()?
+        if (parent.pid() == PID::HIGGS) {
           return true;
         } else if (parent.abspid() == PID::TAU) {
           outcome = hasHiggsParent(parent, isNotTau);
@@ -968,6 +990,13 @@ namespace Rivet {
         }
       }
       return photon_mom;
+    }
+
+    bool containsLessThanThreeParticles(const Jets& _jets) {
+      for (const Jet& _jet : _jets) {
+        if (_jet.particles().size() < 3) return true;
+        else return false;
+      }
     }
 
     double getReweightingConst(const std::string& _variableName, const double& _variableValue, const doubles& _inputValues) {
@@ -1293,7 +1322,8 @@ namespace Rivet {
     std::string _dataIdNr;
 
     // Declare some Cut objets
-    Cut fs_cut = Cuts::NOCUT;
+    Cut el_cut =  Cuts::NOCUT;
+    Cut mu_cut =  Cuts::NOCUT;
     Cut jet_cut = Cuts::NOCUT;
     Cut tau_cut = Cuts::NOCUT;
     /// @}
