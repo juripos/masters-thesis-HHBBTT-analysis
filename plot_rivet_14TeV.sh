@@ -119,8 +119,8 @@ else
     done
 
     # Run the command
-    rivet-mkhtml -o "rivet_plots" ${ARGS[@]}"
-fi"
+    rivet-mkhtml -o "rivet_plots" "${ARGS[@]}"
+fi
 
 # copy the default plot file back in place
 # mv MY_HHBBTT_ANALYSIS.plot.bak MY_HHBBTT_ANALYSIS.plot

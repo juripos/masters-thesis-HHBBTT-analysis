@@ -24,7 +24,7 @@ if [[ $REPLY =~ ^[Yy]$ ]]; then
     # Continue with the rest of your script
 else
     echo "Aborting..."
-    exit 1
+    exit 0
 fi
 
 ### Inputs handling: #######################################################################
