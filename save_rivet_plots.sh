@@ -1,25 +1,10 @@
 #!/bin/bash
 
 #############################################################
-# procedure: y
-# check if exactly one argument is provided (which will be the discription of the new plots) y
-# copy the folder from rivet_plots to rivet_plots_saved y
-# rename it y
-# save that new name y
-# go to index html in old folder and copy line 49 bis 54 from index.html to tmp_fragment.html y
-# store these lines and modify them: y
-# insert \n in the beginning and at the end y
-# remove <footer>\n y
-# remove </footer>\n y
-# infront of </pre></p> insert: "\n space space $1 \n" y
-# replace all MY_HHBBTT_ANALYSIS with the new folder name y
-# insert the new lines in front the 7th last line y
-# (or maby 6th last, its in any case tested to be in the right place) y
-#############################################################
-
-#############################################################
 # input:      -d: destination folder name (for inside the rivet_plots_latex folder). Usefull for updating plots in the tex document
 #                 disclaimer: this option requires an argument, but also acts as switch meaning the plots are then ONLY stored to the latex folder. 
+#             -u: update: takes a string of (several space separated) histo names, that should be updated in an EXISTING folder inside the latex folder.
+#                 e.g.: "e_HT_Jets e_m_HH e_dR_b2tau2"
 #             $1: "Description of the new plots.\n  This part will apear in a new line."
 #             $2: "Title that appears as link to the plot pages"
 #
@@ -32,12 +17,18 @@
 PositionCount=0
 # unsetting all option arguments, for being able to use default values instead
 unset d
-while getopts ":d:" opt; do
+unset u
+while getopts ":d:u:" opt; do
     case $opt in
         # 'd:' in the string above tells that d takes an option argument
         d)
             echo "-d was triggered, Parameter: $OPTARG" >&2
-            d=$OPTARG
+            d="$OPTARG"
+            ((++PositionCount))  # needs to be increased by 1 for the argument
+            ;;
+        u)
+            echo "-u was triggered, Parameter: $OPTARG" >&2
+            u="$OPTARG"
             ((++PositionCount))  # needs to be increased by 1 for the argument
             ;;
         # examples for options without an argument (flag / switch)
@@ -59,7 +50,7 @@ while getopts ":d:" opt; do
     esac
 
     # checks if the argument is valid i.e. not starting with "-"
-    case $OPTARG in
+    case "$OPTARG" in
         -*) echo "Option $opt needs a valid argument, but got $OPTARG"
         exit 1
         ;;
@@ -68,7 +59,7 @@ while getopts ":d:" opt; do
 done
 # shift the positional arguments by the number of options + option arguments
 shift $PositionCount
-echo done processing arguments: d=${d:-none} positional args = $@
+echo done processing arguments: d=${d:-none} u=${u:-none} positional args = $@
 ############################################################################################
 
 # echo number of inuputs $#
@@ -279,10 +270,21 @@ else
             echo Overwriting with new version of plots
             echo
             # Perform the copy
-            rm -rf "$DEST_FOLDER"
-            cp -r "$SRC_FOLDER" "$DEST_FOLDER"
-            echo "cp -r" "$SRC_FOLDER" "$DEST_FOLDER"
-            echo "Copied to $DEST_FOLDER"
+            if [ -n "$u" ]; then
+                for v in $u; do
+                    cp "$SRC_FOLDER/${v}__data.py" "$DEST_FOLDER"
+                    cp "$SRC_FOLDER/${v}.pdf" "$DEST_FOLDER"
+                    cp "$SRC_FOLDER/${v}.png" "$DEST_FOLDER"
+                    cp "$SRC_FOLDER/${v}.py" "$DEST_FOLDER"
+                done
+                echo copied in loop: cp "$SRC_FOLDER/{$u}{,__data}.* $DEST_FOLDER"
+                echo Copied to $DEST_FOLDER
+            else
+                rm -rf "$DEST_FOLDER"
+                cp -r "$SRC_FOLDER" "$DEST_FOLDER"
+                echo "cp -r" "$SRC_FOLDER" "$DEST_FOLDER"
+                echo "Copied to $DEST_FOLDER"
+            fi
 
             NEW_FOLDER_NAME="${DEST_FOLDER##*/}"
             PREDEST=${d%/*}/
@@ -305,6 +307,10 @@ else
             exit 0
         fi
     else
+        if [ -n "$u" ]; then
+            echo "Error: you tried to overwrite specific files ($u) in a non-existing destination $d"
+            exit 1
+        fi
         store_to_dir "$1" "$2" "$d" ""
     fi
 
