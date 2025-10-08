@@ -11,7 +11,7 @@
 
 #define YELLOW "\033[1;33m"
 #define RESET  "\033[0m"
-#define CODE_CHECK std::cout << YELLOW "Code check" RESET "event nr.: " << _tmpEventCount << std::endl
+#define CODE_CHECK std::cerr << YELLOW "Code check" RESET "event nr.: " << _tmpEventCount << std::endl
 
 
 
@@ -196,6 +196,7 @@ namespace Rivet {
       // Book two cutflows, one for the Taus, one for the Bjets.
       const strings cfheaders = {"Taus", "Bjets"};
       // Define the columns for each cutflow.
+      // !!  The Cutflow does not work since implementation of the analysis cuts  !!
       /// @bug There was a problem when adding a new line in the label e.g.
       /// input: "Basic cuts\n(\\texttt{JHEP07(2023)040})"
       /// error: before creating the Histogram.py files
@@ -220,9 +221,7 @@ namespace Rivet {
         book(_h["m_tautau"],         "m_tautau",  40,  0., 250.);
         book(_h["m_bb"],                 "m_bb",  40,  0., 250.);
       }
-      // std::cerr << "bins: " << makeBinsExp(1., 1400., 20, 0.5);
-      // std::exit(EXIT_FAILURE);
-      book(_h["m_HH_normal"],   "m_HH_normal",  60,   0., 1200.);
+
       // (This was the latest from my own studies)
       // book(_h["m_HH"],                 "m_HH",  {0., 240., 260., 290., 330., 360.0, 380.0, 400.0, 420., 440., 460., 480., 500., 530., 560., 600., 650., 710., 770., 850., 920., 970., 1060., 1150., 1250., 1350., 1450., 1575., 1700.});
       book(_h["m_HH"],                 "m_HH",  {250., 270., 290., 310., 330., 350., 370., 390., 410., 430., 450., 490., 530., 570., 610., 650., 700., 750., 800., 850., 900., 1000., 1200., 1400.});
@@ -249,6 +248,8 @@ namespace Rivet {
       book(_h["cos_theta_star"],   "cos_theta_star",  {0., 0.25, 0.5, 0.75, 1.0});
 
       if (_R2) {
+        std::cout <<     "m_HH_normal bins: " << makeBinsExp(100., 1400., 25, 0.1) << " exponent: 0.1" << std::endl;
+        book(_h["m_HH_normal"],   "m_HH_normal", makeBinsExp(100., 1400., 25, 0.1));
         book(_h["pT_H_lead"],       "pT_H_lead",  60,   0., 500.);
         book(_h["pT_H_sublead"], "pT_H_sublead",  60,   0., 500.);
         book(_h["dR_bb"],                "dR_bb",  30,   0., 6.);
@@ -259,8 +260,10 @@ namespace Rivet {
         book(_h["pT_Jet_sublead"], "pT_Jet_sublead",  60,   0., 500.);
         book(_h["eta_HH"],              "eta_HH",  60,  -8., 8.);
       } else {
-        std::cout <<       "pT_H_lead bins: " << makeBinsExp(1., 1000., 20, 0.6) << " exponent: 0.6" << std::endl;
-        book(_h["pT_H_lead"],       "pT_H_lead", makeBinsExp(1., 1000., 20, 0.6));
+        std::cout <<     "m_HH_normal bins: " << makeBinsExp(100., 1400., 25, 0.1) << " exponent: 0.1" << std::endl;
+        book(_h["m_HH_normal"],   "m_HH_normal", makeBinsExp(100., 1400., 25, 0.1));
+        std::cout <<       "pT_H_lead bins: " << makeBinsExp(1., 1000., 25, 0.4) << " exponent: 0.4" << std::endl;
+        book(_h["pT_H_lead"],       "pT_H_lead", makeBinsExp(1., 1000., 25, 0.4));
 
         std::cout <<    "pT_H_sublead bins: " << makeBinsExp(1.,  700., 20, 0.5) << " exponent: 0.5" << std::endl;
         book(_h["pT_H_sublead"], "pT_H_sublead", makeBinsExp(1.,  700., 20, 0.5));
@@ -283,7 +286,7 @@ namespace Rivet {
         book(_h["eta_HH"],              "eta_HH",  40,  -6.5, 6.5);
       }
 
-      book(_h["n_Jet_normal"], "n_Jet_normal",  26, -0.5, 25.5);
+      book(_h["n_Jet_normal"], "n_Jet_normal",  16, -0.5, 15.5);
       book(_h["n_Jet"],               "n_Jet",   9,  1.5, 10.5);
       book(_h["dR_HH"],                "dR_HH",  30,   0., 6.);
       book(_h["dR_b1tau1"],        "dR_b1tau1",  30,   0., 6.);
@@ -343,6 +346,9 @@ namespace Rivet {
 
         // discovered the inplace-select method
         iselect(taus, hasHiggsParent);
+        // hasParentWith
+        // hasAncestorWith
+        // hasParticleParentWith
       }
       
       // Calculate the momentum and dress visible or invisible taus based on the Analysis Option INVISIBLES
@@ -362,7 +368,7 @@ namespace Rivet {
         tau.setMomentum(correct_tau_momentum);
       }
       iselect(taus, tau_cut);
-      _cutflows->fillnext("Taus",taus.size()>1);  // "Higgs as parent"
+      // _cutflows->fillnext("Taus",taus.size()>1);  // "Higgs as parent"
 
 
       // Retrive electrons
@@ -384,7 +390,7 @@ namespace Rivet {
         idiscardIfAnyDeltaRLess(electrons, jets, 0.4);
         
         // 6.
-        idiscard(jets, containsLessThanThreeParticles);
+        idiscard(jets, [](const Jet& _jet){ return _jet.particles().size() < 3; });
         
         // 7.
         idiscardIfAnyDeltaRLess(muons, jets, 0.4);
@@ -400,7 +406,7 @@ namespace Rivet {
       // Select jets ghost-associated to B-hadrons with a certain fiducial selection
       /// @note other analyses often apply cuts here (e.g. Cuts::abseta < 2.5)
       Jets bjets = select(jets, hasBTag());
-      _cutflows->fillnext("Bjets");  // , bjets.size()>1  // "Bjets"
+      // _cutflows->fillnext("Bjets");  // , bjets.size()>1  // "Bjets"
       Jets no_bjets = select(jets, !hasBTag());
       
       // Apply cut logic bullit point 9. from legacy analysis
@@ -445,7 +451,7 @@ namespace Rivet {
           vetoEvent;
         }
       } else {
-        if (!(taus.size() >= 2) && (bjets.size() >= 2)) {
+        if ( ! ((taus.size() >= 2) && (bjets.size() >= 2)) ) {
           std::cerr << YELLOW "WARNING:" RESET " Event vetoed: too little taus or b-jets. Event: " << _tmpEventCount << ", Sample: " << _dataIdNr << std::endl;
           vetoEvent;
         }
@@ -673,12 +679,13 @@ namespace Rivet {
       // erst pt_HH dann m_HH weil per kostruktion die zweite am ende richtig ist
       // gröberes binning
       // sinnvollere ratio pannels, eventuell 2
+
       // 
-      if (!(m_bb<=140*GeV && m_bb>=110*GeV)) {
-        std::cerr << YELLOW "ERROR: " RESET "m_bb is outside the expected range" YELLOW "!!!" RESET " It has a value of " << m_bb << std::endl;
-      }
-      _cutflows->fillnext("Taus",(m_tautau<=140*GeV && m_tautau>=110*GeV));  // "110 GeV <= m_tautau <= 140 GeV"
-      _cutflows->fillnext("Bjets",(m_bb<=140*GeV && m_bb>=110*GeV));  // "110 GeV <= m_bb <= 140 GeV"
+      // if (!(m_bb<=140*GeV && m_bb>=110*GeV)) {
+      //   std::cerr << YELLOW "Warning: " RESET "m_bb is outside the expected range" YELLOW "!!!" RESET " It has a value of " << m_bb << std::endl;
+      // }
+      // _cutflows->fillnext("Taus",(m_tautau<=140*GeV && m_tautau>=110*GeV));  // "110 GeV <= m_tautau <= 140 GeV"
+      // _cutflows->fillnext("Bjets",(m_bb<=140*GeV && m_bb>=110*GeV));  // "110 GeV <= m_bb <= 140 GeV"
 
       // Apply a missing-momentum cut
       // if (apply<MissingMomentum>(event, "MET").missingPt() < 30*GeV)  vetoEvent;
@@ -905,19 +912,17 @@ namespace Rivet {
       return best_mass;
     }
 
-    Cut hasHiggsParent(const Particle& particle, bool isNotTau = false) {
-      Cut outcome = Cuts:: false;
+    static bool hasHiggsParent(const Particle& particle) {
+      bool outcome = false;  // reject the partilce
       for (const Particle& parent : particle.parents()) {
         if (parent.pid() == PID::HIGGS) {
-          return true;
-        } else if (parent.abspid() == PID::TAU) {
-          outcome = hasHiggsParent(parent, isNotTau);
-        } else if (isNotTau) {
-          outcome = hasHiggsParent(parent, isNotTau);
+          return true;  // don't reject
+        } else if (parent.pid() == particle.pid() ) {
+          outcome = hasHiggsParent(parent);
         }
         if (outcome) return outcome;
       }
-      // returns false if the list was empty (i.e. the particle did not have any parents)
+      // returns false if the list was empty (last recursion step, no Higgs found)
       return outcome;
     }
 
@@ -984,19 +989,8 @@ namespace Rivet {
           }
           photon_mom += totalRadiatedPhotonMomentum(parent);
         } 
-        // Else if particle does not have HIGGS or TAU as parent, it is a problem
-        else if (parent.abspid() != PID::HIGGS) {
-          std::cerr << YELLOW "Warning: " RESET " Unexpected parent found in tau decay chain!" << std::endl;
-        }
       }
       return photon_mom;
-    }
-
-    bool containsLessThanThreeParticles(const Jets& _jets) {
-      for (const Jet& _jet : _jets) {
-        if (_jet.particles().size() < 3) return true;
-        else return false;
-      }
     }
 
     double getReweightingConst(const std::string& _variableName, const double& _variableValue, const doubles& _inputValues) {

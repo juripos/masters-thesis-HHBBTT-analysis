@@ -90,6 +90,7 @@ for histo_name in histo_names:
 
         # Erstelle den neuen Baustein
         new_block = block.replace(" [TRUEBH=TRUE]", "")
+        new_block = block.replace(" [TRUEBH=FALSE]", "")
 
         # Ersetze alle alten Bausteine durch den neuen
         text = text.replace(block, new_block)

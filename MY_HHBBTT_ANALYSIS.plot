@@ -49,8 +49,8 @@ LogY=0
 IncludeOverflows=1
 OverflowWidthFrac=0.03
 UnderflowWidthFrac=0.03
-GofLegend=1
-GofType=naiveChi2
+# GofLegend=1
+# GofType=naiveChi2
 RatioPlotYMin=0.
 RatioPlotYMax=2.
 END PLOT
