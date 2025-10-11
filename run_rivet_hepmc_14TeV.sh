@@ -109,7 +109,7 @@ id="identifier"$char
 id=${!id}
 echo "the following identifier has be identified: $id :), ID: ${id%%_*}, Name: ${id#*_}"
 
-if [[ -z "$r" && ( "$char" != "0" || "$3" = "284" ) ]]; then
+if [[ -z "$r" && ( "$char" != "0" || -z "$3" ) ]]; then
     # remove old output files if any are found
     if compgen -G "${DIR}/${id%%_*}/MyOutput_HHBBTT_MCGen_14TeV_${id%%_*}_*_$AnaOptions.yoda.gz" > /dev/null; then
         echo "> ls" ${DIR}/${id%%_*}/MyOutput_HHBBTT_MCGen_14TeV_${id%%_*}_*_$AnaOptions.yoda.gz

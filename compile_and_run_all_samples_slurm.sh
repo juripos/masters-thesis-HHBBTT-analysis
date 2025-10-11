@@ -90,9 +90,11 @@ fi
 
 
 sed -i "s|#SBATCH --ntasks-per-node=.*|#SBATCH --ntasks-per-node=142|" submit_rivet_hepmc_to_slurm.sh
-sbatch submit_rivet_hepmc_to_slurm.sh -n "$n" -a "$a" 0 142
-sbatch submit_rivet_hepmc_to_slurm.sh -n "$n" -a "$a" 0 142 142
-sbatch submit_rivet_hepmc_to_slurm.sh -n "$n" -a "$a" 0 142 284
+
+jid1=$(sbatch submit_rivet_hepmc_to_slurm.sh -n "$n" -a "$a" 0 142     | awk '{print $4}')
+jid2=$(sbatch submit_rivet_hepmc_to_slurm.sh -n "$n" -a "$a" 0 142 142 | awk '{print $4}')
+jid3=$(sbatch submit_rivet_hepmc_to_slurm.sh -n "$n" -a "$a" 0 142 284 | awk '{print $4}')
+echo "Submitted SM jobs: $jid1 $jid2 $jid3"
 sleep 3
 sed -i "s|#SBATCH --ntasks-per-node=.*|#SBATCH --ntasks-per-node=38|" submit_rivet_hepmc_to_slurm.sh
 sbatch submit_rivet_hepmc_to_slurm.sh -n "$n" -a "$a" 1
@@ -105,18 +107,37 @@ sbatch submit_rivet_hepmc_to_slurm.sh -n "$n" -a "$a" 6
 squeue
 echo "Waiting for the jobs to finish, and then combine the SM outputs"
 
-sleep 10
-job_count=$(squeue | wc -l)
+# Function: wait until all job logs contain "waiting done."
+wait_for_done() {
+    local jobids=("$@")
+    while true; do
+        all_done=true
+        for jid in "${jobids[@]}"; do
+            logfile="slurm-${jid}.out"
+            if [[ ! -f "$logfile" ]]; then
+                all_done=false
+                break
+            fi
+            if ! grep -q "waiting done." "$logfile"; then
+                all_done=false
+                break
+            fi
+        done
+        if $all_done; then
+            echo "All jobs finished ('waiting done.')"
+            break
+        fi
+        sleep 5
+    done
+}
 
-# "1" means only the headers are printed by squeue
-while [ ! "$job_count" -eq "1" ]; do
-    sleep 10
-    job_count=$(squeue | wc -l)
-done
+sleep 10
+
+wait_for_done "$jid1 $jid2 $jid3"
 
 RUNDIR="/work/classic/fr_jp342-event_generation/rivet_run/000459"
 OUTBASE="/home/fr/fr_jp342/my-hhbbtt-analysis-project"
-AnaOptions="TTTF"
+AnaOptions=${a:-TTTF}
 
 # Collect only the correct non-reweighting outputs
 outputs=(${RUNDIR}/MyOutput_HHBBTT_MCGen_14TeV_000459_*_${AnaOptions}.yoda.gz)
