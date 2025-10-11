@@ -37,7 +37,7 @@ namespace Rivet {
       _analysisCuts = getOption("ANALYSISCUTS",false);
       _includeInvisibles = getOption("INVISIBLES",!_analysisCuts);
       _includeMuonsInJets = getOption("MUONS",true);
-      _trueHFromBjet = getOption("TRUEBH",true);
+      _trueH = getOption("TRUEBH",true);
       _reweightingNr = getOption<size_t>("REWEIGHTING",0);
       _reweighting = _reweightingNr;
       std::string _reweightingVariablesInput;
@@ -50,9 +50,17 @@ namespace Rivet {
       }
       
       // Logic check
-      if ((_analysisCuts && _includeInvisibles) || (_analysisCuts && _trueHFromBjet)) {
-        std::cerr << YELLOW "Error: " RESET "You tried to include invisibles or true Higgses from b-jets while using the analysis cuts." << std::endl;
+      if (_analysisCuts && _includeInvisibles) {
+        std::cerr << YELLOW "Error: " RESET "You tried to include invisibles while using the analysis cuts." << std::endl;
         std::cerr << YELLOW "       " RESET "I don't think this makes sense. Exiting.." << std::endl;
+        std::exit(EXIT_FAILURE);
+      } else if (!_analysisCuts && !_trueH) {
+        // analysis cuts w/ or w/o trueH is allowed
+        // !analysis cuts is only allowed w/ trueH
+        std::cerr << YELLOW "Error: " RESET "The analysis is not intended to run w/o ANALYSISCUTS <and> w/o TRUEBH." << std::endl;
+        std::exit(EXIT_FAILURE);
+      } else if (!_trueH && _reweighting) {
+        std::cerr << YELLOW "Error: " RESET "Reweighting can only be run with TRUEBH turned on." << std::endl;
         std::exit(EXIT_FAILURE);
       }
 
@@ -154,7 +162,7 @@ namespace Rivet {
         el_cut = ( Cuts::pT > 7*GeV && ( Cuts::absetaIn(0., 1.37) || Cuts::absetaIn(1.52, 2.47) ) );
         mu_cut = ( Cuts::pT > 7*GeV && Cuts::abseta < 2.7 );
         jet_cut = (Cuts::pT > 20*GeV && Cuts::abseta < 2.5) || 
-        (Cuts::pT > 30*GeV && Cuts::absetaIn(2.5, 4.5));
+                  (Cuts::pT > 30*GeV && Cuts::absetaIn(2.5, 4.5));
         tau_cut = (Cuts::pT > 20*GeV && ( Cuts::absetaIn(0., 1.37) || Cuts::absetaIn(1.52, 2.5) ));
       }
       
@@ -162,21 +170,21 @@ namespace Rivet {
       // all final-state particles
       /// @todo include overall eta acceptance? (Cuts::abseta < 4.9)
       const FinalState fs;
+      declare(fs, "final_state");
 
       // The final-state particles declared above are clustered using FastJet with
       // the anti-kT algorithm and a jet-radius parameter 0.4 (from JHEP07(2023)040)
       // muons and neutrinos are included or excluded based on the respective Analysis Options INVISIBLES and MUONS
       /// @todo ALL or DECAY?
       const double jet_radius = 0.4;  // standard is 0.4
-      /// @todo might use JetInvisibles::DECAY instead of JetInvisibles::NONE if _analysisCuts 
-      FastJets jetfs(fs, JetAlg::ANTIKT, jet_radius, _includeMuonsInJets ? ( _analysisCuts ? JetMuons::DECAY : JetMuons::ALL) : JetMuons::NONE, _includeInvisibles ? JetInvisibles::ALL : JetInvisibles::NONE);  
+      FastJets jetfs(fs, JetAlg::ANTIKT, jet_radius, _includeMuonsInJets ? JetMuons::DECAY : JetMuons::NONE, _includeInvisibles ? JetInvisibles::ALL : JetInvisibles::NONE);  
       declare(jetfs, "jets");
 
       // The taus are not part of the final state, but Rivet can find them automatically
       // The taus are not dressed with photons in this step.
       // Instead this is done later using the truth level information.
       /// @todo include overall eta acceptance? (Cuts::abseta < 4.9)
-      TauFinder taus(TauDecay::ANY);
+      TauFinder taus(TauDecay::HADRONIC);
       declare(taus, "Taus");
 
       // Find electrons and muons. Important when applying analysis cuts
@@ -211,7 +219,7 @@ namespace Rivet {
       const strings cfnames_Taus = {"Taus and Jets", "Higgs as parent", "bb$\\tau\\tau$", "Basic cuts (JHEP07(2023)040)", "110 GeV $\\leq m_{\\tau\\tau} \\leq 140$ GeV"};
       // const strings cfnames_Bjets_trueH = {"Taus and Jets", "Bjets", "bb$\\tau\\tau$", "Basic cuts (JHEP07(2023)040)", "110 GeV $\\leq m_\\text{bb} \\leq 140$ GeV"};  // "Higgs Boson from Bjet",
       const strings cfnames_Bjets = {"Taus and Jets", "Bjets", "bb$\\tau\\tau$", "Basic cuts (JHEP07(2023)040)", "110 GeV $\\leq m_\\text{bb} \\leq 140$ GeV"};
-      book(_cutflows, cfheaders, {cfnames_Taus, cfnames_Bjets});  // _trueHFromBjet ? cfnames_Bjets_trueH : cfnames_Bjets
+      book(_cutflows, cfheaders, {cfnames_Taus, cfnames_Bjets});  // _trueH ? cfnames_Bjets_trueH : cfnames_Bjets
 
       // Book histograms
       if (_includeInvisibles) {
@@ -334,21 +342,8 @@ namespace Rivet {
       Particles taus = apply<TauFinder>(event, "Taus").particlesByPt();
       
       // Filter for the correct taus that are descending from a Higgs Boson
-      if (!_analysisCuts) {
-        // Particles taus_filtered;
-        // for (const Particle& tau : taus) {
-        //   if (hasHiggsParent(tau)) {
-        //     taus_filtered.push_back(tau);
-        //   }
-        // }
-        // // Replace taus with taus_filtered
-        // taus = taus_filtered;
-
-        // discovered the inplace-select method
+      if ( !_analysisCuts && _trueH ) {
         iselect(taus, hasHiggsParent);
-        // hasParentWith
-        // hasAncestorWith
-        // hasParticleParentWith
       }
       
       // Calculate the momentum and dress visible or invisible taus based on the Analysis Option INVISIBLES
@@ -368,7 +363,6 @@ namespace Rivet {
         tau.setMomentum(correct_tau_momentum);
       }
       iselect(taus, tau_cut);
-      // _cutflows->fillnext("Taus",taus.size()>1);  // "Higgs as parent"
 
 
       // Retrive electrons
@@ -376,7 +370,8 @@ namespace Rivet {
       // Retrive muons
       Particles muons = apply<LeptonFinder>(event, "dressed_muons").particlesByPt(mu_cut);
 
-      // Apply cut logic bullit points 1. - 8. from legacy analysis
+      /// @note: Brian: wäre nicht nötig gewesen, nur für overlap removal. aber schadet nicht, und irgend eine art overlap removal ist auf jeden fall sinnvoll.
+      // Apply analysis cuts. (Bullit points 1. - 9. from legacy analysis)
       if (_analysisCuts) {
         // idiscardIfAnyDeltaRLess ist für Jets gedacht, ich nehme also an dass es DeltaR_y verwendet, wie für üblich für massive Jets
         // 2.
@@ -397,29 +392,24 @@ namespace Rivet {
         
         // 8.
         idiscardIfAnyDeltaRLess(jets, taus, 0.2);
-        
-        // 9.: futher down
       }
 
       
       // Find bjets:
       // Select jets ghost-associated to B-hadrons with a certain fiducial selection
-      /// @note other analyses often apply cuts here (e.g. Cuts::abseta < 2.5)
       Jets bjets = select(jets, hasBTag());
-      // _cutflows->fillnext("Bjets");  // , bjets.size()>1  // "Bjets"
-      Jets no_bjets = select(jets, !hasBTag());
-      
-      // Apply cut logic bullit point 9. from legacy analysis
+
+      // Make sure enough particles are present
       if (_analysisCuts) {
-        // 9.
-        // idiscardIfAnyDeltaRLess(antitau, bjets, 0.2);
-        // deltaRLess(taus[0], bjets[0], 0.2);
+        if ( ! ((taus.size() == 2) && (bjets.size() == 2)) ) {
+          std::cerr << YELLOW "WARNING:" RESET " Event vetoed: too little taus or b-jets. Event: " << _tmpEventCount << ", Sample: " << _dataIdNr << std::endl;
+          vetoEvent;
+        }
       }
       
       // Retreive the true Higgs from the bjets based on the Analysis Option TRUEBH
-      // And discard all events with too little bjets or #taus != 2 or where retreiving the true Higgs failed
       Particle higgs_from_bjets;
-      if (_trueHFromBjet) {
+      if (_trueH) {
         size_t _count = 0;
         for (const Jet& bjet : bjets) {
           ++ _count;
@@ -430,9 +420,15 @@ namespace Rivet {
         }
 
         // Validate the Higgs boson
-        if (!isHiggs(higgs_from_bjets)) {  //  || !isBottom(higgs_from_bjets.children()[0]) is checked further down
-          std::cerr << YELLOW "Warning: " RESET "Higgs was not found, event " << _tmpEventCount << " is vetoed! (Sample nr.: " << _dataIdNr << ")" << std::endl;
-          vetoEvent;
+        if (!isHiggs(higgs_from_bjets)) {
+          const Particles fs = apply<FinalState>(event, "final_state").particlesByPt();
+          higgs_from_bjets = retrieveHiggsBBFromFS(fs);
+
+          // If still not found, veto the event
+          if (!isHiggs(higgs_from_bjets)) {
+            std::cerr << YELLOW "Warning: " RESET "HiggsBB was not found, event " << _tmpEventCount << " is vetoed! (Sample nr.: " << _dataIdNr << ")" << std::endl;
+            vetoEvent;
+          }
         }
 
         // Check if the Higgs is the correct one
@@ -442,76 +438,90 @@ namespace Rivet {
         }
         
       }
-      
-      
-      // Make sure enouth particles are present
-      if (_trueHFromBjet) {
-        if ( !(taus.size() == 2) ) {
-          std::cerr << YELLOW "WARNING:" RESET " Event vetoed (TRUEBH): too little taus or b-jets. Event: " << _tmpEventCount << ", Sample: " << _dataIdNr << std::endl;
+
+      // Retreive the true Higgs from the taus, based on the Analysis Option TRUEBH
+      Particle higgs_from_taus;
+      if (_trueH) {
+        for (const Particle& tau : taus) {
+          higgs_from_taus = findHiggsTauTauInAncestors(tau);
+        }
+
+        // Validate the Higgs boson
+        if (!isHiggs(higgs_from_taus)) {
+          const Particles fs = apply<FinalState>(event, "final_state").particlesByPt();
+          higgs_from_taus = retrieveHiggsTauTauFromFS(fs);
+
+          // If still not found, veto the event
+          if (!isHiggs(higgs_from_taus)) {
+            std::cerr << YELLOW "Warning: " RESET "HiggsTauTau was not found, event " << _tmpEventCount << " is vetoed! (Sample nr.: " << _dataIdNr << ")" << std::endl;
+            vetoEvent;
+          }
+        }
+
+        // Check if the Higgs is the correct one
+        if (higgs_from_taus.children()[0].abspid() != PID::TAU) {
+          std::cerr << YELLOW "Warning: " RESET "HTauTau is actually the mother of bb, event " << _tmpEventCount << " is vetoed! (Sample nr.: " << _dataIdNr << ")" << std::endl;
           vetoEvent;
         }
-      } else {
-        if ( ! ((taus.size() >= 2) && (bjets.size() >= 2)) ) {
-          std::cerr << YELLOW "WARNING:" RESET " Event vetoed: too little taus or b-jets. Event: " << _tmpEventCount << ", Sample: " << _dataIdNr << std::endl;
-          vetoEvent;
-        }
+        
       }
 
       
       // Single tau momenta, sorted by pT
-      FourMomenta tau_momenta = {taus[0].mom(), taus[1].mom()};
-      tau_momenta = sortByPt(tau_momenta);
-      FourMomentum mom_tautau = tau_momenta[0] + tau_momenta[1];
+      const FourMomenta tau_momenta = _trueH ? sortByPt(FourMomenta({higgs_from_taus.children()[0].mom(), higgs_from_taus.children()[1].mom()})) 
+                                             : sortByPt(FourMomenta({taus[0].mom(), taus[1].mom()})) ;
+      const FourMomentum mom_tautau = tau_momenta[0] + tau_momenta[1];
       const double m_tautau = mom_tautau.mass();
       
       // Single b momenta, sorted by pT
-      FourMomenta b_momenta;
-      FourMomentum mom_bb;
-      double m_bb = 0.;
-      // The Default value of 0. needed for set_best_mass() function
+      const FourMomenta b_momenta = _trueH ? sortByPt(FourMomenta({higgs_from_bjets.children()[0].mom(), higgs_from_bjets.children()[1].mom()})) 
+                                           : sortByPt(FourMomenta({bjets[0].mom(), bjets[1].mom()})) ;;
+      const FourMomentum mom_bb = b_momenta[0] + b_momenta[1];;
+      const double m_bb = mom_bb.mass();
       
-      if (!_trueHFromBjet) {
-        /// @note Two options for calculating the bjet mass, toggle comment for switching between them
+      /// @note Obsolete:
+      // // The Default value of 0. needed for set_best_mass() function
+      // if (!_trueH) {
+      //   /// @note Two options for calculating the bjet mass, toggle comment for switching between them
         
-        b_momenta = {bjets[0].mom(), bjets[1].mom()};
-        b_momenta = sortByPt(b_momenta);
+      //   b_momenta = {bjets[0].mom(), bjets[1].mom()};
+      //   b_momenta = sortByPt(b_momenta);
         
-        // // 1st option: Take the first two bjets (sorted by pt):
-        // mom_bb = b_momenta[0] + b_momenta[1];
-        // m_bb = mom_bb.mass();
+      //   // // 1st option: Take the first two bjets (sorted by pt):
+      //   // mom_bb = b_momenta[0] + b_momenta[1];
+      //   // m_bb = mom_bb.mass();
         
-        // 2nd option: Take the pair of bjets closets to the higgs mass:
-        set_best_mass(bjets,mom_bb,m_bb);
-      } 
-      else {
-        // Retreive b_momenta from the Higgs boson children
-        b_momenta = {higgs_from_bjets.children()[0].mom(), higgs_from_bjets.children()[1].mom()};
-        b_momenta = sortByPt(b_momenta);
+      //   // 2nd option: Take the pair of bjets closets to the higgs mass:
+      //   set_best_mass(bjets,mom_bb,m_bb);
+      // } 
+      // else {
+      //   // Retreive b_momenta from the Higgs boson children
+      //   b_momenta = {higgs_from_bjets.children()[0].mom(), higgs_from_bjets.children()[1].mom()};
+      //   b_momenta = sortByPt(b_momenta);
         
-        // Retreive mom_bb and m_bb from the Higgs boson momentum
-        mom_bb = higgs_from_bjets.momentum();
-        m_bb = mom_bb.mass();
-      }
+      //   // Retreive mom_bb and m_bb from the Higgs boson momentum
+      //   mom_bb = higgs_from_bjets.momentum();
+      //   m_bb = mom_bb.mass();
+      // }
 
       // Fourmomentum of the Di-Higgs system
-      FourMomentum mom_HH = mom_bb + mom_tautau;
+      const FourMomentum mom_HH = mom_bb + mom_tautau;
       const double m_HH = mom_HH.mass();
       const double pT_HH = mom_HH.pt();
-      FourMomenta mom_both_higgses_by_pT = {mom_bb,mom_tautau};
-      mom_both_higgses_by_pT = sortByPt(mom_both_higgses_by_pT);
+      const FourMomenta mom_both_higgses_by_pT = sortByPt(FourMomenta({mom_bb,mom_tautau}));
       const double dR_HH = deltaR(mom_both_higgses_by_pT[0], mom_both_higgses_by_pT[1]);
       const double dR_bb = deltaR(b_momenta[0], b_momenta[1]);
       const double dR_tautau = deltaR(tau_momenta[0], tau_momenta[1]);
       const double dR_b1tau1 = deltaR(b_momenta[0],tau_momenta[0]);
       const double dR_b2tau2 = deltaR(b_momenta[1],tau_momenta[1]);
+      // The following version is anoying because of VS-Code IntelliSense, but it works:
+      // const double HT_Jets = sum(select(jets, Cuts::pT > 30*GeV), Kin::pT, 0.0);
       double HT_Jets = 0.;
-      for (const Jet& _jet: select(jets, Cuts::pT > 30*GeV)) {
+      for (const Jet& _jet: _analysisCuts ? jets : select(jets,Cuts::pT > 30*GeV)) {
         HT_Jets += _jet.pT();
       }
-      // this version is anoying because of VS-Code IntelliSense, but it works:
-      // const double HT_Jets = sum(select(jets, Cuts::pT > 30*GeV), Kin::pT, 0.0);
       const double eta_HH = mom_HH.eta();
-      const double n_Jet = select(jets,Cuts::pT > 30*GeV).size();
+      const double n_Jet = _analysisCuts ? jets.size() : select(jets, Cuts::pT > 30*GeV).size();
 
 
       // LorentzTransform boost_to_HH_frame = LorentzTransform::mkFrameTransformFromBeta(mom_HH.betaVec());
@@ -611,11 +621,11 @@ namespace Rivet {
       _kinematic_variables["MET"].push_back(MET);
       _h["eta_HH"]->fill(eta_HH, _reweightingConst);
       _kinematic_variables["eta_HH"].push_back(eta_HH);
-      if (!no_bjets.empty()) {
-        _h["pT_Jet_lead"]->fill(no_bjets[0].pT()/GeV, _reweightingConst);
+      if (!jets.empty()) {
+        _h["pT_Jet_lead"]->fill(jets[0].pT()/GeV, _reweightingConst);
       } 
-      if (no_bjets.size() > 1) {
-        _h["pT_Jet_sublead"]->fill(no_bjets[1].pT()/GeV, _reweightingConst);
+      if (jets.size() > 1) {
+        _h["pT_Jet_sublead"]->fill(jets[1].pT()/GeV, _reweightingConst);
       }
       _h["m_HH_3Dbinning"]->fill(m_HH, _reweightingConst);
       _h["pT_HH_3Dbinning"]->fill(pT_HH, _reweightingConst);
@@ -641,44 +651,6 @@ namespace Rivet {
       // _list_n_Jet.push_back(n_Jet);
       // _list_pT_HH.push_back(pT_HH);
 
-      
-      
-      // book(_h["dR_HH"],                "dR_HH",  60,   0., 50.);
-      // book(_h["dR_bb"],                "dR_bb",  60,   0., 50.);
-      // book(_h["dR_tautau"],        "dR_tautau",  60,   0., 50.);
-      // book(_h["HT_jets"],       "HT_jets", 60,   0., 1000.);
-      // book(_h["MET"],       "MET", 60,   0., 1000.);
-      // book(_h["eta_HH"],       "eta_HH",  60,  -8, 8);
-      // book(_h["pT_Jet_lead"],       "pT_Jet_lead",  60,   0., 500.);
-      // book(_h["pT_Jet_sublead"],       "pT_Jet_sublead",  60,   0., 500.);
-      // book(_h["dR_b1tau1"],        "dR_b1tau1",  60,   0., 50.);
-      // book(_h["dR_b2tau2"],        "dR_b2tau2",  60,   0., 50.);
-      /// @todo
-      // done
-
-
-
-      // dr zwischen bs, taus, leadingb, leading taus, sub...
-      // HT
-      // MET
-      // pt von leading jet (non bjet)
-      // pt von subleading jet (non bjet)
-      // eta HH  related ptHH, njets
-      // dr HH
-      // next steps 2d reweighting with njets work in progress
-      // 2slides pro WC
-      // clonclusion auf die slide
-      // kringel malen wo es wichtig ist in den plots
-      // generell: möglichst viel Text pro slide, alles schon in details erklären was zu sehen ist.
-      // muss dann nächste Woche auch mein Thema final formulieren
-      // 
-
-
-      // benedikt
-      // calculate second reweighting factors after first reweighting
-      // erst pt_HH dann m_HH weil per kostruktion die zweite am ende richtig ist
-      // gröberes binning
-      // sinnvollere ratio pannels, eventuell 2
 
       // 
       // if (!(m_bb<=140*GeV && m_bb>=110*GeV)) {
@@ -686,9 +658,6 @@ namespace Rivet {
       // }
       // _cutflows->fillnext("Taus",(m_tautau<=140*GeV && m_tautau>=110*GeV));  // "110 GeV <= m_tautau <= 140 GeV"
       // _cutflows->fillnext("Bjets",(m_bb<=140*GeV && m_bb>=110*GeV));  // "110 GeV <= m_bb <= 140 GeV"
-
-      // Apply a missing-momentum cut
-      // if (apply<MissingMomentum>(event, "MET").missingPt() < 30*GeV)  vetoEvent;
 
     }
 
@@ -704,9 +673,6 @@ namespace Rivet {
       std::cout << YELLOW "Event count: " RESET << dbl(*_eventCount)/sumOfWeights()*(_eventCount->numEntries()) << std::endl;
 
       if (_nominalWeight) {  // true
-        // const doubles bins_3DmHH = {250., 270., 290., 310., 330., 350., 370., 390., 410., 430., 450., 490., 530., 570., 610., 650., 700., 750., 800., 850., 900., 1000., 1200., 2500.};
-        // const doubles bins_3DpT = {0., 20., 40., 70., 100., 140., 200., 290., 3000.};
-        // const doubles bins_3Dcos = {0., 0.25, 0.5, 0.75, 1.0};
         doubles _xedges = _r["_3D__m_HH__pT_HH__cos_theta_star"]->xEdges();
         doubles _yedges = _r["_3D__m_HH__pT_HH__cos_theta_star"]->yEdges();
         doubles _zedges = _r["_3D__m_HH__pT_HH__cos_theta_star"]->zEdges();
@@ -926,32 +892,61 @@ namespace Rivet {
       return outcome;
     }
 
+    Particle retrieveHiggsTauTauFromFS(const Particles& _particles) {
+      for (const Particle& p : _particles) {
+        const Particle higgs = findHiggsTauTauInAncestors(p);
+        if (higgs.abspid() == PID::HIGGS && !higgs.children().empty() && isTau(higgs.children()[0])) {
+          return higgs;
+        }
+      }
+      return Particle();  // Return an empty particle if no Higgs found
+    }
+
+    Particle findHiggsTauTauInAncestors(const Particle& _particle) {
+      for (const Particle& parent : _particle.parents()) {
+        if (parent.abspid() == PID::HIGGS && isTau(parent.children()[0])) {
+          return parent;
+        }
+        const Particle higgs = findHiggsTauTauInAncestors(parent);
+        if (higgs.abspid() == PID::HIGGS && isTau(higgs.children()[0])) {
+          return higgs;
+        }
+      }
+      return Particle();  // Return an empty particle if no Higgs found
+    }
+
     Particle retreiveHiggsFromBjet(const Jet& bjet) {
-      Particle higgs;
       for (const Particle& constituent : bjet.particles()) {
         // I assume the higgs it self is not part of the bjet particles.
-        higgs = findHiggsInAncestors(constituent);
+        const Particle higgs = findHiggsBBInAncestors(constituent);
         if (isHiggs(higgs) && isBottom(higgs.children()[0])) {
           break;
         }
       }
-      return higgs;
+      return Particle();
     } 
 
-    Particle findHiggsInAncestors(const Particle& constituent) {
-      Particle higgs;  // Needed for the intermediate step and in case the for loop isn't entered (@a parents.size() == 0)
+    Particle retrieveHiggsBBFromFS(const Particles& _particles) {
+      for (const Particle& p : _particles) {
+        const Particle higgs = findHiggsBBInAncestors(p);
+        if (higgs.abspid() == PID::HIGGS && !higgs.children().empty() && isBottom(higgs.children()[0])) {
+          return higgs;
+        }
+      }
+      return Particle();  // Return an empty particle if no Higgs found
+    }
+
+    Particle findHiggsBBInAncestors(const Particle& constituent) {
       for (const Particle& parent : constituent.parents()) {
         if (parent.abspid() == PID::HIGGS && isBottom(parent.children()[0])) {
           return parent;
-        } else {
-          // This intermediate step is needed in case the @a constituent has more than one @a parent(s)
-          higgs = findHiggsInAncestors(parent);
         }
+        const Particle higgs = findHiggsBBInAncestors(parent);
         if (higgs.abspid() == PID::HIGGS && isBottom(higgs.children()[0])) {
           return higgs;
         }
       }
-      return higgs;
+      return Particle();  // Return an empty particle if no Higgs found
     }
 
     FourMomentum totalDescendantsMomentum(const Particle& particle, const bool& invisibles) {
@@ -1276,9 +1271,9 @@ namespace Rivet {
     // Output file for the cutflow, could be removed later on; The Cutflow is better observed in the histograms
     std::ofstream _outputCutflow;
     // Vector of input files with the reweighting factors
-    bool _reweighting;
     std::vector<doubles> _reweightingInputValues;  // std::vector<doubles>
     std::map<string,double> _reweightingInputPairs;
+    bool _reweighting;
     // will be filled with {value, valueErr, relativeErr};
     std::map<string,doubles> _3DreweightingInput14TeV;
     // For the correlations:
@@ -1300,7 +1295,9 @@ namespace Rivet {
     // Analysis Option MUONS: whether to include Muons in jet reco or not; could be removed and instead included by default
     bool _includeMuonsInJets = false;
     // Analysis Option TRUEBH: whether to calculate with the real Higgs momentum instead of the invariant dibjet momentum
-    bool _trueHFromBjet = false;
+    /// @note I will now be using TRUEBH more in the sense of TRUEH, not only applying the option to bjets, but also to taus.
+    /// Renaiming seemed to complicated for now, might do this later
+    bool _trueH = false;
     // Analysis Option ANALYSISCUTS: whether to make kinematic cuts, based on JHEP07(2023)040
     bool _analysisCuts = false;
     // Analysis Option REWEIGHTING: whether  to apply weights (bool) and to which sample (size_t). 
