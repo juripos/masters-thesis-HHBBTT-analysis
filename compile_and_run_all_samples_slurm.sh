@@ -133,7 +133,7 @@ wait_for_done() {
 
 sleep 10
 
-wait_for_done "$jid1 $jid2 $jid3"
+wait_for_done $jid1 $jid2 $jid3
 
 RUNDIR="/work/classic/fr_jp342-event_generation/rivet_run/000459"
 OUTBASE="/home/fr/fr_jp342/my-hhbbtt-analysis-project"
