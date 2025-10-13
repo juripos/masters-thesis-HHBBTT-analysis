@@ -252,7 +252,7 @@ for SM_bin in SM_histogram.bins():
                          yerr=[errs[1], errs[7], errs[8]], fmt=".")
             ax3.plot(xsteps, [output_polynomial_z(params, z) for z in xsteps])
             ax3.set_xlabel(r"$c_\mathrm{ggHH}*c_\mathrm{cttHH}|_{c_\mathrm{ggHH}=0.5}$")
-            fig.savefig(f"/home/fr/fr_jp342/my-hhbbtt-analysis-project/param_plots/bin_{total_bins}")
+            fig.savefig(f"/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots/bin_{total_bins}.pdf")
 
             # 3D plot
             X = np.linspace(-0.7, 1.2)
@@ -299,7 +299,7 @@ for SM_bin in SM_histogram.bins():
             #        yticklabels=[],
             #        zticklabels=[])
 
-            fig.savefig(f"/home/fr/fr_jp342/my-hhbbtt-analysis-project/param_plots/bin_{total_bins}_3D")
+            fig.savefig(f"/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots/bin_{total_bins}_3D.pdf")
 
         break
 

@@ -2,6 +2,7 @@ import yoda
 import numpy as np
 from efttools.utils.Parametrization import Parametrization
 import matplotlib.pyplot as plt
+from matplotlib import cm
 import json
 
 """
@@ -26,22 +27,29 @@ import re
 
 def assemble_design_matrix_legend(expr_string):
     """
-    Parse an expression string like "[cgghh**2, ctthh**2, ctthh, cgghh, 1]"
+    Parse an expression string like "[1, cgghh**2, ctthh**2, ctthh*cgghh, ctthh, cgghh]"
     into a legend list of lists:
-    [['cgghh','cgghh'], ['ctthh','ctthh'], ['ctthh'], ['cgghh'], ['1']]
+    [['1'], ['cgghh','cgghh'], ['ctthh','ctthh'], ['ctthh','cgghh'], ['ctthh'], ['cgghh']]
     """
     expr_string = expr_string.strip()[1:-1]
-    terms = [t.strip() for t in expr_string.split(",")]
+    terms = [t.strip() for t in expr_string.split(",") if t.strip()]
 
     legend = []
     for term in terms:
-        # match patterns like name**power, name, or 1
-        match = re.match(r"([a-zA-Z_][a-zA-Z0-9_]*|1)\s*(?:\*\*(\d+))?", term)
-        if not match:
-            raise ValueError(f"Could not parse term: {term}")
-        name, power = match.groups()
-        power = int(power) if power else 1
-        legend.append([name] * power)
+        # split by * that are NOT part of **
+        factors = [f.strip() for f in re.split(r'(?<!\*)\*(?!\*)', term) if f.strip()]
+        term_legend = []
+
+        for factor in factors:
+            # match patterns like name**power, name, or 1
+            match = re.match(r"^([a-zA-Z_][a-zA-Z0-9_]*|1)\s*(?:\*\*\s*(\d+))?$", factor)
+            if not match:
+                raise ValueError(f"Could not parse factor: '{factor}'")
+            name, power = match.groups()
+            power = int(power) if power else 1
+            term_legend.extend([name] * power)
+
+        legend.append(term_legend)
 
     return legend
 
@@ -58,19 +66,35 @@ yoda_inputs = {
     "MyOutput_HHBBTT_MCGen_14TeV_000047_TTTF.yoda.gz": {"cgghh":  0.0, "ctthh":  0.5},
     "MyOutput_HHBBTT_MCGen_14TeV_000048_TTTF.yoda.gz": {"cgghh":  0.0, "ctthh":  1.0},
     "MyOutput_HHBBTT_MCGen_14TeV_000049_TTTF.yoda.gz": {"cgghh":  0.0, "ctthh": -0.5},
+    "MyOutput_HHBBTT_MCGen_14TeV_000091_TTTF.yoda.gz": {"cgghh":  0.5, "ctthh": 0.5},
+    "MyOutput_HHBBTT_MCGen_14TeV_000093_TTTF.yoda.gz": {"cgghh":  0.5, "ctthh": -0.5},
+}
+yoda_inputs_wcuts = {
+    "MyOutput_HHBBTT_MCGen_14TeV_000459_FTTT.yoda.gz": {"cgghh":  0.0, "ctthh":  0.0},  # SM reference
+    "MyOutput_HHBBTT_MCGen_14TeV_000044_FTTT.yoda.gz": {"cgghh":  0.5, "ctthh":  0.0},
+    "MyOutput_HHBBTT_MCGen_14TeV_000045_FTTT.yoda.gz": {"cgghh":  1.0, "ctthh":  0.0},
+    "MyOutput_HHBBTT_MCGen_14TeV_000046_FTTT.yoda.gz": {"cgghh": -0.5, "ctthh":  0.0},
+    "MyOutput_HHBBTT_MCGen_14TeV_000047_FTTT.yoda.gz": {"cgghh":  0.0, "ctthh":  0.5},
+    "MyOutput_HHBBTT_MCGen_14TeV_000048_FTTT.yoda.gz": {"cgghh":  0.0, "ctthh":  1.0},
+    "MyOutput_HHBBTT_MCGen_14TeV_000049_FTTT.yoda.gz": {"cgghh":  0.0, "ctthh": -0.5},
+    "MyOutput_HHBBTT_MCGen_14TeV_000091_FTTT.yoda.gz": {"cgghh":  0.5, "ctthh": 0.5},
+    "MyOutput_HHBBTT_MCGen_14TeV_000093_FTTT.yoda.gz": {"cgghh":  0.5, "ctthh": -0.5},
 }
 
 operator_names = [key for key in yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000459_TTTF.yoda.gz"].keys()]
 print("operator_names: ", operator_names, "")
-polynomial = lambda cgghh, ctthh: [cgghh**2, ctthh**2, ctthh, cgghh]
-output_polynomial = lambda params, ctthh, cgghh: params[0] * cgghh**2 +  params[1] * ctthh**2 + params[2] * ctthh +  params[3] * cgghh
-legend = assemble_design_matrix_legend("[cgghh**2, ctthh**2, ctthh, cgghh]")
+# ------- needs to be adjusted ---------------------------------------------
+polynomial = lambda cgghh, ctthh: [1, cgghh**2, ctthh**2, ctthh*cgghh, ctthh, cgghh]
+output_polynomial = lambda params, cgghh, ctthh: params[0] * 1 + params[1] * cgghh**2 +  params[2] * ctthh**2 + params[3] * ctthh*cgghh + params[4] * ctthh +  params[5] * cgghh
+output_polynomial_z = lambda params, z: params[0]*1 + params[1]*0.25 +  params[2]/0.25 * z**2 + params[3] * z + params[4]/0.5 * z + params[5]*0.5
+legend = assemble_design_matrix_legend("[1, cgghh**2, ctthh**2, ctthh*cgghh, ctthh, cgghh]")
+# --------------------------------------------------------------------------
 print("legend: ", legend)
 tolerances = [0.2, 1.0, 5, 10, 100, 1000, 10000]
+# raise IndexError("take a breake :)")
 
-if ['1'] in legend and legend[-1] != ['1']:
-    raise IndexError("The linear term of the polynomial MUST be last!")
-# raise IndexError("break.")
+# if ['1'] in legend and legend[-1] != ['1']:
+#     raise IndexError("The linear term of the polynomial MUST be last!")
 
 # from my code, fitting the polynomial [cgghh**2, ctthh**2, ctthh, cgghh] and adding the 1 term manually like the original code.
 # Poly: (1.0) * one^1 + (120.07671275864288) * cgghh^2 + (89.67596729980411) * ctthh^2 + (-19.226056092805337) * ctthh^1 + (-24.180935390972458) * cgghh^1
@@ -81,13 +105,18 @@ if ['1'] in legend and legend[-1] != ['1']:
 # Load histograms
 # -------------------------------
 # Histogram path constructor
-IDS = ["000459", "000044", "000045", "000046", "000047", "000048", "000049"]  # must be ordered like the filenames in yoda_inputs above
+IDS = ["000459", "000044", "000045", "000046", "000047", "000048", "000049", "000091", "000093"]  # must be ordered like the filenames in yoda_inputs above
 histoNames = [f"/MY_HHBBTT_ANALYSIS:ANALYSISCUTS=FALSE:IDNR={ID}:INVISIBLES=TRUE:MUONS=TRUE:REWEIGHTING=0:REWEIGHTINGVARS=3D_EFT_14TeV:TRUEBH=TRUE/_3D__m_HH__pT_HH__cos_theta_star" for ID in IDS]
+histoNames_wcuts = [f"/MY_HHBBTT_ANALYSIS:ANALYSISCUTS=TRUE:IDNR={ID}:INVISIBLES=FALSE:MUONS=TRUE:REWEIGHTING=0:REWEIGHTINGVARS=3D_EFT_14TeV:TRUEBH=TRUE/_3D__m_HH__pT_HH__cos_theta_star" for ID in IDS]
 
 all_hists = {}
 for fname, histoName in zip(yoda_inputs.keys(), histoNames):
     ao = yoda.read(fname, patterns=".*_3D__m_HH__pT_HH__cos_theta_star.*")
     all_hists[fname] = ao[histoName]  # ao[histoName] returns the histogram, for nominal weights
+all_hists_wcuts = {}
+for fname, histoName in zip(yoda_inputs_wcuts.keys(), histoNames_wcuts):
+    ao = yoda.read(fname, patterns=".*_3D__m_HH__pT_HH__cos_theta_star.*")
+    all_hists_wcuts[fname] = ao[histoName]  # ao[histoName] returns the histogram, for nominal weights
     
 # -------------------------------
 # Counters
@@ -103,6 +132,7 @@ total_bins = 0
 # Loop over bins and fit
 # -------------------------------
 SM_histogram = all_hists["MyOutput_HHBBTT_MCGen_14TeV_000459_TTTF.yoda.gz"]
+SM_histogram_wcuts = all_hists_wcuts["MyOutput_HHBBTT_MCGen_14TeV_000459_FTTT.yoda.gz"]
 
 # ----------- cannot loop over bins of only one hist, since the h.index() cannot be used to address bins in the other hisograms, for no reason.. ----------
 # # loop over bins of one histogram, address the others via index
@@ -118,38 +148,51 @@ SM_histogram = all_hists["MyOutput_HHBBTT_MCGen_14TeV_000459_TTTF.yoda.gz"]
 # collect_midpoints = [()]
 late_success = []
 latest_success = []
+special_bins = []
 results = []
 
 # Get the parametrization for each bin
-for SM_bin in SM_histogram.bins():
+for SM_bin, SM_bin_wcuts in zip(SM_histogram.bins(),SM_histogram_wcuts.bins()):
     total_bins+=1
     # Get the SM bin separately, as a reference bin for extracting midpoints, calculating xsec_rel, etc.
     sigma_SM = SM_bin.val()
+    sigma_SM_wcuts = SM_bin_wcuts.val()
     # print("look at attribtes with dir(SM_bin): ", dir(SM_bin))
     # print("look at help with help(SM_bin.val): ", help(SM_bin.val))
     # print("look at type with type(SM_bin.relErr): ", (SM_bin.sources()))
     # relErr_SM = SM_bin.relErr()
     relErr_SM = np.abs(SM_bin.relErr("stats")[-1])
+    relErr_SM_wcuts = np.abs(SM_bin_wcuts.relErr("stats")[-1])
     print("relErr_SM = ", relErr_SM)
+    print("relErr_SM_wcuts = ", relErr_SM_wcuts)
     # print("!!!!!!!!!! relErr_SM = ", relErr_SM)
     xsec_rel = lambda sigma: (sigma - sigma_SM) / (sigma_SM)
+    xsec_rel_wcuts = lambda sigma: (sigma - sigma_SM_wcuts) / (sigma_SM_wcuts)
     xsec_err = lambda relErr_sigma, xsec: np.abs(xsec * np.sqrt((relErr_SM)**2 + (relErr_sigma)**2))
+    xsec_err_wcuts = lambda relErr_sigma, xsec: np.abs(xsec * np.sqrt((relErr_SM_wcuts)**2 + (relErr_sigma)**2))
     errs = [xsec_err(relErr_SM, xsec_rel(sigma_SM))]
+    errs_wcuts = [xsec_err_wcuts(relErr_SM_wcuts, xsec_rel_wcuts(sigma_SM_wcuts))]
     
     # Build dataset for each bin
     data = [{"wilson_data": {"cgghh":  0.0, "ctthh":  0.0}, "xsec_relative": xsec_rel(sigma_SM)}]
+    data_wcuts = [{"wilson_data": {"cgghh":  0.0, "ctthh":  0.0}, "xsec_relative": xsec_rel_wcuts(sigma_SM_wcuts)}]
 
-    for fname, coeffs in yoda_inputs.items():
+    for (fname, coeffs), (fname_wcuts, coeffs_wcuts) in zip(yoda_inputs.items(),yoda_inputs_wcuts.items()):
         if fname == "MyOutput_HHBBTT_MCGen_14TeV_000459_TTTF.yoda.gz": continue
+        if fname_wcuts == "MyOutput_HHBBTT_MCGen_14TeV_000459_FTTT.yoda.gz": continue
         sigma_c = all_hists[fname]._bin(SM_bin.index()).val()
+        sigma_c_wcuts = all_hists_wcuts[fname_wcuts]._bin(SM_bin_wcuts.index()).val()
         relErr_c = np.abs(all_hists[fname]._bin(SM_bin.index()).relErr("stats")[-1])
+        relErr_c_wcuts = np.abs(all_hists_wcuts[fname_wcuts]._bin(SM_bin_wcuts.index()).relErr("stats")[-1])
         print("relErr_c = ", relErr_c)
+        print("relErr_c_wcuts = ", relErr_c_wcuts)
         entry = {"wilson_data": coeffs, "xsec_relative": xsec_rel(sigma_c)}
+        entry_wcuts = {"wilson_data": coeffs_wcuts, "xsec_relative": xsec_rel_wcuts(sigma_c_wcuts)}
         data.append(entry)
+        data_wcuts.append(entry_wcuts)
         errs.append(xsec_err(relErr_c, xsec_rel(sigma_c)))
+        errs_wcuts.append(xsec_err_wcuts(relErr_c_wcuts, xsec_rel_wcuts(sigma_c_wcuts)))
 
-    #  collect plotting inputs:
-    # collect_midpoints = [(SM_bin.xMid(), SM_bin.yMid(), SM_bin.zMid())]
 
     # try tolerances in sequence
     succeeded = False
@@ -158,18 +201,11 @@ for SM_bin in SM_histogram.bins():
         attempted[tol] += 1
         attempts_per_bin += 1
         try:
-            param = Parametrization.from_orders(data, orders=None, operator_names=operator_names, tolerance=tol, data_errs=errs, polynomial=polynomial, legend=legend)
+            param       = Parametrization.from_orders(data,       orders=None, operator_names=operator_names, tolerance=tol, data_errs=errs,       polynomial=polynomial, legend=legend)
+            param_wcuts = Parametrization.from_orders(data_wcuts, orders=None, operator_names=operator_names, tolerance=tol, data_errs=errs_wcuts, polynomial=polynomial, legend=legend)
         except RuntimeError as e:
             failed_at[tol] += 1
-            # concise message; keeps the loop going to next tolerance
-            # you can enable more verbose prints if you want more detail per failure
-            # print(f"Bin ({SM_bin.xMid()},{SM_bin.yMid()},{SM_bin.zMid()}: fit failed -> {e}")
             continue
-        # except Exception as e:
-        #     failed_at[tol] += 1
-        #     failed_unexpected += 1
-        #     print(f"Bin ({SM_bin.xMid()},{SM_bin.yMid()},{SM_bin.zMid()}) tol={tol}: unexpected error -> {e}")
-        #     continue
 
         # for late success, save midpoints:
         if attempts_per_bin > 2:
@@ -181,66 +217,86 @@ for SM_bin in SM_histogram.bins():
         succeeded_at[tol] += 1
         succeeded = True
         poly_str = Parametrization.to_polynomial(param)
-        # tex_str = Parametrization.to_tex_string(param)
-        # if "Bin (400.0,170.0,0.875)" == f"Bin ({SM_bin.xMid()},{SM_bin.yMid()},{SM_bin.zMid()})":
-        #     print("total bins:: ", total_bins)
-        print(f"Bin ({SM_bin.xMid()},{SM_bin.yMid()},{SM_bin.zMid()}) succeeded at tol={tol}")
-        print(f"  Poly:  {poly_str}\n")
-        # print(f"  LaTeX: {tex_str}")
+        poly_str_wcuts = Parametrization.to_polynomial(param_wcuts)
 
-        params = [coeff for (operator_content, coeff) in param]
+        print(f"Bin ({SM_bin.xMid()},{SM_bin.yMid()},{SM_bin.zMid()}) succeeded at tol={tol}")
+        print(f"Bin ({SM_bin_wcuts.xMid()},{SM_bin_wcuts.yMid()},{SM_bin_wcuts.zMid()}) succeeded at tol={tol}")
+        print(f"  Poly:  {poly_str}\n")
+        print(f"  Poly:  {poly_str_wcuts}\n")
+
+        params       = [coeff for (operator_content, coeff) in param]
+        params_wcuts = [coeff for (operator_content, coeff) in param_wcuts]
 
 
         # plot the results
-        if total_bins in [2, 4, 6, 23, 58, 102, 219, 415, 448, 675, 797]:  # 415 is the one with very large weight, 675 is in the regime around m_HH =~ 400 GeV
+        if total_bins in [2, 4, 6, 23, 58, 102, 219, 481, 649, 675, 797]:
             xsteps = np.linspace(-0.7, 1.2)
             
-            fig, (ax1, ax2) = plt.subplots(1, 2)
+            breite=22
+            hoehe=12
+            fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=[breite/2.54, hoehe/2.54], sharey=True, layout='constrained')
+            # fig.subplots_adjust(hspace=0)
             fig.suptitle(r"Bin ($m_{HH}^\mathrm{mid}$ = "+f"{SM_bin.xMid()}"+r", $pT_{HH}^\mathrm{mid}$ = "+f"{SM_bin.yMid()}"+r", $|\cos(\theta*)|^\mathrm{mid}$ = "+f"{SM_bin.zMid()}"+r")")
-# yoda_inputs = {
-#     "MyOutput_HHBBTT_MCGen_14TeV_000459_TTTF.yoda.gz": {"cgghh":  0.0, "ctthh":  0.0},  # SM reference
-#     "MyOutput_HHBBTT_MCGen_14TeV_000044_TTTF.yoda.gz": {"cgghh":  0.5, "ctthh":  0.0},
-#     "MyOutput_HHBBTT_MCGen_14TeV_000045_TTTF.yoda.gz": {"cgghh":  1.0, "ctthh":  0.0},
-#     "MyOutput_HHBBTT_MCGen_14TeV_000046_TTTF.yoda.gz": {"cgghh": -0.5, "ctthh":  0.0},
-#     "MyOutput_HHBBTT_MCGen_14TeV_000047_TTTF.yoda.gz": {"cgghh":  0.0, "ctthh":  0.5},
-#     "MyOutput_HHBBTT_MCGen_14TeV_000048_TTTF.yoda.gz": {"cgghh":  0.0, "ctthh":  1.0},
-#     "MyOutput_HHBBTT_MCGen_14TeV_000049_TTTF.yoda.gz": {"cgghh":  0.0, "ctthh": -0.5},
-# }
-            # ax1.scatter([ yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000459_TTTF.yoda.gz"]["cgghh"],
-            #               yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000044_TTTF.yoda.gz"]["cgghh"], 
-            #               yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000045_TTTF.yoda.gz"]["cgghh"], 
-            #               yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000046_TTTF.yoda.gz"]["cgghh"] ],
-            #             [p["xsec_relative"] for p in [data[0], data[1], data[2], data[3]]] )
+
             ax1.errorbar([ yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000459_TTTF.yoda.gz"]["cgghh"],
                            yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000044_TTTF.yoda.gz"]["cgghh"], 
                            yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000045_TTTF.yoda.gz"]["cgghh"], 
                            yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000046_TTTF.yoda.gz"]["cgghh"] ],
                          [p["xsec_relative"] for p in [data[0], data[1], data[2], data[3]]] , 
-                         yerr=[errs[0], errs[1], errs[2], errs[3]], fmt=".")
-            ax1.plot(xsteps, [output_polynomial(params, 0, x) for x in xsteps])
-            ax1.set_title("cgghh")
-            # ax2.scatter([ yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000459_TTTF.yoda.gz"]["ctthh"],
-            #               yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000047_TTTF.yoda.gz"]["ctthh"], 
-            #               yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000048_TTTF.yoda.gz"]["ctthh"], 
-            #               yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000049_TTTF.yoda.gz"]["ctthh"] ],
-            #             [p["xsec_relative"] for p in [data[0], data[4], data[5], data[6]]] )
+                         yerr=[errs[0], errs[1], errs[2], errs[3]],
+                         fmt='s', markerfacecolor='none', markeredgecolor="#99c794",ecolor="#99c794")  # , markeredgewidth=1.5, markersize=6
+            ax1.plot(xsteps, [output_polynomial(params, x, 0) for x in xsteps], c="#71936e", label="Truth level")
+            ax1.errorbar([ yoda_inputs_wcuts["MyOutput_HHBBTT_MCGen_14TeV_000459_FTTT.yoda.gz"]["cgghh"],
+                           yoda_inputs_wcuts["MyOutput_HHBBTT_MCGen_14TeV_000044_FTTT.yoda.gz"]["cgghh"], 
+                           yoda_inputs_wcuts["MyOutput_HHBBTT_MCGen_14TeV_000045_FTTT.yoda.gz"]["cgghh"], 
+                           yoda_inputs_wcuts["MyOutput_HHBBTT_MCGen_14TeV_000046_FTTT.yoda.gz"]["cgghh"] ],
+                         [p["xsec_relative"] for p in [data_wcuts[0], data_wcuts[1], data_wcuts[2], data_wcuts[3]]] , 
+                         yerr=[errs_wcuts[0], errs_wcuts[1], errs_wcuts[2], errs_wcuts[3]],
+                         fmt='^', markerfacecolor='none', markeredgecolor="#c594c5",ecolor="#c594c5")  # , markeredgewidth=1.5, markersize=6
+            ax1.plot(xsteps, [output_polynomial(params_wcuts, x, 0) for x in xsteps], c="#926d92", label="w/ Cuts")
+            ax1.set_xlabel(r"$c_\mathrm{ggHH}$")
+            ax1.set_ylabel(r"$(\sigma_{c_\mathrm{BSM}}-\sigma_\mathrm{SM})/\sigma_\mathrm{SM}$")
+
             ax2.errorbar([ yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000459_TTTF.yoda.gz"]["ctthh"],
                            yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000047_TTTF.yoda.gz"]["ctthh"], 
                            yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000048_TTTF.yoda.gz"]["ctthh"], 
                            yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000049_TTTF.yoda.gz"]["ctthh"] ],
                          [p["xsec_relative"] for p in [data[0], data[4], data[5], data[6]]], 
-                         yerr=[errs[0], errs[4], errs[5], errs[6]], fmt=".")
-            ax2.plot(xsteps, [output_polynomial(params, x, 0) for x in xsteps])
-            ax2.set_title("ctthh")
-            fig.savefig(f"/home/fr/fr_jp342/my-hhbbtt-analysis-project/param_plots_SM_ref/bin_{total_bins}")
+                         yerr=[errs[0], errs[4], errs[5], errs[6]],
+                         fmt='s', markerfacecolor='none', markeredgecolor="#99c794",ecolor="#99c794")  # , markeredgewidth=1.5, markersize=6
+            ax2.plot(xsteps, [output_polynomial(params, 0, x) for x in xsteps], c="#71936e", label="Truth level")
+            ax2.errorbar([ yoda_inputs_wcuts["MyOutput_HHBBTT_MCGen_14TeV_000459_FTTT.yoda.gz"]["ctthh"],
+                           yoda_inputs_wcuts["MyOutput_HHBBTT_MCGen_14TeV_000047_FTTT.yoda.gz"]["ctthh"], 
+                           yoda_inputs_wcuts["MyOutput_HHBBTT_MCGen_14TeV_000048_FTTT.yoda.gz"]["ctthh"], 
+                           yoda_inputs_wcuts["MyOutput_HHBBTT_MCGen_14TeV_000049_FTTT.yoda.gz"]["ctthh"] ],
+                         [p["xsec_relative"] for p in [data_wcuts[0], data_wcuts[4], data_wcuts[5], data_wcuts[6]]], 
+                         yerr=[errs_wcuts[0], errs_wcuts[4], errs_wcuts[5], errs_wcuts[6]],
+                         fmt='^', markerfacecolor='none', markeredgecolor="#c594c5",ecolor="#c594c5")  # , markeredgewidth=1.5, markersize=6
+            ax2.plot(xsteps, [output_polynomial(params_wcuts, 0, x) for x in xsteps], c="#926d92", label="w/ Cuts")
+            ax2.set_xlabel(r"$c_\mathrm{ttHH}$")
+
+            xsteps = np.linspace(-0.3, 0.3)
+
+            ax3.errorbar([ 0, 0.25, -0.25 ],
+                         [p["xsec_relative"] for p in [data[1], data[7], data[8]]], 
+                         yerr=[errs[1], errs[7], errs[8]],
+                         fmt='s', markerfacecolor='none', markeredgecolor="#99c794",ecolor="#99c794")  # , markeredgewidth=1.5, markersize=6
+            ax3.plot(xsteps, [output_polynomial_z(params, z) for z in xsteps], c="#71936e", label="Truth level")
+
+            ax3.errorbar([ 0, 0.25, -0.25 ],
+                         [p["xsec_relative"] for p in [data_wcuts[1], data_wcuts[7], data_wcuts[8]]], 
+                         yerr=[errs_wcuts[1], errs_wcuts[7], errs_wcuts[8]],
+                         fmt='^', markerfacecolor='none', markeredgecolor="#c594c5",ecolor="#c594c5")  # , markeredgewidth=1.5, markersize=6
+            ax3.plot(xsteps, [output_polynomial_z(params_wcuts, z) for z in xsteps], c="#926d92", label="w/ Cuts")
+
+            ax3.set_xlabel(r"$c_\mathrm{ggHH}*c_\mathrm{cttHH}|_{c_\mathrm{ggHH}=0.5}$")
+            fig.savefig(f"/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots_SM_ref/bin_{total_bins}.pdf")
+
         break
 
     if not succeeded:
         failed_all += 1
-        # print(f"Bin ({SM_bin.xMid()},{SM_bin.yMid()},{SM_bin.zMid()}) FAILED for all tolerances.")
 
-    # print("take a breake, you made it through the first try :)")
-    # break
     # raise IndexError("take a breake :)")
 
 
@@ -258,3 +314,4 @@ for t in tolerances:
     print(f" tol={t:8g} : attempted ={attempted[t]:5d}, succeeded ={succeeded_at[t]:5d}, failed ={failed_at[t]:5d}")
 print(f"Bad attempts that took more than one try: {late_success}")
 print(f"Bad attempts that succeeded in last try: {latest_success}")
+print(f"Other special bins: {special_bins}")
