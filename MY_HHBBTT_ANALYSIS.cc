@@ -402,7 +402,7 @@ namespace Rivet {
       // Make sure enough particles are present
       if (_analysisCuts) {
         if ( ! ((taus.size() == 2) && (bjets.size() == 2)) ) {
-          std::cerr << YELLOW "WARNING:" RESET " Event vetoed: too little taus or b-jets. Event: " << _tmpEventCount << ", Sample: " << _dataIdNr << std::endl;
+          std::cout << YELLOW "WARNING:" RESET " Event vetoed: too little taus or b-jets. Event: " << _tmpEventCount << ", Sample: " << _dataIdNr << std::endl;
           vetoEvent;
         }
       }
@@ -570,6 +570,7 @@ namespace Rivet {
         for ( ; _name != _reweightingVariableNames.end(); ++_name, ++_values) {
           if (_h.count(*_name) != 1) {
             std::cerr << YELLOW "ERROR:" RESET " name of a reweighting variable did not fit any histogram! Check the spelling.";
+            std::exit(EXIT_FAILURE);
           }
           if      (*_name ==          "m_HH" ) _reweightingConst *= getReweightingConst(*_name,  m_HH, *_values);
           else if (*_name ==          "pT_HH") _reweightingConst *= getReweightingConst(*_name, pT_HH, *_values);
@@ -654,7 +655,7 @@ namespace Rivet {
 
       // 
       // if (!(m_bb<=140*GeV && m_bb>=110*GeV)) {
-      //   std::cerr << YELLOW "Warning: " RESET "m_bb is outside the expected range" YELLOW "!!!" RESET " It has a value of " << m_bb << std::endl;
+      //   std::cout << YELLOW "Warning: " RESET "m_bb is outside the expected range" YELLOW "!!!" RESET " It has a value of " << m_bb << std::endl;
       // }
       // _cutflows->fillnext("Taus",(m_tautau<=140*GeV && m_tautau>=110*GeV));  // "110 GeV <= m_tautau <= 140 GeV"
       // _cutflows->fillnext("Bjets",(m_bb<=140*GeV && m_bb>=110*GeV));  // "110 GeV <= m_bb <= 140 GeV"
