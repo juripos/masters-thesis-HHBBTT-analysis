@@ -95,6 +95,11 @@ for histo_name in histo_names:
         # Ersetze alle alten Bausteine durch den neuen
         text = text.replace(block, new_block)
 
+    # Correct the labels e.g. cgghhm0p5 -> r"$c_{ggHH}=-0.5$"
+    label_pattern = r"\b(cgghh|ctthh)(m)?([0-9]+p[0-9]+)(\\_)?"
+    text = re.sub(label_pattern, replace_coeff, text)
+    text = re.sub(label_pattern, replace_coeff, text)
+
     # Check if chi2 annotation exists:
     pattern_chi2 = r', \$\\chi\^2=.*?\$'
     match_chi2 = re.findall(pattern_chi2, text)

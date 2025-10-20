@@ -2,7 +2,7 @@ legend_handles = dict() # keep track of handles for the legend
 # reference data in main panel
 cmap = 'cividis'
 X = np.unique(dataf['xpoints'])
-left_xedge=0.0
+left_xedge=250.0
 xedges = [left_xedge,]
 for i in range(len(X)):
     xedges.append(xedges[i] + 2*(X[i]-xedges[i]))

@@ -84,3 +84,23 @@ def replace_dict_in_text(text__data : str, start_string : str, updated_dict: dic
 
     text__data = (text__data[:start_pos-1] + str(updated_dict) + " " + text__data[end_pos+1:] )
     return text__data
+
+# The following is used together with re.sub and the pattern: r"\b(cgghh|ctthh)(m)?([0-9]+p[0-9]+)(_)?"
+def replace_coeff(match):
+    coeff = match.group(1)
+    sign = '-' if match.group(2) == 'm' else ''
+    number = match.group(3).replace('p', '.')
+    
+    if coeff.startswith("cgghh"):
+        subscript = "ggHH"
+    elif coeff.startswith("ctthh"):
+        subscript = "ttHH"
+    else:
+        subscript = coeff
+    
+    result = rf"$c_{{{subscript}}}={sign}{number}$"
+    
+    # If there's a trailing underscore (matched in group 4), replace it with a comma + space
+    if match.group(4):
+        result += "\"\"\\n\"r\""
+    return result
