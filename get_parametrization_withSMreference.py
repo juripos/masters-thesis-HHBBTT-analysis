@@ -3,7 +3,6 @@ import numpy as np
 from efttools.utils.Parametrization import Parametrization
 import matplotlib.pyplot as plt
 from matplotlib import cm
-import json
 
 """
     data = {'wilson_data': ..., 'xsec_relative'}
@@ -152,17 +151,17 @@ special_bins = []
 results = []
 
 # Get the parametrization for each bin
-for SM_bin, SM_bin_wcuts in zip(SM_histogram.bins(),SM_histogram_wcuts.bins()):
+for SM_bin in SM_histogram.bins():
     total_bins+=1
     # Get the SM bin separately, as a reference bin for extracting midpoints, calculating xsec_rel, etc.
     sigma_SM = SM_bin.val()
-    sigma_SM_wcuts = SM_bin_wcuts.val()
+    sigma_SM_wcuts = SM_histogram_wcuts._bin(SM_bin.index()).val()
     # print("look at attribtes with dir(SM_bin): ", dir(SM_bin))
     # print("look at help with help(SM_bin.val): ", help(SM_bin.val))
     # print("look at type with type(SM_bin.relErr): ", (SM_bin.sources()))
     # relErr_SM = SM_bin.relErr()
     relErr_SM = np.abs(SM_bin.relErr("stats")[-1])
-    relErr_SM_wcuts = np.abs(SM_bin_wcuts.relErr("stats")[-1])
+    relErr_SM_wcuts = np.abs(SM_histogram_wcuts._bin(SM_bin.index()).relErr("stats")[-1])
     print("relErr_SM = ", relErr_SM)
     print("relErr_SM_wcuts = ", relErr_SM_wcuts)
     # print("!!!!!!!!!! relErr_SM = ", relErr_SM)
@@ -181,9 +180,9 @@ for SM_bin, SM_bin_wcuts in zip(SM_histogram.bins(),SM_histogram_wcuts.bins()):
         if fname == "MyOutput_HHBBTT_MCGen_14TeV_000459_TTTF.yoda.gz": continue
         if fname_wcuts == "MyOutput_HHBBTT_MCGen_14TeV_000459_FTTT.yoda.gz": continue
         sigma_c = all_hists[fname]._bin(SM_bin.index()).val()
-        sigma_c_wcuts = all_hists_wcuts[fname_wcuts]._bin(SM_bin_wcuts.index()).val()
+        sigma_c_wcuts = all_hists_wcuts[fname_wcuts]._bin(SM_bin.index()).val()
         relErr_c = np.abs(all_hists[fname]._bin(SM_bin.index()).relErr("stats")[-1])
-        relErr_c_wcuts = np.abs(all_hists_wcuts[fname_wcuts]._bin(SM_bin_wcuts.index()).relErr("stats")[-1])
+        relErr_c_wcuts = np.abs(all_hists_wcuts[fname_wcuts]._bin(SM_bin.index()).relErr("stats")[-1])
         print("relErr_c = ", relErr_c)
         print("relErr_c_wcuts = ", relErr_c_wcuts)
         entry = {"wilson_data": coeffs, "xsec_relative": xsec_rel(sigma_c)}
@@ -220,7 +219,6 @@ for SM_bin, SM_bin_wcuts in zip(SM_histogram.bins(),SM_histogram_wcuts.bins()):
         poly_str_wcuts = Parametrization.to_polynomial(param_wcuts)
 
         print(f"Bin ({SM_bin.xMid()},{SM_bin.yMid()},{SM_bin.zMid()}) succeeded at tol={tol}")
-        print(f"Bin ({SM_bin_wcuts.xMid()},{SM_bin_wcuts.yMid()},{SM_bin_wcuts.zMid()}) succeeded at tol={tol}")
         print(f"  Poly:  {poly_str}\n")
         print(f"  Poly:  {poly_str_wcuts}\n")
 
