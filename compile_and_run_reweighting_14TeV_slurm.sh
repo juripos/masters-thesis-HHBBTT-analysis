@@ -180,7 +180,6 @@ for ((i=1; i<=NITER; i++)); do
     # Edit the reweighting variable
     index=$(( i - 1 ))
     r=${ReweightingSamples[$index]}
-    # sed -i "0,/REWEIGHTING=.*/s|REWEIGHTING=.*|REWEIGHTING=${ReweightingSamples[$index]}|" run_rivet_hepmc_14TeV.sh
 
     # # # if [[ $i -lt 6 ]]; then
     # echo skipping iter $i
@@ -188,6 +187,7 @@ for ((i=1; i<=NITER; i++)); do
     # # # fi
 
     sed -i "s|#SBATCH --ntasks-per-node=.*|#SBATCH --ntasks-per-node=142|" submit_rivet_hepmc_to_slurm.sh
+    sleep 3
     # Submit the three jobs
     jid1=$(sbatch submit_rivet_hepmc_to_slurm.sh -n "$n" -r "$r" -a "$a" 0 142     | awk '{print $4}')
     jid2=$(sbatch submit_rivet_hepmc_to_slurm.sh -n "$n" -r "$r" -a "$a" 0 142 142 | awk '{print $4}')
@@ -261,7 +261,7 @@ for sample in ${ReweightingSamples[@]}; do
         continue
     fi
 
-    logfile="${RUNDIR}/output_logs/merge_and_reduce_reweighting_${sample}.log"
+    logfile="${OUTBASE}/merge_and_reduce_reweighting_${AnaOptions}_${sample}.out"
     echo "=== Starting merge+reduction for sample ${sample} ==="
 
     (
@@ -272,6 +272,8 @@ for sample in ${ReweightingSamples[@]}; do
 
         outred="${OUTBASE}/MyOutput_HHBBTT_MCGen_14TeV_reduced_000459_${AnaOptions}_${sample}.yoda.gz"
         yoda2yoda --unmatch '(.*/_.*|.*\[.*\].*|.*/n_Jet.*|.*/m_.*|.*/eta_HH|.*/dR.*|.*/cos.*|.*/HT_Jets|.*/MET.*)' $outfile $outred
+        sleep 3
+        rm ${outputs[@]}
     ) > $logfile 2>&1 &
 
     echo "Output written to $logfile"

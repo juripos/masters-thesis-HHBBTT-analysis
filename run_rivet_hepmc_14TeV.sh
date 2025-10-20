@@ -255,6 +255,8 @@ else
     # might all need run separately
     # yoda2yoda --unmatch ".*/_.*" --unmatch ".*\[.*\].*" --unmatch ".*/n_Jet.*" --unmatch ".*/m_.*" --unmatch ".*/eta_HH" --unmatch ".*/dR.*" --unmatch ".*/cos.*" --unmatch ".*/HT_Jets" --unmatch ".*/MET.*" Reduced_Output.yoda.gz Reduced_Output.yoda.gz
     yoda2yoda --unmatch "(.*/_.*|.*\[.*\].*|.*/n_Jet.*|.*/m_.*|.*/eta_HH|.*/dR.*|.*/cos.*|.*/HT_Jets|.*/MET.*)" /home/fr/fr_jp342/my-hhbbtt-analysis-project/MyOutput_HHBBTT_MCGen_14TeV_${id%%_*}_${OutputName##*_} /home/fr/fr_jp342/my-hhbbtt-analysis-project/MyOutput_HHBBTT_MCGen_14TeV_reduced_${id%%_*}_${OutputName##*_}
+    sleep 3
+    rm ${OutputFiles[@]}
 fi
 # rivet-merge --pwd --assume-reentrant -j $FileNr -e -o /home/fr/fr_jp342/my-hhbbtt-analysis-project/MyOutput_HHBBTT_MCGen_14TeV_${id%%_*}_ev${LastEvent}_${OutputName##*_} ${OutputFiles[@]}
 # rivet-merge --pwd --assume-reentrant -j $FileNr -e -o /home/fr/fr_jp342/my-hhbbtt-analysis-project/MyOutput_HHBBTT_MCGen_14TeV_${id%%_*}_ev${LastEvent}_${OutputName##*_} ${OutputName%/*}/*

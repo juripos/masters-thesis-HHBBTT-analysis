@@ -90,6 +90,7 @@ fi
 
 
 sed -i "s|#SBATCH --ntasks-per-node=.*|#SBATCH --ntasks-per-node=142|" submit_rivet_hepmc_to_slurm.sh
+sleep 3
 
 jid1=$(sbatch submit_rivet_hepmc_to_slurm.sh -n "$n" -a "$a" 0 142     | awk '{print $4}')
 jid2=$(sbatch submit_rivet_hepmc_to_slurm.sh -n "$n" -a "$a" 0 142 142 | awk '{print $4}')
@@ -97,12 +98,15 @@ jid3=$(sbatch submit_rivet_hepmc_to_slurm.sh -n "$n" -a "$a" 0 142 284 | awk '{p
 echo "Submitted SM jobs: $jid1 $jid2 $jid3"
 sleep 3
 sed -i "s|#SBATCH --ntasks-per-node=.*|#SBATCH --ntasks-per-node=38|" submit_rivet_hepmc_to_slurm.sh
+sleep 3
 sbatch submit_rivet_hepmc_to_slurm.sh -n "$n" -a "$a" 1
 sbatch submit_rivet_hepmc_to_slurm.sh -n "$n" -a "$a" 2
 sbatch submit_rivet_hepmc_to_slurm.sh -n "$n" -a "$a" 3
 sbatch submit_rivet_hepmc_to_slurm.sh -n "$n" -a "$a" 4
 sbatch submit_rivet_hepmc_to_slurm.sh -n "$n" -a "$a" 5
 sbatch submit_rivet_hepmc_to_slurm.sh -n "$n" -a "$a" 6
+sbatch submit_rivet_hepmc_to_slurm.sh -n "$n" -a "$a" 7
+sbatch submit_rivet_hepmc_to_slurm.sh -n "$n" -a "$a" 8
 
 squeue
 echo "Waiting for the jobs to finish, and then combine the SM outputs"
@@ -139,20 +143,30 @@ RUNDIR="/work/classic/fr_jp342-event_generation/rivet_run/000459"
 OUTBASE="/home/fr/fr_jp342/my-hhbbtt-analysis-project"
 AnaOptions=${a:-TTTF}
 
-# Collect only the correct non-reweighting outputs
+# Collect only the correct non-reweighting SM outputs
 outputs=(${RUNDIR}/MyOutput_HHBBTT_MCGen_14TeV_000459_*_${AnaOptions}.yoda.gz)
 
 if [[ ${#outputs[@]} -eq 1 ]]; then  # there is one element in the array if it fails to find the output files
     echo "No output files found to merge!"
 else
+    logfile="${OUTBASE}/merge_and_reduce_SM_${AnaOptions}.log"
+    echo "=== Starting merge+reduction for the SM sample ==="
+    
+    (
     outfile="${OUTBASE}/MyOutput_HHBBTT_MCGen_14TeV_000459_${AnaOptions}.yoda.gz"
     echo "Merging ${#outputs[@]} files into $outfile"
     rivet-merge --pwd --assume-reentrant -e -o "$outfile" ${outputs[@]}
 
     outred="${OUTBASE}/MyOutput_HHBBTT_MCGen_14TeV_reduced_000459_${AnaOptions}.yoda.gz"
-    echo Reducing the output
-    yoda2yoda --unmatch "(.*/_.*|.*\[.*\].*|.*/n_Jet.*|.*/m_.*|.*/eta_HH|.*/dR.*|.*/cos.*|.*/HT_Jets|.*/MET.*)" "$outfile" "$outred"
+    yoda2yoda --unmatch '(.*/_.*|.*\[.*\].*|.*/n_Jet.*|.*/m_.*|.*/eta_HH|.*/dR.*|.*/cos.*|.*/HT_Jets|.*/MET.*)' "$outfile" "$outred"
+    sleep 3
+    rm ${outputs[@]}
+    ) > $logfile 2>&1 &
+    
+    echo "Output written to $logfile"
 fi
 
+wait
+echo "Outputs merged and reduced."
 
 # rivet-merge --pwd --assume-reentrant -e -o /home/fr/fr_jp342/my-hhbbtt-analysis-project/MyOutput_HHBBTT_MCGen_14TeV_000459_TTTF.yoda.gz /work/classic/fr_jp342-event_generation/rivet_run/000459/*
