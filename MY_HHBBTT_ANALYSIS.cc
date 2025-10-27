@@ -216,9 +216,11 @@ namespace Rivet {
       /// see also: YODA Repository (release-2-0-x) /data/texmf/tex/latex/SIunits/SIunits.sty
       ///       or: YODA Repository (release-2-0-x) /data/texmf/tex/latex/sfmath/sfmath.sty
       /// possible solution: replace all '\mathrm' in the Histogram.py files by '\text'
-      const strings cfnames_Taus = {"Taus and Jets", "Higgs as parent", "bb$\\tau\\tau$", "Basic cuts (JHEP07(2023)040)", "110 GeV $\\leq m_{\\tau\\tau} \\leq 140$ GeV"};
+      const strings cfnames_Taus = {"tau cuts", "overlap removal 1", "overlap removal 2", "overlap removal 3", "overlap removal 4", 
+                                    "overlap removal 5", "overlap removal 6", "finding bjets", "containing bbtautau"};
       // const strings cfnames_Bjets_trueH = {"Taus and Jets", "Bjets", "bb$\\tau\\tau$", "Basic cuts (JHEP07(2023)040)", "110 GeV $\\leq m_\\text{bb} \\leq 140$ GeV"};  // "Higgs Boson from Bjet",
-      const strings cfnames_Bjets = {"Taus and Jets", "Bjets", "bb$\\tau\\tau$", "Basic cuts (JHEP07(2023)040)", "110 GeV $\\leq m_\\text{bb} \\leq 140$ GeV"};
+      const strings cfnames_Bjets = {"tau cuts", "overlap removal 1", "overlap removal 2", "overlap removal 3", "overlap removal 4", 
+                                    "overlap removal 5", "overlap removal 6", "finding bjets", "containing bbtautau"};
       book(_cutflows, cfheaders, {cfnames_Taus, cfnames_Bjets});  // _trueH ? cfnames_Bjets_trueH : cfnames_Bjets
 
       // Book histograms
@@ -233,7 +235,6 @@ namespace Rivet {
       // (This was the latest from my own studies)
       // book(_h["m_HH"],                 "m_HH",  {0., 240., 260., 290., 330., 360.0, 380.0, 400.0, 420., 440., 460., 480., 500., 530., 560., 600., 650., 710., 770., 850., 920., 970., 1060., 1150., 1250., 1350., 1450., 1575., 1700.});
       book(_h["m_HH"],                 "m_HH",  {250., 270., 290., 310., 330., 350., 370., 390., 410., 430., 450., 490., 530., 570., 610., 650., 700., 750., 800., 850., 900., 1000., 1200., 1400.});
-      book(_h["pT_HH_normal"], "pT_HH_normal",  60,   0., 200.);
       // (This was the latest from my own studies) 
       // book(_h["pT_HH"],               "pT_HH",  {0.0, 3., 6., 9., 12., 15., 18., 21., 24., 27., 30.0, 35., 40.0, 50.0, 60.0, 70.0, 87.0, 110.0, 140.0, 170.0, 230.0, 300.0, 400.0, 500.0, 650.0});  // , 600.0,.. , 700.0, 800.0, 900.0, 1000.});
       book(_h["pT_HH"],               "pT_HH",  {0., 20., 40., 70., 100., 140., 200., 290., 2500.});
@@ -258,6 +259,7 @@ namespace Rivet {
       if (_R2) {
         std::cout <<     "m_HH_normal bins: " << makeBinsExp(100., 1400., 25, 0.1) << " exponent: 0.1" << std::endl;
         book(_h["m_HH_normal"],   "m_HH_normal", makeBinsExp(100., 1400., 25, 0.1));
+        book(_h["pT_HH_normal"], "pT_HH_normal",  60,   0., 200.);
         book(_h["pT_H_lead"],       "pT_H_lead",  60,   0., 500.);
         book(_h["pT_H_sublead"], "pT_H_sublead",  60,   0., 500.);
         book(_h["dR_bb"],                "dR_bb",  30,   0., 6.);
@@ -270,6 +272,10 @@ namespace Rivet {
       } else {
         std::cout <<     "m_HH_normal bins: " << makeBinsExp(100., 1400., 25, 0.1) << " exponent: 0.1" << std::endl;
         book(_h["m_HH_normal"],   "m_HH_normal", makeBinsExp(100., 1400., 25, 0.1));
+
+        std::cout <<     "pT_HH_normal bins: "<< makeBinsExp(1.,  800., 15, 0.3) << " exponent: 0.3" << std::endl;
+        book(_h["pT_HH_normal"], "pT_HH_normal", makeBinsExp(1.,  800., 15, 0.3));
+        
         std::cout <<       "pT_H_lead bins: " << makeBinsExp(1., 1000., 25, 0.4) << " exponent: 0.4" << std::endl;
         book(_h["pT_H_lead"],       "pT_H_lead", makeBinsExp(1., 1000., 25, 0.4));
 
@@ -300,6 +306,7 @@ namespace Rivet {
       book(_h["dR_b1tau1"],        "dR_b1tau1",  30,   0., 6.);
       book(_h["dR_b2tau2"],        "dR_b2tau2",  30,   0., 6.);
       book(_w["weights1D"],         "weights1D", {-40000.,-4.,-2.,-1.,0.,1.,2.,3.,4.,6.,10.,40.,100.,500.,2000.,10000.,40000.});
+      book(_w["weights_280_30_0p125"], "weights_280_30_0p125", {-40000.,-4.,-2.,-1.,0.,1.,2.,3.,4.,6.,10.,40.,100.,500.,2000.,10000.,40000.});
 
       // Book correlation histogram
       book(_c["corr_mHH_NJet"], "corr_mHH_NJet", 40, 0.0, 1600.0
@@ -363,6 +370,7 @@ namespace Rivet {
         tau.setMomentum(correct_tau_momentum);
       }
       iselect(taus, tau_cut);
+      _cutflows->fillnext("Taus", taus.size() > 1);  // "tau cuts"
 
 
       // Retrive electrons
@@ -377,27 +385,34 @@ namespace Rivet {
         // 2. (1)
         idiscardIfAnyDeltaRLess(taus, electrons, 0.2);
         idiscardIfAnyDeltaRLess(taus, muons, 0.2);
+        _cutflows->fillnext("Taus", taus.size() > 1);  // "overlap removal 1"
         
         // 4. (2)
         idiscardIfAnyDeltaRLess(jets, electrons, 0.2);
+        _cutflows->fillnext("Taus", taus.size() > 1);  // "overlap removal 2"
         
         // 5. (3)
         idiscardIfAnyDeltaRLess(electrons, jets, 0.4);
+        _cutflows->fillnext("Taus", taus.size() > 1);  // "overlap removal 3"
         
         // 6. (4)
         idiscard(jets, [](const Jet& _jet){ return _jet.particles().size() < 3; });
+        _cutflows->fillnext("Taus", taus.size() > 1);  // "overlap removal 4"
         
         // 7. (5)
         idiscardIfAnyDeltaRLess(muons, jets, 0.4);
+        _cutflows->fillnext("Taus", taus.size() > 1);  // "overlap removal 5"
         
         // 8. (6)
         idiscardIfAnyDeltaRLess(jets, taus, 0.2);
+        _cutflows->fillnext("Taus", taus.size() > 1);  // "overlap removal 6"
       }
 
       
       // Find bjets:
       // Select jets ghost-associated to B-hadrons with a certain fiducial selection
       Jets bjets = select(jets, hasBTag());
+      _cutflows->fillnext("Taus", taus.size() > 1 && bjets.size() > 1); // "finding bjets"
 
       // Make sure enough particles are present
       if (_analysisCuts) {
@@ -406,6 +421,7 @@ namespace Rivet {
           vetoEvent;
         }
       }
+      _cutflows->fillnext("Taus", (taus.size() == 2) && (bjets.size() == 2));  // "containing bbtautau"
       
       // Retreive the true Higgs from the bjets based on the Analysis Option TRUEBH
       Particle higgs_from_bjets;
@@ -638,6 +654,12 @@ namespace Rivet {
       // Fill weights histogram
       const Weight _weight = event.weights()[0] * _reweightingConst;
       _w["weights1D"]->fill(_weight, 1 / _weight);
+      // const doubles bins_3DmHH = {250., 270., 290., 310., 330., 350., 370., 390., 410., 430., 450., 490., 530., 570., 610., 650., 700., 750., 800., 850., 900., 1000., 1200., 1400., 8000.};
+      // const doubles bins_3DpT = {0., 20., 40., 70., 100., 140., 200., 290., 420., 4000.};  // added the new binedge at 420.,
+      // const doubles bins_3Dcos = {0., 0.25, 0.5, 0.75, 1.0};
+      if (m_HH >= 270. && m_HH < 290. && pT_HH >= 20. && pT_HH < 40. && cos_theta_star >= 0. && cos_theta_star < 0.25) {
+        _w["weights_280_30_0p125"]->fill(_weight, 1 / _weight);
+      }
       // _w3["_w3D__m_HH__pT_HH__cos_theta_star"]->fill({m_HH, pT_HH, cos_theta_star}, 1/_weight);
 
       // Fill the eventCount for later normalizing the weight histograms
@@ -682,7 +704,7 @@ namespace Rivet {
         for ( auto bin : _r["_3D__m_HH__pT_HH__cos_theta_star"]->bins()) {
           const double _entries = bin.numEntries();
           if (_entries < 10.) {
-            std::cout << "the bin at m_HH, pT_hh, cos = " << bin.xMid() << ", " << bin.yMid() << ", " << bin.zMid() << " has only " << _entries << " entries." << std::endl;
+            std::cout << "In sample " << _dataIdNr << ": the bin at m_HH, pT_hh, cos = " << bin.xMid() << ", " << bin.yMid() << ", " << bin.zMid() << " has only " << _entries << " entries." << std::endl;
           }
           _pr3["_number_of_entries"]->fill({ bin.xMid(), bin.yMid(), bin.zMid(), _entries});
           // bin.errW
@@ -1200,6 +1222,7 @@ namespace Rivet {
     }
 
     doubles makeBinsExp(const double& _start, const double& _stop, const size_t& _n_steps, const double& exponent) {
+      // exponent should be between 0 and 1, 1 = linear, the smaller the more log-like
       if (_start <= 0) {
         std::cerr << YELLOW "Warning: " RESET "you should not use values <= 0 as starting point in the makeBinsExp() method" << std::endl;
         return makeBinsExp((_start + 1.), _stop, _n_steps, exponent);

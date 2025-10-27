@@ -9,7 +9,143 @@ rivet -n 2000 -o Rivet1.yoda --pwd -a MY_HHBBTT_ANALYSIS:INVISIBLES=TRUE:MUONS=T
 rivet-merge --assume-reentrant -e -o Rivet.yoda Rivet[1,2].yoda --pwd
 
 rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_MCGen_14TeV_reduced_000459_TTTF.yoda.gz:"Title=SM":"LineColor=${COLORS[0]}" MyOutput_HHBBTT_MCGen_14TeV_reduced_000044_TTTF.yoda.gz:"Title=000044":"LineColor=${COLORS[1]}" MyOutput_HHBBTT_MCGen_14TeV_reduced_000045_TTTF.yoda.gz:"Title=000045":"LineColor=${COLORS[2]}" MyOutput_HHBBTT_MCGen_14TeV_reduced_000046_TTTF.yoda.gz:"Title=000046":"LineColor=${COLORS[3]}" MyOutput_HHBBTT_MCGen_14TeV_reduced_000047_TTTF.yoda.gz:"Title=000047":"LineColor=${COLORS[4]}" MyOutput_HHBBTT_MCGen_14TeV_reduced_000048_TTTF.yoda.gz:"Title=000048":"LineColor=${COLORS[5]}" MyOutput_HHBBTT_MCGen_14TeV_reduced_000049_TTTF.yoda.gz:"Title=000049":"LineColor=${COLORS[6]}"
-rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_MCGen_14TeV_reduced_000045_TTTF.yoda.gz:"Title=000045":"LineColor=${COLORS[1]}" MyOutput_HHBBTT_MCGen_14TeV_reduced_000459_TTTF_000045.yoda.gz:"Title=SM rw":"LineColor=${COLORS[2]}" MyOutput_HHBBTT_MCGen_14TeV_reduced_000459_TTTF.yoda.gz:"Title=SM":"LineColor=${COLORS[0]}"
+
+./plot_rivet_14TeV.sh 0
+./save_rivet_plots.sh "Plotting only 000459, after having changed the binning:\n  new binedge in bins_3DpT at 420.\n  pT_H_lead bins: [ 0 10 30 50 80 110 140 180 230 270 320 380 430 490 560 620 690 770 840 920 1000 ]\n  pT_H_sublead bins: [ 0 10 10 20 40 50 70 100 130 160 190 230 260 310 350 400 460 510 570 630 700 ]\n  HT_Jets bins: [ 0 30 90 180 310 470 670 900 1170 1470 1810 2180 2580 3020 3490 4000 ]\n  MET bins: [ 0 10 40 80 140 210 300 400 520 650 800 ]\n  pT_Jet_lead bins: [ 0 10 30 60 90 140 200 270 340 430 520 630 740 870 1000 1140 1290 1460 1630 1810 2000 ]\n  pT_Jet_sublead bins: [ 0 10 20 30 50 70 100 140 180 220 270 320 380 440 500 570 650 730 820 910 1000 ]" "New binning; Overview: 14 TeV SM"
+./plot_rivet_14TeV.sh 1
+./save_rivet_plots.sh "Plotting only 000044, after having changed the binning:\n  new binedge in bins_3DpT at 420.\n  pT_H_lead bins: [ 0 10 30 50 80 110 140 180 230 270 320 380 430 490 560 620 690 770 840 920 1000 ]\n  pT_H_sublead bins: [ 0 10 10 20 40 50 70 100 130 160 190 230 260 310 350 400 460 510 570 630 700 ]\n  HT_Jets bins: [ 0 30 90 180 310 470 670 900 1170 1470 1810 2180 2580 3020 3490 4000 ]\n  MET bins: [ 0 10 40 80 140 210 300 400 520 650 800 ]\n  pT_Jet_lead bins: [ 0 10 30 60 90 140 200 270 340 430 520 630 740 870 1000 1140 1290 1460 1630 1810 2000 ]\n  pT_Jet_sublead bins: [ 0 10 20 30 50 70 100 140 180 220 270 320 380 440 500 570 650 730 820 910 1000 ]" "New binning; Overview: 14 TeV cgghh0p5"
+./plot_rivet_14TeV.sh 2
+./save_rivet_plots.sh "Plotting only 000045, after having changed the binning:\n  new binedge in bins_3DpT at 420.\n  pT_H_lead bins: [ 0 10 30 50 80 110 140 180 230 270 320 380 430 490 560 620 690 770 840 920 1000 ]\n  pT_H_sublead bins: [ 0 10 10 20 40 50 70 100 130 160 190 230 260 310 350 400 460 510 570 630 700 ]\n  HT_Jets bins: [ 0 30 90 180 310 470 670 900 1170 1470 1810 2180 2580 3020 3490 4000 ]\n  MET bins: [ 0 10 40 80 140 210 300 400 520 650 800 ]\n  pT_Jet_lead bins: [ 0 10 30 60 90 140 200 270 340 430 520 630 740 870 1000 1140 1290 1460 1630 1810 2000 ]\n  pT_Jet_sublead bins: [ 0 10 20 30 50 70 100 140 180 220 270 320 380 440 500 570 650 730 820 910 1000 ]" "New binning; Overview: 14 TeV cgghh1p0"
+./plot_rivet_14TeV.sh 3
+./save_rivet_plots.sh "Plotting only 000046, after having changed the binning:\n  new binedge in bins_3DpT at 420.\n  pT_H_lead bins: [ 0 10 30 50 80 110 140 180 230 270 320 380 430 490 560 620 690 770 840 920 1000 ]\n  pT_H_sublead bins: [ 0 10 10 20 40 50 70 100 130 160 190 230 260 310 350 400 460 510 570 630 700 ]\n  HT_Jets bins: [ 0 30 90 180 310 470 670 900 1170 1470 1810 2180 2580 3020 3490 4000 ]\n  MET bins: [ 0 10 40 80 140 210 300 400 520 650 800 ]\n  pT_Jet_lead bins: [ 0 10 30 60 90 140 200 270 340 430 520 630 740 870 1000 1140 1290 1460 1630 1810 2000 ]\n  pT_Jet_sublead bins: [ 0 10 20 30 50 70 100 140 180 220 270 320 380 440 500 570 650 730 820 910 1000 ]" "New binning; Overview: 14 TeV cgghhm0p5"
+./plot_rivet_14TeV.sh 4
+./save_rivet_plots.sh "Plotting only 000047, after having changed the binning:\n  new binedge in bins_3DpT at 420.\n  pT_H_lead bins: [ 0 10 30 50 80 110 140 180 230 270 320 380 430 490 560 620 690 770 840 920 1000 ]\n  pT_H_sublead bins: [ 0 10 10 20 40 50 70 100 130 160 190 230 260 310 350 400 460 510 570 630 700 ]\n  HT_Jets bins: [ 0 30 90 180 310 470 670 900 1170 1470 1810 2180 2580 3020 3490 4000 ]\n  MET bins: [ 0 10 40 80 140 210 300 400 520 650 800 ]\n  pT_Jet_lead bins: [ 0 10 30 60 90 140 200 270 340 430 520 630 740 870 1000 1140 1290 1460 1630 1810 2000 ]\n  pT_Jet_sublead bins: [ 0 10 20 30 50 70 100 140 180 220 270 320 380 440 500 570 650 730 820 910 1000 ]" "New binning; Overview: 14 TeV ctthh0p5"
+./plot_rivet_14TeV.sh 5
+./save_rivet_plots.sh "Plotting only 000048, after having changed the binning:\n  new binedge in bins_3DpT at 420.\n  pT_H_lead bins: [ 0 10 30 50 80 110 140 180 230 270 320 380 430 490 560 620 690 770 840 920 1000 ]\n  pT_H_sublead bins: [ 0 10 10 20 40 50 70 100 130 160 190 230 260 310 350 400 460 510 570 630 700 ]\n  HT_Jets bins: [ 0 30 90 180 310 470 670 900 1170 1470 1810 2180 2580 3020 3490 4000 ]\n  MET bins: [ 0 10 40 80 140 210 300 400 520 650 800 ]\n  pT_Jet_lead bins: [ 0 10 30 60 90 140 200 270 340 430 520 630 740 870 1000 1140 1290 1460 1630 1810 2000 ]\n  pT_Jet_sublead bins: [ 0 10 20 30 50 70 100 140 180 220 270 320 380 440 500 570 650 730 820 910 1000 ]" "New binning; Overview: 14 TeV ctthh1p0"
+./plot_rivet_14TeV.sh 6
+./save_rivet_plots.sh "Plotting only 000049, after having changed the binning:\n  new binedge in bins_3DpT at 420.\n  pT_H_lead bins: [ 0 10 30 50 80 110 140 180 230 270 320 380 430 490 560 620 690 770 840 920 1000 ]\n  pT_H_sublead bins: [ 0 10 10 20 40 50 70 100 130 160 190 230 260 310 350 400 460 510 570 630 700 ]\n  HT_Jets bins: [ 0 30 90 180 310 470 670 900 1170 1470 1810 2180 2580 3020 3490 4000 ]\n  MET bins: [ 0 10 40 80 140 210 300 400 520 650 800 ]\n  pT_Jet_lead bins: [ 0 10 30 60 90 140 200 270 340 430 520 630 740 870 1000 1140 1290 1460 1630 1810 2000 ]\n  pT_Jet_sublead bins: [ 0 10 20 30 50 70 100 140 180 220 270 320 380 440 500 570 650 730 820 910 1000 ]" "New binning; Overview: 14 TeV ctthhm0p5"
+
+
+### complete plotting: (14 TeV) ################
+
+./plot_rivet_14TeV.sh 0
+./save_rivet_plots.sh -d "14TeV/TTTF/singleSamples/SM" "Plotting a single sample [SM]" "Overview: SM [TTTF]"
+./plot_rivet_14TeV.sh 1
+./save_rivet_plots.sh -d "14TeV/TTTF/singleSamples/000044" "Plotting a single sample [cgghh0p5]" "Overview: cgghh0p5 [TTTF]"
+./plot_rivet_14TeV.sh 2
+./save_rivet_plots.sh -d "14TeV/TTTF/singleSamples/000045" "Plotting a single sample [cgghh1p0]" "Overview: cgghh1p0 [TTTF]"
+./plot_rivet_14TeV.sh 3
+./save_rivet_plots.sh -d "14TeV/TTTF/singleSamples/000046" "Plotting a single sample [cgghhm0p5]" "Overview: cgghhm0p5 [TTTF]"
+./plot_rivet_14TeV.sh 4
+./save_rivet_plots.sh -d "14TeV/TTTF/singleSamples/000047" "Plotting a single sample [ctthh0p5]" "Overview: ctthh0p5 [TTTF]"
+./plot_rivet_14TeV.sh 5
+./save_rivet_plots.sh -d "14TeV/TTTF/singleSamples/000048" "Plotting a single sample [ctthh1p0]" "Overview: ctthh1p0 [TTTF]"
+./plot_rivet_14TeV.sh 6
+./save_rivet_plots.sh -d "14TeV/TTTF/singleSamples/000049" "Plotting a single sample [ctthhm0p5]" "Overview: ctthhm0p5 [TTTF]"
+./plot_rivet_14TeV.sh 7
+./save_rivet_plots.sh -d "14TeV/TTTF/singleSamples/000091" "Plotting a single sample [xterm 7]" "Overview: xterm (sample 7) [TTTF]"
+./plot_rivet_14TeV.sh 8
+./save_rivet_plots.sh -d "14TeV/TTTF/singleSamples/000093" "Plotting a single sample [xterm 8]" "Overview: xterm (sample 8) [TTTF]"
+
+./plot_rivet_14TeV.sh -a FTTT 0
+./save_rivet_plots.sh -d "14TeV/FTTT/singleSamples/SM" "Plotting a single sample [SM]" "Overview: SM [FTTT]"
+./plot_rivet_14TeV.sh -a FTTT 1
+./save_rivet_plots.sh -d "14TeV/FTTT/singleSamples/000044" "Plotting a single sample [cgghh0p5]" "Overview: cgghh0p5 [FTTT]"
+./plot_rivet_14TeV.sh -a FTTT 2
+./save_rivet_plots.sh -d "14TeV/FTTT/singleSamples/000045" "Plotting a single sample [cgghh1p0]" "Overview: cgghh1p0 [FTTT]"
+./plot_rivet_14TeV.sh -a FTTT 3
+./save_rivet_plots.sh -d "14TeV/FTTT/singleSamples/000046" "Plotting a single sample [cgghhm0p5]" "Overview: cgghhm0p5 [FTTT]"
+./plot_rivet_14TeV.sh -a FTTT 4
+./save_rivet_plots.sh -d "14TeV/FTTT/singleSamples/000047" "Plotting a single sample [ctthh0p5]" "Overview: ctthh0p5 [FTTT]"
+./plot_rivet_14TeV.sh -a FTTT 5
+./save_rivet_plots.sh -d "14TeV/FTTT/singleSamples/000048" "Plotting a single sample [ctthh1p0]" "Overview: ctthh1p0 [FTTT]"
+./plot_rivet_14TeV.sh -a FTTT 6
+./save_rivet_plots.sh -d "14TeV/FTTT/singleSamples/000049" "Plotting a single sample [ctthhm0p5]" "Overview: ctthhm0p5 [FTTT]"
+./plot_rivet_14TeV.sh -a FTTT 7
+./save_rivet_plots.sh -d "14TeV/FTTT/singleSamples/000091" "Plotting a single sample [xterm 7]" "Overview: xterm (sample 7) [FTTT]"
+./plot_rivet_14TeV.sh -a FTTT 8
+./save_rivet_plots.sh -d "14TeV/FTTT/singleSamples/000093" "Plotting a single sample [xterm 8]" "Overview: xterm (sample 8) [FTTT]"
+
+
+./plot_rivet_14TeV.sh 0123
+./save_rivet_plots.sh -d "14TeV/TTTF/cgghhVariations" "All variations of cgghh plotted together" "cgghh results [TTTF]"
+./plot_rivet_14TeV.sh 0456
+./save_rivet_plots.sh -d "14TeV/TTTF/ctthhVariations" "All variations of ctthh plotted together" "ctthh results [TTTF]"
+./plot_rivet_14TeV.sh 078
+./save_rivet_plots.sh -d "14TeV/TTTF/xtermVariations" "All variations of xterms plotted together" "xterms results [TTTF]"
+
+./plot_rivet_14TeV.sh -a FTTT 0123
+./save_rivet_plots.sh -d "14TeV/FTTT/cgghhVariations" "All variations of cgghh plotted together" "cgghh results [FTTT]"
+./plot_rivet_14TeV.sh -a FTTT 0456
+./save_rivet_plots.sh -d "14TeV/FTTT/ctthhVariations" "All variations of ctthh plotted together" "ctthh results [FTTT]"
+./plot_rivet_14TeV.sh -a FTTT 078
+./save_rivet_plots.sh -d "14TeV/FTTT/xtermVariations" "All variations of xterms plotted together" "xterms results [FTTT]"
+
+
+./plot_rivet_14TeV_reweighting.sh 10
+./save_rivet_plots.sh -d "14TeV/TTTF/3Drw/withSM/000044" "Reweighting + SM for cgghh0p5" "Reweighting of cgghh0p5 [TTTF]"
+./plot_rivet_14TeV_reweighting.sh 20
+./save_rivet_plots.sh -d "14TeV/TTTF/3Drw/withSM/000045" "Reweighting + SM for cgghh1p0" "Reweighting of cgghh1p0 [TTTF]"
+./plot_rivet_14TeV_reweighting.sh 30
+./save_rivet_plots.sh -d "14TeV/TTTF/3Drw/withSM/000046" "Reweighting + SM for cgghhm0p5" "Reweighting of cgghhm0p5 [TTTF]"
+./plot_rivet_14TeV_reweighting.sh 40
+./save_rivet_plots.sh -d "14TeV/TTTF/3Drw/withSM/000047" "Reweighting + SM for ctthh0p5" "Reweighting of ctthh0p5 [TTTF]"
+./plot_rivet_14TeV_reweighting.sh 50
+./save_rivet_plots.sh -d "14TeV/TTTF/3Drw/withSM/000048" "Reweighting + SM for ctthh1p0" "Reweighting of ctthh1p0 [TTTF]"
+./plot_rivet_14TeV_reweighting.sh 60
+./save_rivet_plots.sh -d "14TeV/TTTF/3Drw/withSM/000049" "Reweighting + SM for ctthhm0p5" "Reweighting of ctthhm0p5 [TTTF]"
+./plot_rivet_14TeV_reweighting.sh 70
+./save_rivet_plots.sh -d "14TeV/TTTF/3Drw/withSM/000091" "Reweighting + SM for xterm 7" "Reweighting of xterm 7 [TTTF]"
+./plot_rivet_14TeV_reweighting.sh 80
+./save_rivet_plots.sh -d "14TeV/TTTF/3Drw/withSM/000093" "Reweighting + SM for xterm 8" "Reweighting of xterm 8 [TTTF]"
+
+./plot_rivet_14TeV_reweighting.sh -a FTTT 10
+./save_rivet_plots.sh -d "14TeV/FTTT/3Drw/withSM/000044" "Reweighting + SM for cgghh0p5" "Reweighting of cgghh0p5 [FTTT]"
+./plot_rivet_14TeV_reweighting.sh -a FTTT 20
+./save_rivet_plots.sh -d "14TeV/FTTT/3Drw/withSM/000045" "Reweighting + SM for cgghh1p0" "Reweighting of cgghh1p0 [FTTT]"
+./plot_rivet_14TeV_reweighting.sh -a FTTT 30
+./save_rivet_plots.sh -d "14TeV/FTTT/3Drw/withSM/000046" "Reweighting + SM for cgghhm0p5" "Reweighting of cgghhm0p5 [FTTT]"
+./plot_rivet_14TeV_reweighting.sh -a FTTT 40
+./save_rivet_plots.sh -d "14TeV/FTTT/3Drw/withSM/000047" "Reweighting + SM for ctthh0p5" "Reweighting of ctthh0p5 [FTTT]"
+./plot_rivet_14TeV_reweighting.sh -a FTTT 50
+./save_rivet_plots.sh -d "14TeV/FTTT/3Drw/withSM/000048" "Reweighting + SM for ctthh1p0" "Reweighting of ctthh1p0 [FTTT]"
+./plot_rivet_14TeV_reweighting.sh -a FTTT 60
+./save_rivet_plots.sh -d "14TeV/FTTT/3Drw/withSM/000049" "Reweighting + SM for ctthhm0p5" "Reweighting of ctthhm0p5 [FTTT]"
+./plot_rivet_14TeV_reweighting.sh -a FTTT 70
+./save_rivet_plots.sh -d "14TeV/FTTT/3Drw/withSM/000091" "Reweighting + SM for xterm 7" "Reweighting of xterm 7 [FTTT]"
+./plot_rivet_14TeV_reweighting.sh -a FTTT 80
+./save_rivet_plots.sh -d "14TeV/FTTT/3Drw/withSM/000093" "Reweighting + SM for xterm 8" "Reweighting of xterm 8 [FTTT]"
+
+#################################################
+
+
+./run_rivet_hepmc_14TeV.sh -a FTFT -r 000044 -n 2000 0 5
+rivet-merge --pwd --assume-reentrant -j 5 -e -o /home/fr/fr_jp342/my-hhbbtt-analysis-project/MyOutput_HHBBTT_MCGen_14TeV_000459_FTFT_000044.yoda.gz /work/classic/fr_jp342-event_generation/rivet_run/000459/MyOutput_HHBBTT_MCGen_14TeV_000459_0_FTFT_000044.yoda.gz /work/classic/fr_jp342-event_generation/rivet_run/000459/MyOutput_HHBBTT_MCGen_14TeV_000459_400000_FTFT_000044.yoda.gz /work/classic/fr_jp342-event_generation/rivet_run/000459/MyOutput_HHBBTT_MCGen_14TeV_000459_300000_FTFT_000044.yoda.gz /work/classic/fr_jp342-event_generation/rivet_run/000459/MyOutput_HHBBTT_MCGen_14TeV_000459_200000_FTFT_000044.yoda.gz /work/classic/fr_jp342-event_generation/rivet_run/000459/MyOutput_HHBBTT_MCGen_14TeV_000459_100000_FTFT_000044.yoda.gz
+yoda2yoda --unmatch "(.*/_.*|.*\[.*\].*|.*/n_Jet.*|.*/m_.*|.*/eta_HH|.*/dR.*|.*/cos.*|.*/HT_Jets|.*/MET.*)" /home/fr/fr_jp342/my-hhbbtt-analysis-project/MyOutput_HHBBTT_MCGen_14TeV_000459_FTFT_000044.yoda.gz /home/fr/fr_jp342/my-hhbbtt-analysis-project/MyOutput_HHBBTT_MCGen_14TeV_reduced_000459_FTFT_000044.yoda.gz
+
+
+rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_MCGen_14TeV_reduced_000459_TTTF.yoda.gz:"Title=SM":"LineColor=${COLORS[0]}"
+python correct_plot_files.py
+save_rivet_plots "Overview 14TeV samples, new m_HH binning [000459]" "Overview: 14 TeV SM"
+rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_MCGen_14TeV_reduced_000044_TTTF.yoda.gz:"Title=000044":"LineColor=${COLORS[1]}"
+python correct_plot_files.py
+save_rivet_plots "Overview 14TeV samples, new m_HH binning [000044]" "Overview: 14 TeV cgghh0p5"
+rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_MCGen_14TeV_reduced_000045_TTTF.yoda.gz:"Title=000045":"LineColor=${COLORS[2]}"
+python correct_plot_files.py
+save_rivet_plots "Overview 14TeV samples, new m_HH binning [000045]" "Overview: 14 TeV cgghh1p0"
+rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_MCGen_14TeV_reduced_000046_TTTF.yoda.gz:"Title=000046":"LineColor=${COLORS[3]}"
+python correct_plot_files.py
+save_rivet_plots "Overview 14TeV samples, new m_HH binning [000046]" "Overview: 14 TeV cgghhm0p5"
+rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_MCGen_14TeV_reduced_000047_TTTF.yoda.gz:"Title=000047":"LineColor=${COLORS[4]}"
+python correct_plot_files.py
+save_rivet_plots "Overview 14TeV samples, new m_HH binning [000047]" "Overview: 14 TeV ctthh0p5"
+rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_MCGen_14TeV_reduced_000048_TTTF.yoda.gz:"Title=000048":"LineColor=${COLORS[5]}"
+python correct_plot_files.py
+save_rivet_plots "Overview 14TeV samples, new m_HH binning [000048]" "Overview: 14 TeV ctthh1p0"
+rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_MCGen_14TeV_reduced_000049_TTTF.yoda.gz:"Title=000049":"LineColor=${COLORS[6]}"
+python correct_plot_files.py
+save_rivet_plots "Overview 14TeV samples, new m_HH binning [000049]" "Overview: 14 TeV ctthhm0p5"
+
 
 for i in $(seq 10 21); do
   {

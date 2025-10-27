@@ -14,7 +14,7 @@ histo_names = ["e_m_bb","e_m_tautau","e_m_HH","e_pT_HH","e_pT_H_lead","e_pT_H_su
                "e_cos_theta_star_3Dbinning","e_pT_HH_3Dbinning","correlations","number_of_entries_0p0_0p25",
                "number_of_entries_0p25_0p5", "number_of_entries_0p5_0p75", "number_of_entries_0p75_1p0",
                "weights_0p0_0p25", "weights_0p25_0p5", "weights_0p5_0p75", "weights_0p75_1p0", "weights_rel_errors_0p0_0p25",
-               "weights_rel_errors_0p25_0p5", "weights_rel_errors_0p5_0p75", "weights_rel_errors_0p75_1p0", ]
+               "weights_rel_errors_0p25_0p5", "weights_rel_errors_0p5_0p75", "weights_rel_errors_0p75_1p0","weights_280_30_0p125" ]
 
 profile_names2D = [ "number_of_entries_0p0_0p25",  "number_of_entries_0p25_0p5",  "number_of_entries_0p5_0p75",  "number_of_entries_0p75_1p0",
                               "weights_0p0_0p25",            "weights_0p25_0p5",            "weights_0p5_0p75",            "weights_0p75_1p0",
@@ -28,6 +28,8 @@ correction_2DProfiles_filename_correct = "./correcting_plots/2DProfiles_correct_
 correction_2DProfiles_filename_wrong = "./correcting_plots/2DProfiles_wrong_pattern.txt"
 correction_yticks_filename_correct = "./correcting_plots/yticks_correct.txt"
 correction_yticks_filename_wrong = "./correcting_plots/yticks_wrong.txt"
+correction_log_ratio_filename_correct = "./correcting_plots/log_ratio_plot_correct.txt"
+correction_log_ratio_filename_wrong = "./correcting_plots/log_ratio_plot_wrong.txt"
 
 print("- ' [TRUEBH=TRUE]' im 'legende'-Block werden gelöscht,\n- 2D Plots werden korrigiert,\n- der Ankerpunkt von um 45° " \
       "rotierten labels wird korrigiert,\n- Chi2 lables werden korrigiert, falls vorhanden\n... und die Dateien werden aktualisiert:\n")
@@ -150,7 +152,7 @@ for histo_name in histo_names:
     # Correct the weights1D histogram: 
     # Make it be displayed with uniform binsize, by editing the weights1D__data file,
     # and then correcting the labels to the original ones
-    if histo_name == "weights1D":
+    if histo_name in ["weights1D", "weights_280_30_0p125"]:
         xedges, xpoints, xerrs = import_xedges_xpoints_xerrs_dict(dateiname__data)
         xedges_old = np.array( xedges[list(xedges.keys())[0]] )
         xedges_old = list(xedges_old)
@@ -179,17 +181,32 @@ for histo_name in histo_names:
         text = text.replace("xMajorTickMarks = [-40000.0, 0.0, 40000.0]", "xMajorTickMarks = " + str(xedges_new))
         text = text.replace("xCustomTickLabels = ['alibi1', 'label2', 'label3']", "xCustomTickLabels = " + str(xedges_old))
 
-    # Correct the title placements
+    # Correct the title placements and ratio plot y axis if it is logarithmic
     if histo_name in ["e_m_bb","e_m_tautau","e_m_HH","e_pT_HH","e_pT_H_lead","e_pT_H_sublead","e_n_Jet","e_dR_HH",
                       "e_dR_bb","e_dR_tautau","e_dR_b1tau1","e_dR_b2tau2","e_MET","e_eta_HH","e_pT_Jet_lead",
                       "e_pT_Jet_sublead","Taus","Bjets","e_m_HH_normal","e_pT_HH_normal","e_HT_Jets","e_n_Jet_normal",
                       "e_cos_theta_star","weights1D","e_m_HH_3Dbinning",
-                      "e_cos_theta_star_3Dbinning","e_pT_HH_3Dbinning"] :
+                      "e_cos_theta_star_3Dbinning","e_pT_HH_3Dbinning", "weights_280_30_0p125"] :
         with open(correction_yticks_filename_correct, "r") as f:
             correction_yticks_text_correct = f.read()
         with open(correction_yticks_filename_wrong, "r") as f:
             correction_yticks_text_wrong = f.read()
         text = text.replace(correction_yticks_text_wrong, correction_yticks_text_correct)
+
+    
+        with open(correction_log_ratio_filename_correct, "r") as f:
+            correction_log_ratio_text_correct = f.read()
+        with open(correction_log_ratio_filename_wrong, "r") as f:
+            correction_log_ratio_text_wrong = f.read()
+        match = re.search(r'ratio0_ax\.set_ylim\((.*?), (.*?)\)', text)  # , re.DOTALL
+        if match:
+            lower_value = float(match.group(1))
+            upper_value = float(match.group(2))
+        # if upper_value == 1.1 and lower_value == 1.0, the ratio plot y-axis will instead be autoscaled
+        correction_log_ratio_text_correct = correction_log_ratio_text_correct.replace("UPPER", str(upper_value))
+        correction_log_ratio_text_correct = correction_log_ratio_text_correct.replace("LOWER", str(lower_value))
+        text = text.replace(correction_log_ratio_text_wrong, correction_log_ratio_text_correct)
+
 
     
     # Überschreibe die Originaldatei mit dem modifizierten Text

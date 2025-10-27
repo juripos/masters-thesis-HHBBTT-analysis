@@ -1,0 +1,3 @@
+ratio0_ax.yaxis.set_major_locator(mpl.ticker.LogLocator(base=10.0, numticks=np.inf))
+ratio0_ax.yaxis.set_minor_locator(mpl.ticker.LogLocator(
+                           base=10.0, subs=np.arange(0.1, 1, 0.1), numticks=np.inf))

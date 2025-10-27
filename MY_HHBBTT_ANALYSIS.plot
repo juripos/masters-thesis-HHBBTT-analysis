@@ -51,8 +51,10 @@ OverflowWidthFrac=0.03
 UnderflowWidthFrac=0.03
 # GofLegend=1
 # GofType=naiveChi2
-RatioPlotYMin=0.
-RatioPlotYMax=2.
+# the magic values Min=1.0 & Max=1.1 lets mpl autoscale the ratioPlot yaxis, if logarithimc
+RatioPlotYMin=1
+RatioPlotYMax=1.1
+RatioPlotLogY=1
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_pT_.*
@@ -98,6 +100,8 @@ LegendYPos=0.71
 # RatioPlotYMin=0
 # RatioPlotYMax=10
 # RatioPlotLogY=1
+# RatioPlotYMin=0.1
+# RatioPlotYMax=1000
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_m_HH_normal
@@ -158,7 +162,8 @@ YMin=0.0
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_HT_Jets
-Title=Scalar sum of jet-$p_\text{T} > 30$ GeV
+Title=Scalar sum of jet-$p_\text{T}$
+#  > 30 GeV
 XLabel=$H_\text{T}$ [GeV]
 YLabel=$\text{d}\sigma/\text{d}H_\text{T}$ [events / GeV]
 LegendXPos=0.55
@@ -305,6 +310,25 @@ BottomMargin=1.4
 XLabelSep=-0.34
 LegendXPos=0.55
 LegendYPos=0.71
+# RatioPlotYMin=1
+# RatioPlotYMax=1.1
+# RatioPlotLogY=1
+END PLOT
+
+BEGIN PLOT /MY_HHBBTT_ANALYSIS/weights_280_30_0p125
+Title=Event weights in bin 280 30 0p125
+XLabel=Event weights
+YLabel=Number of events
+LogY=1
+XMajorTicksAngle=45
+XCustomMajorTicks=-40000	alibi1	0	label2	40000	label3
+BottomMargin=1.4
+XLabelSep=-0.34
+LegendXPos=0.55
+LegendYPos=0.71
+# RatioPlotYMin=1
+# RatioPlotYMax=1.1
+# RatioPlotLogY=1
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/weights_0p0_0p25
@@ -432,10 +456,12 @@ Title=2D slice for $0\leq|cos(\theta^*)|<0.25$: Number of entries in each bin
 LogY=1
 LogX=1
 LogZ=1
-ZMin=200
-ZMax=200000
+ZMin=0.8
+ZMax=8000
+# ZMin=200
+# ZMax=200000
 XMin=250.
-XMax=5000.
+XMax=2000.
 YMin=1.
 YMax=4000.
 YLabel=$p^T_{HH}$ [GeV]
@@ -447,10 +473,12 @@ Title=2D slice for $0.25\leq|cos(\theta^*)|<0.5$: Number of entries in each bin
 LogY=1
 LogX=1
 LogZ=1
-ZMin=200
-ZMax=200000
+ZMin=0.8
+ZMax=8000
+# ZMin=200
+# ZMax=200000
 XMin=250.
-XMax=5000.
+XMax=2000.
 YMin=1.
 YMax=4000.
 YLabel=$p^T_{HH}$ [GeV]
@@ -462,10 +490,12 @@ Title=2D slice for $0.5\leq|cos(\theta^*)|<0.75$: Number of entries in each bin
 LogY=1
 LogX=1
 LogZ=1
-ZMin=200
-ZMax=200000
+ZMin=0.8
+ZMax=8000
+# ZMin=200
+# ZMax=200000
 XMin=250.
-XMax=5000.
+XMax=2000.
 YMin=1.
 YMax=4000.
 YLabel=$p^T_{HH}$ [GeV]
@@ -477,10 +507,12 @@ Title=2D slice for $0.75\leq|cos(\theta^*)|\leq 1.0$: Number of entries in each 
 LogY=1
 LogX=1
 LogZ=1
-ZMin=200
-ZMax=200000
+ZMin=0.8
+ZMax=8000
+# ZMin=200
+# ZMax=200000
 XMin=250.
-XMax=5000.
+XMax=2000.
 YMin=1.
 YMax=4000.
 YLabel=$p^T_{HH}$ [GeV]
