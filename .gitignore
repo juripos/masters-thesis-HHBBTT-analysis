@@ -8,6 +8,7 @@ outputGeneral*
 .asetup.save
 slurm-*.out
 rshell*.log
+*.out
 hostnamelookup.tmp
 outputCutflow.txt
 _outputCutflow.txt

@@ -222,12 +222,12 @@ namespace Rivet {
       book(_cutflows, cfheaders, {cfnames_Taus, cfnames_Bjets});  // _trueH ? cfnames_Bjets_trueH : cfnames_Bjets
 
       // Book histograms
-      if (_includeInvisibles) {
+      if (_trueH) {
         book(_h["m_tautau"],         "m_tautau",  {122.5, 123.5, 124.5, 125.5, 126.5, 127.5});
         book(_h["m_bb"],                 "m_bb",  {122.5, 123.5, 124.5, 125.5, 126.5, 127.5});
       } else {
-        book(_h["m_tautau"],         "m_tautau",  40,  0., 250.);
-        book(_h["m_bb"],                 "m_bb",  40,  0., 250.);
+        book(_h["m_tautau"],         "m_tautau",  39,  0., 250.);
+        book(_h["m_bb"],                 "m_bb",  39,  0., 250.);
       }
 
       // (This was the latest from my own studies)
@@ -374,23 +374,23 @@ namespace Rivet {
       // Apply analysis cuts. (Bullit points 1. - 9. from legacy analysis)
       if (_analysisCuts) {
         // idiscardIfAnyDeltaRLess ist für Jets gedacht, ich nehme also an dass es DeltaR_y verwendet, wie für üblich für massive Jets
-        // 2.
+        // 2. (1)
         idiscardIfAnyDeltaRLess(taus, electrons, 0.2);
         idiscardIfAnyDeltaRLess(taus, muons, 0.2);
         
-        // 4.
+        // 4. (2)
         idiscardIfAnyDeltaRLess(jets, electrons, 0.2);
         
-        // 5.
+        // 5. (3)
         idiscardIfAnyDeltaRLess(electrons, jets, 0.4);
         
-        // 6.
+        // 6. (4)
         idiscard(jets, [](const Jet& _jet){ return _jet.particles().size() < 3; });
         
-        // 7.
+        // 7. (5)
         idiscardIfAnyDeltaRLess(muons, jets, 0.4);
         
-        // 8.
+        // 8. (6)
         idiscardIfAnyDeltaRLess(jets, taus, 0.2);
       }
 
@@ -681,7 +681,7 @@ namespace Rivet {
 
         for ( auto bin : _r["_3D__m_HH__pT_HH__cos_theta_star"]->bins()) {
           const double _entries = bin.numEntries();
-          if (_entries < 100.) {
+          if (_entries < 10.) {
             std::cout << "the bin at m_HH, pT_hh, cos = " << bin.xMid() << ", " << bin.yMid() << ", " << bin.zMid() << " has only " << _entries << " entries." << std::endl;
           }
           _pr3["_number_of_entries"]->fill({ bin.xMid(), bin.yMid(), bin.zMid(), _entries});
