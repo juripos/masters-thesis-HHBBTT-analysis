@@ -149,48 +149,80 @@ late_success = []
 latest_success = []
 special_bins = []
 results = []
+# last_bin is used to collect all values of a bin, if some entry is empty,
+# wich is then used to merge this bin with the one following after.
+# A bin is empty, if the error 'Error map has no such key: stats' is raised,
+# since the 'error map' is empty whenever there was not a single entry in
+# a bin.
+# The following three lines need to be executed to initialize (or to empty)
+# the last_bin content
+last_bin = {"sigma_SM" : 0, "sigma_SM_wcuts" : 0, "sigma_SM_relErr" : 0, "sigma_SM_wcuts_relErr" : 0, "sigma_c" : 0, "sigma_c_wcuts" : 0, "sigma_c_relErr" : 0, "bin_nr_correction" : "", "xMid" : "", "yMid" : "", "zMid" : ""}
+for fname_wcuts in yoda_inputs_wcuts.keys():
+    last_bin[fname_wcuts] = { n : 0 for n in ["sigma_c", "sigma_c_wcuts", "sigma_c_relErr"]}
 
 # Get the parametrization for each bin
 for SM_bin in SM_histogram.bins():
     total_bins+=1
     # Get the SM bin separately, as a reference bin for extracting midpoints, calculating xsec_rel, etc.
-    sigma_SM = SM_bin.val()
-    sigma_SM_wcuts = SM_histogram_wcuts._bin(SM_bin.index()).val()
+    sigma_SM = SM_bin.val() + last_bin["sigma_SM"]
+    sigma_SM_wcuts = SM_histogram_wcuts._bin(SM_bin.index()).val() + last_bin["sigma_SM_wcuts"]
     # print("look at attribtes with dir(SM_bin): ", dir(SM_bin))
     # print("look at help with help(SM_bin.val): ", help(SM_bin.val))
     # print("look at type with type(SM_bin.relErr): ", (SM_bin.sources()))
-    # relErr_SM = SM_bin.relErr()
-    relErr_SM = np.abs(SM_bin.relErr("stats")[-1])
-    relErr_SM_wcuts = np.abs(SM_histogram_wcuts._bin(SM_bin.index()).relErr("stats")[-1])
-    print("relErr_SM = ", relErr_SM)
-    print("relErr_SM_wcuts = ", relErr_SM_wcuts)
-    # print("!!!!!!!!!! relErr_SM = ", relErr_SM)
-    xsec_rel = lambda sigma: (sigma - sigma_SM) / (sigma_SM)
-    xsec_rel_wcuts = lambda sigma: (sigma - sigma_SM_wcuts) / (sigma_SM_wcuts)
-    xsec_err = lambda relErr_sigma, xsec: np.abs(xsec * np.sqrt((relErr_SM)**2 + (relErr_sigma)**2))
-    xsec_err_wcuts = lambda relErr_sigma, xsec: np.abs(xsec * np.sqrt((relErr_SM_wcuts)**2 + (relErr_sigma)**2))
-    errs = [xsec_err(relErr_SM, xsec_rel(sigma_SM))]
-    errs_wcuts = [xsec_err_wcuts(relErr_SM_wcuts, xsec_rel_wcuts(sigma_SM_wcuts))]
+    sigma_SM_relErr = np.sqrt( np.abs(SM_bin.relErr("stats")[-1])**2 + last_bin["sigma_SM_relErr"]**2 )
+    sigma_SM_wcuts_relErr = np.sqrt( np.abs(SM_histogram_wcuts._bin(SM_bin.index()).relErr("stats")[-1])**2 + last_bin["sigma_SM_wcuts_relErr"]**2 )
+    print("relErr_SM = ", sigma_SM_relErr)
+    print("relErr_SM_wcuts = ", sigma_SM_wcuts_relErr)
+    xsec_rel       = lambda sigma_BSM: (sigma_BSM - sigma_SM) / (sigma_SM)
+    xsec_rel_wcuts = lambda sigma_BSM: (sigma_BSM - sigma_SM_wcuts) / (sigma_SM_wcuts)
+    xsec_rel_err       = lambda sigma_BSM_relErr, sigma_BSM: sigma_BSM / sigma_SM * np.sqrt((sigma_SM_relErr)**2 + (sigma_BSM_relErr)**2)
+    xsec_rel_wcuts_err = lambda sigma_BSM_relErr, sigma_BSM: sigma_BSM / sigma_SM_wcuts * np.sqrt((sigma_SM_wcuts_relErr)**2 + (sigma_BSM_relErr)**2)
+    errs       = [0.]  # xsec_rel_err(sigma_SM_relErr sigma_SM)
+    errs_wcuts = [0.]  # xsec_rel_wcuts_err(sigma_SM_wcuts_relErr, sigma_SM_wcuts)
     
     # Build dataset for each bin
-    data = [{"wilson_data": {"cgghh":  0.0, "ctthh":  0.0}, "xsec_relative": xsec_rel(sigma_SM)}]
+    data       = [{"wilson_data": {"cgghh":  0.0, "ctthh":  0.0}, "xsec_relative": xsec_rel(sigma_SM)}]
     data_wcuts = [{"wilson_data": {"cgghh":  0.0, "ctthh":  0.0}, "xsec_relative": xsec_rel_wcuts(sigma_SM_wcuts)}]
 
+    error_occured = False
     for (fname, coeffs), (fname_wcuts, coeffs_wcuts) in zip(yoda_inputs.items(),yoda_inputs_wcuts.items()):
         if fname == "MyOutput_HHBBTT_MCGen_14TeV_000459_TTTF.yoda.gz": continue
         if fname_wcuts == "MyOutput_HHBBTT_MCGen_14TeV_000459_FTTT.yoda.gz": continue
-        sigma_c = all_hists[fname]._bin(SM_bin.index()).val()
-        sigma_c_wcuts = all_hists_wcuts[fname_wcuts]._bin(SM_bin.index()).val()
-        relErr_c = np.abs(all_hists[fname]._bin(SM_bin.index()).relErr("stats")[-1])
-        relErr_c_wcuts = np.abs(all_hists_wcuts[fname_wcuts]._bin(SM_bin.index()).relErr("stats")[-1])
-        print("relErr_c = ", relErr_c)
-        print("relErr_c_wcuts = ", relErr_c_wcuts)
+        sigma_c = all_hists[fname]._bin(SM_bin.index()).val() + last_bin[fname_wcuts]["sigma_c"]
+        sigma_c_wcuts = all_hists_wcuts[fname_wcuts]._bin(SM_bin.index()).val() + last_bin[fname_wcuts]["sigma_c_wcuts"]
+        sigma_c_relErr = np.sqrt( np.abs(all_hists[fname]._bin(SM_bin.index()).relErr("stats")[-1])**2 + last_bin[fname_wcuts]["sigma_c_relErr"]**2 )
+        try:
+            sigma_c_wcuts_relErr = np.abs(all_hists_wcuts[fname_wcuts]._bin(SM_bin.index()).relErr("stats")[-1])
+        except yoda.RangeError as e:
+            # if e == "Error map has no such key: stats":
+            print(f"the error was: '{e}' , type: {type(e)}")
+            error_occured = True
+            last_bin["sigma_SM"] = sigma_SM
+            last_bin["sigma_SM_wcuts"] = sigma_SM_wcuts
+            last_bin["sigma_SM_relErr"] = sigma_SM_relErr
+            last_bin["sigma_SM_wcuts_relErr"] = sigma_SM_wcuts_relErr
+            last_bin[fname_wcuts]["sigma_c"] = sigma_c
+            last_bin[fname_wcuts]["sigma_c_wcuts"] = sigma_c_wcuts
+            last_bin[fname_wcuts]["sigma_c_relErr"] = sigma_c_relErr
+            last_bin["bin_nr_correction"] += f"+{total_bins:03.0f}"
+            last_bin["xMid"] += f" & {SM_bin.xMid()}"
+            last_bin["yMid"] += f" & {SM_bin.yMid()}"
+            last_bin["zMid"] += f" & {SM_bin.zMid()}"
+            continue
+            # else:
+            #     raise yoda.RangeError(e)
+        print("sigma_c_relErr = ", sigma_c_relErr)
+        print("sigma_c_wcuts_relErr = ", sigma_c_wcuts_relErr)
         entry = {"wilson_data": coeffs, "xsec_relative": xsec_rel(sigma_c)}
         entry_wcuts = {"wilson_data": coeffs_wcuts, "xsec_relative": xsec_rel_wcuts(sigma_c_wcuts)}
         data.append(entry)
         data_wcuts.append(entry_wcuts)
-        errs.append(xsec_err(relErr_c, xsec_rel(sigma_c)))
-        errs_wcuts.append(xsec_err_wcuts(relErr_c_wcuts, xsec_rel_wcuts(sigma_c_wcuts)))
+        errs.append(xsec_rel_err(sigma_c_relErr, sigma_c))
+        errs_wcuts.append(xsec_rel_wcuts_err(sigma_c_wcuts_relErr, sigma_c_wcuts))
+    
+    if error_occured: 
+        special_bins.append(total_bins+1)
+        continue
 
 
     # try tolerances in sequence
@@ -218,23 +250,35 @@ for SM_bin in SM_histogram.bins():
         poly_str = Parametrization.to_polynomial(param)
         poly_str_wcuts = Parametrization.to_polynomial(param_wcuts)
 
-        print(f"Bin ({SM_bin.xMid()},{SM_bin.yMid()},{SM_bin.zMid()}) succeeded at tol={tol}")
-        print(f"  Poly:  {poly_str}\n")
-        print(f"  Poly:  {poly_str_wcuts}\n")
+        # print(f"Bin ({SM_bin.xMid()},{SM_bin.yMid()},{SM_bin.zMid()}) succeeded at tol={tol}")
+        # print(f"  Poly:  {poly_str}\n")
+        # print(f"  Poly:  {poly_str_wcuts}\n")
 
         params       = [coeff for (operator_content, coeff) in param]
         params_wcuts = [coeff for (operator_content, coeff) in param_wcuts]
 
 
+        vals       = [np.abs(p["xsec_relative"]) for p in data]
+        vals_wcuts = [np.abs(p["xsec_relative"]) for p in data_wcuts]
+        vals_ordered = np.array([ [i,j] if i>j else [j,i] for i,j in zip(vals,vals_wcuts) ])
+        # all_in_tolerance = lambda atol, rtol: np.array([ (np.abs(a-b) <= (atol) if not atol == 0 else ) or np.abs(a-b) <= rtol * np.abs(a) for a,b in vals_ordered ]).all()
+        # rdiff = vals_ordered[:,1]/vals_ordered[:,0]
+
         # plot the results
-        if total_bins in [2, 4, 6, 23, 58, 102, 219, 481, 649, 675, 797]:
+        if total_bins in [4, 23, 26, 58, 102, 481, 649, 797] or last_bin["bin_nr_correction"] or not np.allclose(vals_ordered[:,0],vals_ordered[:,1],atol=10,rtol=0.1):
+            print("total bins:",total_bins,"not allclose??", np.isclose(vals_ordered[:,0],vals_ordered[:,1],atol=0,rtol=0.5))
             xsteps = np.linspace(-0.7, 1.2)
             
             breite=22
             hoehe=12
             fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=[breite/2.54, hoehe/2.54], sharey=True, layout='constrained')
             # fig.subplots_adjust(hspace=0)
-            fig.suptitle(r"Bin ($m_{HH}^\mathrm{mid}$ = "+f"{SM_bin.xMid()}"+r", $pT_{HH}^\mathrm{mid}$ = "+f"{SM_bin.yMid()}"+r", $|\cos(\theta*)|^\mathrm{mid}$ = "+f"{SM_bin.zMid()}"+r")")
+            # The following if clause must be omitted if multiple bins in a row are merged
+            # Edit: may omit the if statement anyhow..
+            correction_xMid = last_bin['xMid'] # if (last_bin['xMid']!=' & '+str(SM_bin.xMid())) else ""
+            correction_yMid = last_bin['yMid'] # if (last_bin['yMid']!=' & '+str(SM_bin.yMid())) else ""
+            correction_zMid = last_bin['zMid'] # if (last_bin['zMid']!=' & '+str(SM_bin.zMid())) else ""
+            fig.suptitle(r"Bin ($m_{HH}^\mathrm{mid}$ = "+f"{SM_bin.xMid()}{correction_xMid}"+r", $pT_{HH}^\mathrm{mid}$ = "+f"{SM_bin.yMid()}{correction_yMid}"+r", $|\cos(\theta*)|^\mathrm{mid}$ = "+f"{SM_bin.zMid()}{correction_zMid}"+r")")
 
             ax1.errorbar([ yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000459_TTTF.yoda.gz"]["cgghh"],
                            yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000044_TTTF.yoda.gz"]["cgghh"], 
@@ -242,18 +286,19 @@ for SM_bin in SM_histogram.bins():
                            yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000046_TTTF.yoda.gz"]["cgghh"] ],
                          [p["xsec_relative"] for p in [data[0], data[1], data[2], data[3]]] , 
                          yerr=[errs[0], errs[1], errs[2], errs[3]],
-                         fmt='s', markerfacecolor='none', markeredgecolor="#99c794",ecolor="#99c794")  # , markeredgewidth=1.5, markersize=6
-            ax1.plot(xsteps, [output_polynomial(params, x, 0) for x in xsteps], c="#71936e", label="Truth level")
+                         fmt='s', markerfacecolor='none', markeredgecolor="#99c794",ecolor="#99c794", label="w/o cuts")  # , markeredgewidth=1.5, markersize=6
+            ax1.plot(xsteps, [output_polynomial(params, x, 0) for x in xsteps], c="#71936e")
             ax1.errorbar([ yoda_inputs_wcuts["MyOutput_HHBBTT_MCGen_14TeV_000459_FTTT.yoda.gz"]["cgghh"],
                            yoda_inputs_wcuts["MyOutput_HHBBTT_MCGen_14TeV_000044_FTTT.yoda.gz"]["cgghh"], 
                            yoda_inputs_wcuts["MyOutput_HHBBTT_MCGen_14TeV_000045_FTTT.yoda.gz"]["cgghh"], 
                            yoda_inputs_wcuts["MyOutput_HHBBTT_MCGen_14TeV_000046_FTTT.yoda.gz"]["cgghh"] ],
                          [p["xsec_relative"] for p in [data_wcuts[0], data_wcuts[1], data_wcuts[2], data_wcuts[3]]] , 
                          yerr=[errs_wcuts[0], errs_wcuts[1], errs_wcuts[2], errs_wcuts[3]],
-                         fmt='^', markerfacecolor='none', markeredgecolor="#c594c5",ecolor="#c594c5")  # , markeredgewidth=1.5, markersize=6
-            ax1.plot(xsteps, [output_polynomial(params_wcuts, x, 0) for x in xsteps], c="#926d92", label="w/ Cuts")
+                         fmt='^', markerfacecolor='none', markeredgecolor="#c594c5",ecolor="#c594c5", label="w/ cuts")  # , markeredgewidth=1.5, markersize=6
+            ax1.plot(xsteps, [output_polynomial(params_wcuts, x, 0) for x in xsteps], c="#926d92")
             ax1.set_xlabel(r"$c_\mathrm{ggHH}$")
-            ax1.set_ylabel(r"$(\sigma_{c_\mathrm{BSM}}-\sigma_\mathrm{SM})/\sigma_\mathrm{SM}$")
+            ax1.set_ylabel(r"$(\sigma_{\mathrm{BSM}}-\sigma_\mathrm{SM})/\sigma_\mathrm{SM}$")
+            ax1.legend()
 
             ax2.errorbar([ yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000459_TTTF.yoda.gz"]["ctthh"],
                            yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000047_TTTF.yoda.gz"]["ctthh"], 
@@ -261,36 +306,54 @@ for SM_bin in SM_histogram.bins():
                            yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000049_TTTF.yoda.gz"]["ctthh"] ],
                          [p["xsec_relative"] for p in [data[0], data[4], data[5], data[6]]], 
                          yerr=[errs[0], errs[4], errs[5], errs[6]],
-                         fmt='s', markerfacecolor='none', markeredgecolor="#99c794",ecolor="#99c794")  # , markeredgewidth=1.5, markersize=6
-            ax2.plot(xsteps, [output_polynomial(params, 0, x) for x in xsteps], c="#71936e", label="Truth level")
+                         fmt='s', markerfacecolor='none', markeredgecolor="#99c794",ecolor="#99c794", label="w/o cuts")  # , markeredgewidth=1.5, markersize=6
+            ax2.plot(xsteps, [output_polynomial(params, 0, x) for x in xsteps], c="#71936e")
             ax2.errorbar([ yoda_inputs_wcuts["MyOutput_HHBBTT_MCGen_14TeV_000459_FTTT.yoda.gz"]["ctthh"],
                            yoda_inputs_wcuts["MyOutput_HHBBTT_MCGen_14TeV_000047_FTTT.yoda.gz"]["ctthh"], 
                            yoda_inputs_wcuts["MyOutput_HHBBTT_MCGen_14TeV_000048_FTTT.yoda.gz"]["ctthh"], 
                            yoda_inputs_wcuts["MyOutput_HHBBTT_MCGen_14TeV_000049_FTTT.yoda.gz"]["ctthh"] ],
                          [p["xsec_relative"] for p in [data_wcuts[0], data_wcuts[4], data_wcuts[5], data_wcuts[6]]], 
                          yerr=[errs_wcuts[0], errs_wcuts[4], errs_wcuts[5], errs_wcuts[6]],
-                         fmt='^', markerfacecolor='none', markeredgecolor="#c594c5",ecolor="#c594c5")  # , markeredgewidth=1.5, markersize=6
-            ax2.plot(xsteps, [output_polynomial(params_wcuts, 0, x) for x in xsteps], c="#926d92", label="w/ Cuts")
+                         fmt='^', markerfacecolor='none', markeredgecolor="#c594c5",ecolor="#c594c5", label="w/ cuts")  # , markeredgewidth=1.5, markersize=6
+            ax2.plot(xsteps, [output_polynomial(params_wcuts, 0, x) for x in xsteps], c="#926d92")
             ax2.set_xlabel(r"$c_\mathrm{ttHH}$")
+            ax2.legend()
 
             xsteps = np.linspace(-0.3, 0.3)
 
             ax3.errorbar([ 0, 0.25, -0.25 ],
                          [p["xsec_relative"] for p in [data[1], data[7], data[8]]], 
                          yerr=[errs[1], errs[7], errs[8]],
-                         fmt='s', markerfacecolor='none', markeredgecolor="#99c794",ecolor="#99c794")  # , markeredgewidth=1.5, markersize=6
-            ax3.plot(xsteps, [output_polynomial_z(params, z) for z in xsteps], c="#71936e", label="Truth level")
+                         fmt='s', markerfacecolor='none', markeredgecolor="#99c794",ecolor="#99c794", label="w/o cuts")  # , markeredgewidth=1.5, markersize=6
+            ax3.plot(xsteps, [output_polynomial_z(params, z) for z in xsteps], c="#71936e")
 
             ax3.errorbar([ 0, 0.25, -0.25 ],
                          [p["xsec_relative"] for p in [data_wcuts[1], data_wcuts[7], data_wcuts[8]]], 
                          yerr=[errs_wcuts[1], errs_wcuts[7], errs_wcuts[8]],
-                         fmt='^', markerfacecolor='none', markeredgecolor="#c594c5",ecolor="#c594c5")  # , markeredgewidth=1.5, markersize=6
-            ax3.plot(xsteps, [output_polynomial_z(params_wcuts, z) for z in xsteps], c="#926d92", label="w/ Cuts")
-
+                         fmt='^', markerfacecolor='none', markeredgecolor="#c594c5",ecolor="#c594c5", label="w/ cuts")  # , markeredgewidth=1.5, markersize=6
+            ax3.plot(xsteps, [output_polynomial_z(params_wcuts, z) for z in xsteps], c="#926d92")
             ax3.set_xlabel(r"$c_\mathrm{ggHH}*c_\mathrm{cttHH}|_{c_\mathrm{ggHH}=0.5}$")
-            fig.savefig(f"/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots_SM_ref/bin_{total_bins}.pdf")
+            ax3.legend()
 
-        break
+            fig.savefig(f"/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots_SM_ref/bin_{total_bins:03.0f}{last_bin['bin_nr_correction']}.pdf")
+            # fig.savefig(f"/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots_SM_ref/bin_{total_bins}{last_bin['bin_nr_correction']}.png")
+
+        break # out of the loop trying to perform the fit with incerasing tolerance
+
+    last_bin = {"sigma_SM" : 0, "sigma_SM_wcuts" : 0, "sigma_SM_relErr" : 0, "sigma_SM_wcuts_relErr" : 0, "sigma_c" : 0, "sigma_c_wcuts" : 0, "sigma_c_relErr" : 0, "bin_nr_correction" : "", "xMid" : "", "yMid" : "", "zMid" : ""}
+    for fname_wcuts in yoda_inputs_wcuts.keys():
+        last_bin[fname_wcuts] = { n : 0 for n in ["sigma_c", "sigma_c_wcuts", "sigma_c_relErr"]}
+
+    # check if no entries remained in last_bin
+    check = []
+    for v in last_bin.values():
+        if not isinstance(v,dict):
+            check.append(v)
+        else:
+            for v1 in v.values():
+                check.append(v1)
+    if np.array(check, dtype=bool).any(): 
+        raise ValueError("The 'last_bin' dictionary should be empty at this point")
 
     if not succeeded:
         failed_all += 1
@@ -299,6 +362,29 @@ for SM_bin in SM_histogram.bins():
 
 
 
+
+# -------------------------------
+# Combine all plot pdfs into one
+# -------------------------------
+from os import walk
+from os.path import join
+
+pdffiles = []
+for (dirpath, dirnames, filenames) in walk("/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots_SM_ref/"):
+    pdffiles.extend([join(dirpath, f) for f in filenames if f[-4:] == ".pdf" and f != "merged.pdf"])
+    break
+
+
+import fitz
+
+result = fitz.open()
+pdffiles.sort()
+
+for pdf in pdffiles:
+    with fitz.open(pdf) as mfile:
+        result.insert_pdf(mfile)
+    
+result.save("/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots_SM_ref/merged.pdf")
 
 # -------------------------------
 # Summary
@@ -310,6 +396,6 @@ print(f"Bins that failed unexpected, without RuntimeError: {failed_unexpected}\n
 print("Per-tolerance attempts / successes / failures:")
 for t in tolerances:
     print(f" tol={t:8g} : attempted ={attempted[t]:5d}, succeeded ={succeeded_at[t]:5d}, failed ={failed_at[t]:5d}")
-print(f"Bad attempts that took more than one try: {late_success}")
+print(f"Bad attempts that took more than one try: {late_success}, total: {len(late_success)}")
 print(f"Bad attempts that succeeded in last try: {latest_success}")
 print(f"Other special bins: {special_bins}")
