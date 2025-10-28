@@ -216,10 +216,10 @@ namespace Rivet {
       /// see also: YODA Repository (release-2-0-x) /data/texmf/tex/latex/SIunits/SIunits.sty
       ///       or: YODA Repository (release-2-0-x) /data/texmf/tex/latex/sfmath/sfmath.sty
       /// possible solution: replace all '\mathrm' in the Histogram.py files by '\text'
-      const strings cfnames_Taus = {"tau cuts", "overlap removal 1", "overlap removal 2", "overlap removal 3", "overlap removal 4", 
+      const strings cfnames_Taus = {"large weight removal", "tau cuts", "overlap removal 1", "overlap removal 2", "overlap removal 3", "overlap removal 4", 
                                     "overlap removal 5", "overlap removal 6", "finding bjets", "containing bbtautau"};
       // const strings cfnames_Bjets_trueH = {"Taus and Jets", "Bjets", "bb$\\tau\\tau$", "Basic cuts (JHEP07(2023)040)", "110 GeV $\\leq m_\\text{bb} \\leq 140$ GeV"};  // "Higgs Boson from Bjet",
-      const strings cfnames_Bjets = {"tau cuts", "overlap removal 1", "overlap removal 2", "overlap removal 3", "overlap removal 4", 
+      const strings cfnames_Bjets = {"large weight removal", "tau cuts", "overlap removal 1", "overlap removal 2", "overlap removal 3", "overlap removal 4", 
                                     "overlap removal 5", "overlap removal 6", "finding bjets", "containing bbtautau"};
       book(_cutflows, cfheaders, {cfnames_Taus, cfnames_Bjets});  // _trueH ? cfnames_Bjets_trueH : cfnames_Bjets
 
@@ -329,14 +329,20 @@ namespace Rivet {
       book(_eventCount, "_eventCount");
 
     }
-
-
+    
+    
     /// Perform the per-event analysis
     void analyze(const Event& event) {
-
+      
       _wasAnalyzed = true;
       _tmpEventCount ++;
       _cutflows->groupfillinit();
+      
+      if (event.weights()[0] > 100.) {
+        vetoEvent;
+      }
+      _cutflows->fillnext("Taus");  // "large weight removal"
+
       
       // Retreive MET
       const double MET = apply<MissingMomentum>(event, "MET").missingEt();
