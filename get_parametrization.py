@@ -152,7 +152,7 @@ for SM_bin in SM_histogram.bins():
         entry = {"wilson_data": coeffs, "xsec_relative": sigma}
         data.append(entry)
         errs.append(err)
-        if err > 1:
+        if err > 0.6:
             special_bins.append(total_bins)
 
 
@@ -218,7 +218,7 @@ for SM_bin in SM_histogram.bins():
 
 
         # plot the results
-        if total_bins in [2, 4, 6, 23, 58, 102, 219, 481, 649, 675, 797]:
+        if total_bins in [2, 4, 6, 23, 58, 102, 219, 481, 649, 675, 797] or total_bins in [5, 16, 28,  249, 255, 269, 303, 307, 311, 312, 331, 347, 360, 384, 409, 425, 454, 458, 461, 476, 486, 489, 528, 550, 607, 612, 654, 671, 684, 696, 706, 772, 792, 816, 827, 838, 855]:
             xsteps = np.linspace(-0.7, 1.2)
             
             breite=22
@@ -308,6 +308,29 @@ for SM_bin in SM_histogram.bins():
 
     # raise IndexError("take a breake :)")
 
+
+# -------------------------------
+# Combine all plot pdfs into one
+# -------------------------------
+from os import walk
+from os.path import join
+
+pdffiles = []
+for (dirpath, dirnames, filenames) in walk("/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots/"):
+    pdffiles.extend([join(dirpath, f) for f in filenames if f[-4:] == ".pdf" and f != "merged.pdf" and f[-6:] != "3D.pdf"])
+    break
+
+
+import fitz
+
+result = fitz.open()
+pdffiles.sort()
+
+for pdf in pdffiles:
+    with fitz.open(pdf) as mfile:
+        result.insert_pdf(mfile)
+    
+result.save("/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots/merged.pdf")
 
 
 # -------------------------------
