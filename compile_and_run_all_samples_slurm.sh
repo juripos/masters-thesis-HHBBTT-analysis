@@ -149,7 +149,7 @@ outputs=(${RUNDIR}/MyOutput_HHBBTT_MCGen_14TeV_000459_*_${AnaOptions}.yoda.gz)
 if [[ ${#outputs[@]} -eq 1 ]]; then  # there is one element in the array if it fails to find the output files
     echo "No output files found to merge!"
 else
-    logfile="${OUTBASE}/merge_and_reduce_SM_${AnaOptions}.log"
+    logfile="${OUTBASE}/merge_and_reduce_SM_${AnaOptions}.out"
     echo "=== Starting merge+reduction for the SM sample ==="
     
     (
