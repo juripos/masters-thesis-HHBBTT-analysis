@@ -13,7 +13,7 @@ for tick in ratio0_ax.get_yticks()[::-1]:
         shift_ticks -= 1
         break
 ratio0_ax.yaxis.set_major_locator(mpl.ticker.LogLocator(base=10.0, subs=(10**shift_ticks,)))
-if UPPER == 1.1 and LOWER == 1.0:
+if (UPPER == 1.1 or UPPER == 1.11) and LOWER == 1.0:
     ratio0_ax.set_yscale('linear')     # Reset any previous log scale
     ratio0_ax.autoscale(enable=True, axis='y')  # Recompute y-limits from data
     ratio0_ax.yaxis.set_major_locator(mpl.ticker.AutoLocator())  # Default major ticks

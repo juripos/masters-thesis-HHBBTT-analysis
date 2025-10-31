@@ -94,6 +94,9 @@ TITLES=()
 # COLORS=("#3f90da" "#ffa90d" "#bc1e00" "#94a4a2" "#832db5" "#a96b59" "#e76300" "#b8ab6f" "#707480" "#92dadd")
 COLORS=(            "#ffa90d" "#bc1e00" "#3f90da")  # put the SM blue in 3rd (and last) position
 
+# copy the correct .plot file in place
+cp MY_HHBBTT_ANALYSIS.plot.14TeVrw MY_HHBBTT_ANALYSIS.plot
+
 for (( i=0; i<${#input1}; i++ )); do
     char="${input1:$i:1}"
     id="identifier"$char

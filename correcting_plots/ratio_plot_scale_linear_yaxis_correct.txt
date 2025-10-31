@@ -1,0 +1,9 @@
+if (UPPER == 1.1 or UPPER == 1.11) and LOWER == 1.0:
+    ratio0_ax.set_yscale('linear')     # Reset any previous log scale
+    ratio0_ax.autoscale(enable=True, axis='y')  # Recompute y-limits from data
+    ratio0_ax.yaxis.set_major_locator(mpl.ticker.AutoLocator())  # Default major ticks
+    ratio0_ax.yaxis.set_minor_locator(mpl.ticker.AutoMinorLocator())  # Default minor ticks
+    ratio0_ax.yaxis.set_major_formatter(mpl.ticker.ScalarFormatter())  # Default tick formatting
+    ratio0_ax.autoscale(enable=True, axis='y')
+
+# Annotate under-/overflow bins

@@ -14,11 +14,15 @@ histo_names = ["e_m_bb","e_m_tautau","e_m_HH","e_pT_HH","e_pT_H_lead","e_pT_H_su
                "e_cos_theta_star_3Dbinning","e_pT_HH_3Dbinning","correlations","number_of_entries_0p0_0p25",
                "number_of_entries_0p25_0p5", "number_of_entries_0p5_0p75", "number_of_entries_0p75_1p0",
                "weights_0p0_0p25", "weights_0p25_0p5", "weights_0p5_0p75", "weights_0p75_1p0", "weights_rel_errors_0p0_0p25",
-               "weights_rel_errors_0p25_0p5", "weights_rel_errors_0p5_0p75", "weights_rel_errors_0p75_1p0","weights_280_30_0p125" ]
+               "weights_rel_errors_0p25_0p5", "weights_rel_errors_0p5_0p75", "weights_rel_errors_0p75_1p0","weights_280_30_0p125",
+               "e_n_Jet_3Dbinning", "e_pT_HH_3DnJetbinning", "number_of_entries_n_Jet_2_3", "number_of_entries_n_Jet_4", "number_of_entries_n_Jet_5",
+               "number_of_entries_n_Jet_6", "number_of_entries_n_Jet_15", "number_of_entries_n_Jet_7" ]
 
 profile_names2D = [ "number_of_entries_0p0_0p25",  "number_of_entries_0p25_0p5",  "number_of_entries_0p5_0p75",  "number_of_entries_0p75_1p0",
                               "weights_0p0_0p25",            "weights_0p25_0p5",            "weights_0p5_0p75",            "weights_0p75_1p0",
-                   "weights_rel_errors_0p0_0p25", "weights_rel_errors_0p25_0p5", "weights_rel_errors_0p5_0p75", "weights_rel_errors_0p75_1p0",]
+                   "weights_rel_errors_0p0_0p25", "weights_rel_errors_0p25_0p5", "weights_rel_errors_0p5_0p75", "weights_rel_errors_0p75_1p0",
+                   "number_of_entries_n_Jet_2_3", "number_of_entries_n_Jet_4", "number_of_entries_n_Jet_5", "number_of_entries_n_Jet_6", "number_of_entries_n_Jet_15", "number_of_entries_n_Jet_7",
+                   ]
 
 correction_2DPlots_filename_correct = "./correcting_plots/2DPlots_correct_pattern.txt"
 correction_2DPlots_filename_wrong   = "./correcting_plots/2DPlots_wrong_pattern.txt"
@@ -30,6 +34,7 @@ correction_yticks_filename_correct = "./correcting_plots/yticks_correct.txt"
 correction_yticks_filename_wrong = "./correcting_plots/yticks_wrong.txt"
 correction_log_ratio_filename_correct = "./correcting_plots/log_ratio_plot_correct.txt"
 correction_log_ratio_filename_wrong = "./correcting_plots/log_ratio_plot_wrong.txt"
+correction_lin_ratio_filename_correct = "./correcting_plots/ratio_plot_scale_linear_yaxis_correct.txt"
 
 print("- ' [TRUEBH=TRUE]' im 'legende'-Block werden gelöscht,\n- 2D Plots werden korrigiert,\n- der Ankerpunkt von um 45° " \
       "rotierten labels wird korrigiert,\n- Chi2 lables werden korrigiert, falls vorhanden\n... und die Dateien werden aktualisiert:\n")
@@ -186,7 +191,7 @@ for histo_name in histo_names:
                       "e_dR_bb","e_dR_tautau","e_dR_b1tau1","e_dR_b2tau2","e_MET","e_eta_HH","e_pT_Jet_lead",
                       "e_pT_Jet_sublead","Taus","Bjets","e_m_HH_normal","e_pT_HH_normal","e_HT_Jets","e_n_Jet_normal",
                       "e_cos_theta_star","weights1D","e_m_HH_3Dbinning",
-                      "e_cos_theta_star_3Dbinning","e_pT_HH_3Dbinning", "weights_280_30_0p125"] :
+                      "e_cos_theta_star_3Dbinning","e_pT_HH_3Dbinning", "weights_280_30_0p125", "e_n_Jet_3Dbinning", "e_pT_HH_3DnJetbinning"] :
         with open(correction_yticks_filename_correct, "r") as f:
             correction_yticks_text_correct = f.read()
         with open(correction_yticks_filename_wrong, "r") as f:
@@ -206,6 +211,26 @@ for histo_name in histo_names:
         correction_log_ratio_text_correct = correction_log_ratio_text_correct.replace("UPPER", str(upper_value))
         correction_log_ratio_text_correct = correction_log_ratio_text_correct.replace("LOWER", str(lower_value))
         text = text.replace(correction_log_ratio_text_wrong, correction_log_ratio_text_correct)
+
+        
+        # do same autoscale also for linear yaxis, if desired by upper_value == 1.1 and lower_value == 1.0
+        with open(correction_lin_ratio_filename_correct, "r") as f:
+            correction_lin_ratio_text_correct = f.read()
+        correction_lin_ratio_text_correct = correction_lin_ratio_text_correct.replace("UPPER", str(upper_value))
+        correction_lin_ratio_text_correct = correction_lin_ratio_text_correct.replace("LOWER", str(lower_value))
+        text = text.replace("# Annotate under-/overflow bins", correction_lin_ratio_text_correct)
+
+        pattern = r"styles = \{.*?'MyOutput_HHBBTT_MCGen_14TeV_reduced_000459_(?:FTTT|TTTF)\.yoda\.gz \[TRUEBH=TRUE\]': \{.*?(    'ratio0_linestyle'.*?\},)"
+        # pattern = r"styles\s*=\s*\{.*?'MyOutput_HHBBTT_MCGen_14TeV_reduced_000459_(?:FTTT|TTTF)\.yoda\.gz\s*\[TRUEBH=TRUE\]':\s*\{.*?('ratio0_linestyle'.*?\},)"
+        if upper_value == 1.11:
+            match = re.search(pattern, text, re.DOTALL)
+            if match:
+                # print(match.group(1))
+                old_styledict = match.group(1)
+                new_styledict = "    'ratio0_linestyle' : 'None',\n    'ratio0_linewidth' : 0,\n    'ratio0_marker' : 'None',\n    'ratio0_markersize' : 0,\n    'ratio0_capsize' : 0,\n    'ratio0_zorder' : 7,\n    'ratio0_histstyle' : 1,\n    'ratio0_drawstyle' : 'steps-pre',\n    'ratio0_xerrorbars' : 0,\n    'ratio0_yerrorbars' : 0,\n  },"
+                text = text.replace(old_styledict, new_styledict)
+
+        
 
 
     

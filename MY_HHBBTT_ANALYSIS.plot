@@ -1,4 +1,8 @@
 # Plotting must be done with AthGeneration 23.6.48 which contains rivet 4.1.0
+# the magic values 1.0 1.1 can be used to let mpl autoscale the ratioPlot yaxis, if logarithimc
+# additionally, 1.11 as ymax also removes the SM from the ratio plot 
+# RatioPlotYMin=1.0
+# RatioPlotYMax=1.11
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/Taus
 XMajorTicksAngle=45
@@ -53,8 +57,9 @@ UnderflowWidthFrac=0.03
 # GofType=naiveChi2
 # the magic values Min=1.0 & Max=1.1 lets mpl autoscale the ratioPlot yaxis, if logarithimc
 RatioPlotYMin=1
-RatioPlotYMax=1.1
-RatioPlotLogY=1
+RatioPlotYMax=1.11
+RatioPlotLogY=0
+# RatioPanelDrawOnly=histo1 histo2
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_pT_.*
@@ -93,15 +98,7 @@ LegendYPos=0.71
 # UnderflowWidthFrac=0.001
 # LegendAnchor=upper left
 # RatioPlot=1
-# RatioPlot1=1
-# RatioPlot1YMin=0
-# RatioPlot1YMax=10
-# RatioPlot1LogY=1
-# RatioPlotYMin=0
-# RatioPlotYMax=10
-# RatioPlotLogY=1
-# RatioPlotYMin=0.1
-# RatioPlotYMax=1000
+# RatioPanel2=1
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_m_HH_normal
@@ -310,9 +307,6 @@ BottomMargin=1.4
 XLabelSep=-0.34
 LegendXPos=0.55
 LegendYPos=0.71
-# RatioPlotYMin=1
-# RatioPlotYMax=1.1
-# RatioPlotLogY=1
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/weights_280_30_0p125
@@ -326,9 +320,6 @@ BottomMargin=1.4
 XLabelSep=-0.34
 LegendXPos=0.55
 LegendYPos=0.71
-# RatioPlotYMin=1
-# RatioPlotYMax=1.1
-# RatioPlotLogY=1
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/weights_0p0_0p25
@@ -445,6 +436,23 @@ ZMin=0.01
 ZMax=0.05
 XMin=250.
 XMax=5000.
+YMin=1.
+YMax=4000.
+YLabel=$p^T_{HH}$ [GeV]
+XLabel=$m_{HH}$ [GeV]
+END PLOT
+
+BEGIN PLOT /MY_HHBBTT_ANALYSIS/number_of_entries.*
+Title=2D slice for $...$: Number of entries in each bin
+LogY=1
+LogX=1
+LogZ=1
+ZMin=0.8
+ZMax=8000
+# ZMin=200
+# ZMax=200000
+XMin=250.
+XMax=2000.
 YMin=1.
 YMax=4000.
 YLabel=$p^T_{HH}$ [GeV]

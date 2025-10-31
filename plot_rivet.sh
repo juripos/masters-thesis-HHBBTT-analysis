@@ -43,6 +43,9 @@ TITLES=()
 
 COLORS=("#3f90da" "#ffa90d" "#bc1e00" "#94a4a2" "#832db5" "#a96b59" "#e76300")  # (see https://atlas-mpl.readthedocs.io/en/latest/colors.html) I used to use #92dadd as pre last color
 
+# copy the correct .plot file in place
+cp MY_HHBBTT_ANALYSIS.plot.13TeV MY_HHBBTT_ANALYSIS.plot
+
 for (( i=0; i<${#input1}; i++ )); do
     char="${input1:$i:1}"
     id="identifier"$char

@@ -1,4 +1,8 @@
 # Plotting must be done with AthGeneration 23.6.48 which contains rivet 4.1.0
+# the magic values 1.0 1.1 can be used to let mpl autoscale the ratioPlot yaxis, if logarithimc
+# additionally, 1.11 as ymax also removes the SM from the ratio plot 
+# RatioPlotYMin=1.0
+# RatioPlotYMax=1.11
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/Taus
 XMajorTicksAngle=45
