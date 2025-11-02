@@ -20,18 +20,26 @@
 # $1:   Reference numbers that should be plotted (e.g. 0456 for SM +  2nd three HEFT samples)
 # -a:   Can be used to provide the Analysis Options in a string.
 #       Default: "TTTF" for TRUE TRUE TRUE FALSE
+# -o:   an option, that is passed to --smratio for correct_plot_files.py
+#       Defauls: "", if "remove" the SM is removed from the ratio panel
 #############################################
 
 ### Inputs handling: #######################################################################
 PositionCount=0
 # unsetting all option arguments, for being able to use default values instead
 unset a
-while getopts ":a:" opt; do
+unset o
+while getopts ":a:o:" opt; do
     case $opt in
         # 'a:' in the string above tells that a takes an option argument
         a)
             echo "-a was triggered, Parameter: $OPTARG" >&2
             a=$OPTARG
+            ((++PositionCount))
+            ;;
+        o)
+            echo "-o was triggered, Parameter: $OPTARG" >&2
+            o=$OPTARG
             ((++PositionCount))
             ;;
         # examples for options without an argument (flag / switch)
@@ -62,7 +70,7 @@ while getopts ":a:" opt; do
 done
 # shift the positional arguments by the number of options + option arguments
 shift $PositionCount
-echo "done processing arguments: a=${a:-none} (Default = TTTF), positional args = $@"
+echo "done processing arguments: a=${a:-none}(Default = TTTF) o=${o:-none}, positional args = $@"
 ############################################################################################
 
 # Save the default plot file
@@ -129,5 +137,5 @@ fi
 # mv MY_HHBBTT_ANALYSIS.plot.bak MY_HHBBTT_ANALYSIS.plot
 
 echo "Correcting plots:"
-python correct_plot_files.py
+python correct_plot_files.py --smratio "$o"
 echo Done.

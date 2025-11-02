@@ -1,14 +1,20 @@
 import re
 import subprocess
 import numpy as np
+import argparse
 from chi2utils import *
 
 """
 Note: this script can only be executed once. A second correction messes things up ;)
 """
 
+# Parse arguments
+parser = argparse.ArgumentParser(description="Here can be a discription")
+parser.add_argument("--smratio", type=str, required=False, help="remove")
+args = parser.parse_args()
+
 histo_names = ["e_m_bb","e_m_tautau","e_m_HH","e_pT_HH","e_pT_H_lead","e_pT_H_sublead","e_n_Jet","e_dR_HH",
-               "e_dR_bb","e_dR_tautau","e_dR_b1tau1","e_dR_b2tau2","e_MET","e_eta_HH","e_pT_Jet_lead",
+               "e_dR_bb","e_dR_tautau","e_dR_b1tau1","e_dR_b2tau2","e_MET","e_eta_HH","e_pT_Jet_lead","e_eta_Htautau","e_eta_Hbb",
                "e_pT_Jet_sublead","Taus","Bjets","e_m_HH_normal","e_pT_HH_normal","e_HT_Jets","corr_mHH_NJet",
                "corr_mHH_pTHH","corr_pTHH_NJet","e_n_Jet_normal","e_cos_theta_star","weights1D","e_m_HH_3Dbinning",
                "e_cos_theta_star_3Dbinning","e_pT_HH_3Dbinning","correlations","number_of_entries_0p0_0p25",
@@ -35,6 +41,7 @@ correction_yticks_filename_wrong = "./correcting_plots/yticks_wrong.txt"
 correction_log_ratio_filename_correct = "./correcting_plots/log_ratio_plot_correct.txt"
 correction_log_ratio_filename_wrong = "./correcting_plots/log_ratio_plot_wrong.txt"
 correction_lin_ratio_filename_correct = "./correcting_plots/ratio_plot_scale_linear_yaxis_correct.txt"
+correction_ratio_remove_SM_filename = "./correcting_plots/ratio_plot_remove_SM.txt"
 
 print("- ' [TRUEBH=TRUE]' im 'legende'-Block werden gelöscht,\n- 2D Plots werden korrigiert,\n- der Ankerpunkt von um 45° " \
       "rotierten labels wird korrigiert,\n- Chi2 lables werden korrigiert, falls vorhanden\n... und die Dateien werden aktualisiert:\n")
@@ -190,7 +197,7 @@ for histo_name in histo_names:
     if histo_name in ["e_m_bb","e_m_tautau","e_m_HH","e_pT_HH","e_pT_H_lead","e_pT_H_sublead","e_n_Jet","e_dR_HH",
                       "e_dR_bb","e_dR_tautau","e_dR_b1tau1","e_dR_b2tau2","e_MET","e_eta_HH","e_pT_Jet_lead",
                       "e_pT_Jet_sublead","Taus","Bjets","e_m_HH_normal","e_pT_HH_normal","e_HT_Jets","e_n_Jet_normal",
-                      "e_cos_theta_star","weights1D","e_m_HH_3Dbinning",
+                      "e_cos_theta_star","weights1D","e_m_HH_3Dbinning","e_eta_Htautau","e_eta_Hbb",
                       "e_cos_theta_star_3Dbinning","e_pT_HH_3Dbinning", "weights_280_30_0p125", "e_n_Jet_3Dbinning", "e_pT_HH_3DnJetbinning"] :
         with open(correction_yticks_filename_correct, "r") as f:
             correction_yticks_text_correct = f.read()
@@ -220,17 +227,15 @@ for histo_name in histo_names:
         correction_lin_ratio_text_correct = correction_lin_ratio_text_correct.replace("LOWER", str(lower_value))
         text = text.replace("# Annotate under-/overflow bins", correction_lin_ratio_text_correct)
 
-        pattern = r"styles = \{.*?'MyOutput_HHBBTT_MCGen_14TeV_reduced_000459_(?:FTTT|TTTF)\.yoda\.gz \[TRUEBH=TRUE\]': \{.*?(    'ratio0_linestyle'.*?\},)"
-        # pattern = r"styles\s*=\s*\{.*?'MyOutput_HHBBTT_MCGen_14TeV_reduced_000459_(?:FTTT|TTTF)\.yoda\.gz\s*\[TRUEBH=TRUE\]':\s*\{.*?('ratio0_linestyle'.*?\},)"
-        if upper_value == 1.11:
+        if args.smratio == "remove":
+            pattern = r"styles = \{.*?'MyOutput_HHBBTT_MCGen_14TeV_reduced_000459_(FTFT|FTTT|TTTF)\.yoda\.gz \[TRUEBH=TRUE\]': \{.*?(    'ratio0_linestyle'.*?\},)"
             match = re.search(pattern, text, re.DOTALL)
-            if match:
-                # print(match.group(1))
-                old_styledict = match.group(1)
-                new_styledict = "    'ratio0_linestyle' : 'None',\n    'ratio0_linewidth' : 0,\n    'ratio0_marker' : 'None',\n    'ratio0_markersize' : 0,\n    'ratio0_capsize' : 0,\n    'ratio0_zorder' : 7,\n    'ratio0_histstyle' : 1,\n    'ratio0_drawstyle' : 'steps-pre',\n    'ratio0_xerrorbars' : 0,\n    'ratio0_yerrorbars' : 0,\n  },"
-                text = text.replace(old_styledict, new_styledict)
+            anaops = match.group(1)
+            with open(correction_ratio_remove_SM_filename, "r") as f:
+                correction_ratio_remove_SM_text = f.read()
+            correction_ratio_remove_SM_text = correction_ratio_remove_SM_text.replace("ANAOPTIONS", anaops)
+            text = text.replace("# plots on ratio panel", correction_ratio_remove_SM_text)
 
-        
 
 
     

@@ -20,18 +20,33 @@
 #                        or 50 to plot 000048 & rweighted + the SM
 # -a:  Can be used to provide the Analysis Options in a string.
 #      Default: "TTTF" for TRUE TRUE TRUE FALSE
+# -o:   an option, that is passed to --smratio for correct_plot_files.py
+#       Defauls: "", if "remove" the SM is removed from the ratio panel
+# -x:  Default: "", can  be used to provide "_nJet" in combination with -r
 #############################################
 
 ### Inputs handling: #######################################################################
 PositionCount=0
 # unsetting all option arguments, for being able to use default values instead
 unset a
-while getopts ":a:" opt; do
+unset o
+unset x
+while getopts ":a:o:x:" opt; do
     case $opt in
         # 'a:' in the string above tells that a takes an option argument
         a)
             echo "-a was triggered, Parameter: $OPTARG" >&2
             a=$OPTARG
+            ((++PositionCount))
+            ;;
+        o)
+            echo "-o was triggered, Parameter: $OPTARG" >&2
+            o=$OPTARG
+            ((++PositionCount))
+            ;;
+        x)
+            echo "-x was triggered, Parameter: $OPTARG" >&2
+            x=$OPTARG
             ((++PositionCount))
             ;;
         # examples for options without an argument (flag / switch)
@@ -62,7 +77,7 @@ while getopts ":a:" opt; do
 done
 # shift the positional arguments by the number of options + option arguments
 shift $PositionCount
-echo "done processing arguments: a=${a:-none} (Default = TTTF), positional args = $@"
+echo "done processing arguments: a=${a:-none}(Default = TTTF) o=${o:-none} x=${x:-none}, positional args = $@"
 ############################################################################################
 
 
@@ -106,7 +121,7 @@ for (( i=0; i<${#input1}; i++ )); do
     else
         FILES+=("MyOutput_HHBBTT_MCGen_14TeV_reduced_${!id%%_*}_${a:-TTTF}.yoda.gz")
         TITLES+=("${!id%%_*}")
-        FILES+=("MyOutput_HHBBTT_MCGen_14TeV_reduced_${identifier0%%_*}_${a:-TTTF}_${!id%%_*}.yoda.gz")
+        FILES+=("MyOutput_HHBBTT_MCGen_14TeV_reduced_${identifier0%%_*}_${a:-TTTF}_${!id%%_*}${x:-}.yoda.gz")
         TITLES+=("SM rw")
     fi
 done
@@ -133,5 +148,5 @@ fi
 # mv MY_HHBBTT_ANALYSIS.plot.bak MY_HHBBTT_ANALYSIS.plot
 
 echo "Correcting plots:"
-python correct_plot_files.py
+python correct_plot_files.py --smratio "$o"
 echo Done.

@@ -3,6 +3,7 @@
 ### Inputs: #################################
 # -n:  forces a user defined number of events to be processed for each file
 # -a:  can be used to provide the Analysis Options in a string like "TTTF" for TRUE TRUE TRUE FALSE
+# -x:  Default: "", can  be used to provide "_nJet" in combination with -r
 # $1:  Reference numbers that should be executed (e.g. 123456[78] to execute all.)
 #############################################
 
@@ -23,7 +24,8 @@ PositionCount=0
 unset n
 unset r
 unset a
-while getopts ":n:r:a:" opt; do
+unset x
+while getopts ":n:r:a:x:" opt; do
     case $opt in
         # 'n:' in the string above tells that n takes an option argument
         n)
@@ -39,6 +41,11 @@ while getopts ":n:r:a:" opt; do
         a)
             echo "-a was triggered, Parameter: $OPTARG" >&2
             a=$OPTARG
+            ((++PositionCount))
+            ;;
+        x)
+            echo "-x was triggered, Parameter: $OPTARG" >&2
+            x="$OPTARG"
             ((++PositionCount))
             ;;
         # examples for options without an argument (flag / switch)
@@ -69,7 +76,14 @@ while getopts ":n:r:a:" opt; do
 done
 # shift the positional arguments by the number of options + option arguments
 shift $PositionCount
-echo done processing arguments: n=${n:-none}, r=${r:-none}, a=${a:-none} positional args = $@
+echo done processing arguments: n=${n:-none}, r=${r:-none}, a=${a:-none}, x=${x:-none} positional args = $@
+
+# only here, r is always set!
+# # x canot be set when r is not
+# if [[ -n "$x" && -z "$r" ]]; then
+#     echo "Error: option 'x' requires 'r'." >&2
+#     exit 1
+# fi
 ############################################################################################
 if [ -n "$r" ]; then
     echo "Error: the reweighting flagg '-r' should not be provided here"
@@ -90,7 +104,7 @@ AnaOptions=${a:-TTTF}
 
 # Directory and pattern to check
 OUTDIR="/work/classic/fr_jp342-event_generation/rivet_run/000459"
-PATTERN="MyOutput_HHBBTT_MCGen_14TeV_000459_*_${AnaOptions}_*.yoda.gz"
+PATTERN="MyOutput_HHBBTT_MCGen_14TeV_000459_*_${AnaOptions}_*${x:-}.yoda.gz"
 
 # Reweighting samples:
 PossibleReweightingSamples=( "000044" "000045" "000046" "000047" "000048" "000049" "000091" "000093" )
@@ -132,7 +146,7 @@ if compgen -G "$OUTDIR/$PATTERN" > /dev/null; then
         rm $OUTDIR/$PATTERN
     fi
 else
-    echo "No old output files with the Analysis Options ${AnaOptions} found in $OUTDIR"
+    echo "No old output files with the Analysis Options ${AnaOptions}${x:-} found in $OUTDIR"
 fi
 
 # Number of iterations = number of samples
@@ -189,9 +203,9 @@ for ((i=1; i<=NITER; i++)); do
     sed -i "s|#SBATCH --ntasks-per-node=.*|#SBATCH --ntasks-per-node=142|" submit_rivet_hepmc_to_slurm.sh
     sleep 3
     # Submit the three jobs
-    jid1=$(sbatch submit_rivet_hepmc_to_slurm.sh -n "$n" -r "$r" -a "$a" 0 142     | awk '{print $4}')
-    jid2=$(sbatch submit_rivet_hepmc_to_slurm.sh -n "$n" -r "$r" -a "$a" 0 142 142 | awk '{print $4}')
-    jid3=$(sbatch submit_rivet_hepmc_to_slurm.sh -n "$n" -r "$r" -a "$a" 0 142 284 | awk '{print $4}')
+    jid1=$(sbatch submit_rivet_hepmc_to_slurm.sh -n "$n" -r "$r" -a "$a" -x "$x" 0 142     | awk '{print $4}')
+    jid2=$(sbatch submit_rivet_hepmc_to_slurm.sh -n "$n" -r "$r" -a "$a" -x "$x" 0 142 142 | awk '{print $4}')
+    jid3=$(sbatch submit_rivet_hepmc_to_slurm.sh -n "$n" -r "$r" -a "$a" -x "$x" 0 142 284 | awk '{print $4}')
 
     echo "Submitted jobs: $jid1 $jid2 $jid3"
     jobids_per_iter[$i]="$jid1 $jid2 $jid3"
@@ -254,23 +268,23 @@ for sample in ${ReweightingSamples[@]}; do
     wait_for_done "${jobids[@]}"
 
     # Collect rivet outputs for this sample
-    outputs=(${OUTDIR}/MyOutput_HHBBTT_MCGen_14TeV_000459_*_${AnaOptions}_${sample}.yoda.gz)
+    outputs=(${OUTDIR}/MyOutput_HHBBTT_MCGen_14TeV_000459_*_${AnaOptions}_${sample}${x:-}.yoda.gz)
 
     if [[ ${#outputs[@]} -eq 1 ]]; then
         echo "Error: no output files found for sample $sample, skipping..."
         continue
     fi
 
-    logfile="${OUTBASE}/merge_and_reduce_reweighting_${AnaOptions}_${sample}.out"
+    logfile="${OUTBASE}/merge_and_reduce_reweighting_${AnaOptions}_${sample}${x:-}.out"
     echo "=== Starting merge+reduction for sample ${sample} ==="
 
     (
-        outfile="${OUTBASE}/MyOutput_HHBBTT_MCGen_14TeV_000459_${AnaOptions}_${sample}.yoda.gz"
+        outfile="${OUTBASE}/MyOutput_HHBBTT_MCGen_14TeV_000459_${AnaOptions}_${sample}${x:-}.yoda.gz"
         echo "  Merging ${#outputs[@]} files into $outfile"
         rivet-merge --pwd --assume-reentrant -e -o "$outfile" ${outputs[@]}
         echo "Merged into $outfile"
 
-        outred="${OUTBASE}/MyOutput_HHBBTT_MCGen_14TeV_reduced_000459_${AnaOptions}_${sample}.yoda.gz"
+        outred="${OUTBASE}/MyOutput_HHBBTT_MCGen_14TeV_reduced_000459_${AnaOptions}_${sample}${x:-}.yoda.gz"
         yoda2yoda --unmatch '(.*/_.*|.*\[.*\].*|.*/n_Jet.*|.*/m_.*|.*/eta_HH|.*/dR.*|.*/cos.*|.*/HT_Jets|.*/MET.*)' $outfile $outred
         sleep 3
         rm ${outputs[@]}

@@ -7,13 +7,16 @@ for tick in ratio0_ax.get_yticks()[::-1]:
     if tick > UPPER:
         shift_ticks -= 1
         continue
-    elif tick < UPPER*0.6:
+    elif tick < UPPER*0.6:  # may be changed to LOWER + (UPPER - LOWER)*0.6
         break
     else:
         shift_ticks -= 1
         break
+# ---------------------------------------------------------------
+# if anything here does not work, may check if logic from ./correcting_plots/ratio_plot_scale_linear_yaxis_correct.txt could be used instead
+# ---------------------------------------------------------------
 ratio0_ax.yaxis.set_major_locator(mpl.ticker.LogLocator(base=10.0, subs=(10**shift_ticks,)))
-if (UPPER == 1.1 or UPPER == 1.11) and LOWER == 1.0:
+if (UPPER == 1.1) and LOWER == 1.0:
     ratio0_ax.set_yscale('linear')     # Reset any previous log scale
     ratio0_ax.autoscale(enable=True, axis='y')  # Recompute y-limits from data
     ratio0_ax.yaxis.set_major_locator(mpl.ticker.AutoLocator())  # Default major ticks

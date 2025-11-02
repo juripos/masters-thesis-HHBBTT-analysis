@@ -156,9 +156,9 @@ results = []
 # a bin.
 # The following three lines need to be executed to initialize (or to empty)
 # the last_bin content
-last_bin = {"sigma_SM" : 0, "sigma_SM_wcuts" : 0, "sigma_SM_relErr" : 0, "sigma_SM_wcuts_relErr" : 0, "sigma_c" : 0, "sigma_c_wcuts" : 0, "sigma_c_relErr" : 0, "bin_nr_correction" : "", "xMid" : "", "yMid" : "", "zMid" : ""}
+last_bin = {"sigma_SM" : 0, "sigma_SM_wcuts" : 0, "sigma_SM_relErr" : 0, "sigma_SM_wcuts_relErr" : 0, "sigma_c" : 0, "sigma_c_wcuts" : 0, "bin_nr_correction" : "", "xMid" : "", "yMid" : "", "zMid" : ""}
 for fname_wcuts in yoda_inputs_wcuts.keys():
-    last_bin[fname_wcuts] = { n : 0 for n in ["sigma_c", "sigma_c_wcuts", "sigma_c_relErr"]}
+    last_bin[fname_wcuts] = { n : 0 for n in ["sigma_c", "sigma_c_wcuts", "sigma_c_relErr", "sigma_c_wcuts_relErr"]}
 
 # Get the parametrization for each bin
 for SM_bin in SM_histogram.bins():
@@ -192,25 +192,29 @@ for SM_bin in SM_histogram.bins():
         sigma_c_wcuts = all_hists_wcuts[fname_wcuts]._bin(SM_bin.index()).val() + last_bin[fname_wcuts]["sigma_c_wcuts"]
         sigma_c_relErr = np.sqrt( np.abs(all_hists[fname]._bin(SM_bin.index()).relErr("stats")[-1])**2 + last_bin[fname_wcuts]["sigma_c_relErr"]**2 )
         try:
-            sigma_c_wcuts_relErr = np.abs(all_hists_wcuts[fname_wcuts]._bin(SM_bin.index()).relErr("stats")[-1])
+            sigma_c_wcuts_relErr = np.sqrt( np.abs(all_hists_wcuts[fname_wcuts]._bin(SM_bin.index()).relErr("stats")[-1])**2 + last_bin[fname_wcuts]["sigma_c_wcuts_relErr"]**2 )
         except yoda.RangeError as e:
             # if e == "Error map has no such key: stats":
             print(f"the error was: '{e}' , type: {type(e)}")
+            if not error_occured:
+                last_bin["sigma_SM"] = sigma_SM
+                last_bin["sigma_SM_wcuts"] = sigma_SM_wcuts
+                last_bin["sigma_SM_relErr"] = sigma_SM_relErr
+                last_bin["sigma_SM_wcuts_relErr"] = sigma_SM_wcuts_relErr
+                last_bin["bin_nr_correction"] += f"+{total_bins:03.0f}"
+                last_bin["xMid"] += f" & {SM_bin.xMid()}"
+                last_bin["yMid"] += f" & {SM_bin.yMid()}"
+                last_bin["zMid"] += f" & {SM_bin.zMid()}"
             error_occured = True
-            last_bin["sigma_SM"] = sigma_SM
-            last_bin["sigma_SM_wcuts"] = sigma_SM_wcuts
-            last_bin["sigma_SM_relErr"] = sigma_SM_relErr
-            last_bin["sigma_SM_wcuts_relErr"] = sigma_SM_wcuts_relErr
-            last_bin[fname_wcuts]["sigma_c"] = sigma_c
-            last_bin[fname_wcuts]["sigma_c_wcuts"] = sigma_c_wcuts
-            last_bin[fname_wcuts]["sigma_c_relErr"] = sigma_c_relErr
-            last_bin["bin_nr_correction"] += f"+{total_bins:03.0f}"
-            last_bin["xMid"] += f" & {SM_bin.xMid()}"
-            last_bin["yMid"] += f" & {SM_bin.yMid()}"
-            last_bin["zMid"] += f" & {SM_bin.zMid()}"
             continue
             # else:
             #     raise yoda.RangeError(e)
+        last_bin[fname_wcuts]["sigma_c"] = sigma_c
+        last_bin[fname_wcuts]["sigma_c_relErr"] = sigma_c_relErr
+        last_bin[fname_wcuts]["sigma_c_wcuts"] = sigma_c_wcuts
+        last_bin[fname_wcuts]["sigma_c_wcuts_relErr"] = sigma_c_wcuts_relErr
+
+            
         print("sigma_c_relErr = ", sigma_c_relErr)
         print("sigma_c_wcuts_relErr = ", sigma_c_wcuts_relErr)
         entry = {"wilson_data": coeffs, "xsec_relative": xsec_rel(sigma_c)}
@@ -340,9 +344,9 @@ for SM_bin in SM_histogram.bins():
 
         break # out of the loop trying to perform the fit with incerasing tolerance
 
-    last_bin = {"sigma_SM" : 0, "sigma_SM_wcuts" : 0, "sigma_SM_relErr" : 0, "sigma_SM_wcuts_relErr" : 0, "sigma_c" : 0, "sigma_c_wcuts" : 0, "sigma_c_relErr" : 0, "bin_nr_correction" : "", "xMid" : "", "yMid" : "", "zMid" : ""}
+    last_bin = {"sigma_SM" : 0, "sigma_SM_wcuts" : 0, "sigma_SM_relErr" : 0, "sigma_SM_wcuts_relErr" : 0, "sigma_c" : 0, "sigma_c_wcuts" : 0, "bin_nr_correction" : "", "xMid" : "", "yMid" : "", "zMid" : ""}
     for fname_wcuts in yoda_inputs_wcuts.keys():
-        last_bin[fname_wcuts] = { n : 0 for n in ["sigma_c", "sigma_c_wcuts", "sigma_c_relErr"]}
+        last_bin[fname_wcuts] = { n : 0 for n in ["sigma_c", "sigma_c_wcuts", "sigma_c_relErr", "sigma_c_wcuts_relErr"]}
 
     # check if no entries remained in last_bin
     check = []

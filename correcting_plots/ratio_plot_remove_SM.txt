@@ -1,0 +1,4 @@
+
+del dataf['ratio0_yvals']['MyOutput_HHBBTT_MCGen_14TeV_reduced_000459_ANAOPTIONS.yoda.gz [TRUEBH=TRUE]']
+
+# plots on ratio panel

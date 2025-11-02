@@ -6,7 +6,8 @@ PositionCount=0
 unset n
 unset r
 unset a
-while getopts ":n:r:a:" opt; do
+unset x
+while getopts ":n:r:a:x:" opt; do
     case $opt in
         # 'n:' in the string above tells that n takes an option argument
         n)
@@ -22,6 +23,11 @@ while getopts ":n:r:a:" opt; do
         a)
             echo "-a was triggered, Parameter: $OPTARG" >&2
             a=$OPTARG
+            ((++PositionCount))
+            ;;
+        x)
+            echo "-x was triggered, Parameter: $OPTARG" >&2
+            x="$OPTARG"
             ((++PositionCount))
             ;;
         # examples for options without an argument (flag / switch)
@@ -52,7 +58,13 @@ while getopts ":n:r:a:" opt; do
 done
 # shift the positional arguments by the number of options + option arguments
 shift $PositionCount
-echo done processing arguments: n=${n:-none}, r=${r:-none}, a=${a:-none} positional args = $@
+echo done processing arguments: n=${n:-none}, r=${r:-none}, a=${a:-none}, x=${x:-none} positional args = $@
+
+# x canot be set when r is not
+if [[ -n "$x" && -z "$r" ]]; then
+    echo "Error: option 'x' requires 'r'." >&2
+    exit 1
+fi
 ############################################################################################
 
 cd /home/fr/fr_jp342/my-hhbbtt-analysis-project/
@@ -74,4 +86,4 @@ echo Have you compiled the analysis code ??
 # /cvmfs/sft.cern.ch/lcg/releases/gcc/11.3.0-de683/x86_64-el9/bin/g++ -std=c++17 -o "RivetMY_HHBBTT_ANALYSIS.so" -shared -fPIC -DNDEBUG -I/home/fr/fr_jp342/rivet_installation_411/hdf5-1.14.6/src/H5FDsubfiling -I/home/fr/fr_jp342/rivet_installation_411/local/include -I/usr/include   -pedantic -Wall -Wunused-variable -Wno-long-long -Wno-format -Werror=delete-non-virtual-dtor -fopenmp -std=c++17 -O2   -ldl -lfastjet -lfastjetcontribfragile -lfastjetplugins -lfastjettools -lhdf5 -lhdf5_hl -lHepMC3 -lHepMC3search -L/home/fr/fr_jp342/rivet_installation_411/local/lib -L/home/fr/fr_jp342/rivet_installation_411/local/lib64 -lm -lsiscone -lsiscone_spherical -lsz -lYODA -lz -Wl,--no-as-needed  -lRivet    MY_HHBBTT_ANALYSIS.cc
 
 
-./run_rivet_hepmc_14TeV.sh -n "$n" -r "$r" -a "$a" $1 $2 $3
+./run_rivet_hepmc_14TeV.sh -n "$n" -r "$r" -a "$a" -x "$x" $1 $2 $3

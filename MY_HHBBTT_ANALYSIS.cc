@@ -119,14 +119,7 @@ namespace Rivet {
           }
 
           // Reading the reweighting file to the std::vector<double> _reweightingInputValues
-          if (_variableName == "3D_EFT") {
-            string key;
-            double value;
-            while (_inputFile >> key >> value ) {
-              _reweightingInputPairs[key] = value;
-            }
-          } 
-          else if (_variableName == "3D_EFT_14TeV") {
+          if (_variableName == "3D_EFT" || _variableName == "3D_EFT_14TeV" || _variableName == "3D_EFT_14TeV_nJet") {
             string key;
             double value;
             while (_inputFile >> key >> value ) {
@@ -247,16 +240,18 @@ namespace Rivet {
       book(_r["_3D__m_HH__pT_HH__cos_theta_star"],  "_3D__m_HH__pT_HH__cos_theta_star", bins_3DmHH
                                                                                       , bins_3DpT
                                                                                       , bins_3Dcos);
-      // book(_w3["_w3D__m_HH__pT_HH__cos_theta_star"], "_w3D__m_HH__pT_HH__cos_theta_star", bins_3DmHH
-      //                                                                                   , bins_3DpT
-      //                                                                                   , bins_3Dcos);
-      // book(_w2["m_HH__pT_HH__1"],    "m_HH__pT_HH__1", bins_3DmHH, bins_3DpT);
-      // book(_w2["m_HH__pT_HH__2"],    "m_HH__pT_HH__2", bins_3DmHH, bins_3DpT);
-      // book(_w2["m_HH__pT_HH__3"],    "m_HH__pT_HH__3", bins_3DmHH, bins_3DpT);
-      // book(_w2["m_HH__pT_HH__4"],    "m_HH__pT_HH__4", bins_3DmHH, bins_3DpT);
       book(_h["cos_theta_star"],   "cos_theta_star",  {0., 0.25, 0.5, 0.75, 1.0});
 
-      if (_R2) {
+      const doubles bins_3DnJet = {-0.5, 3.5, 4.5, 5.5, 6.5, 7.5, 30.5};  // meged (0 & 1 &) 2 & 3 jets into one bin
+      const doubles bins_3DnJet_pT = {0., 20., 40., 70., 100., 140., 200., 290., 4000.};  // removed bin edge at 420.
+      book(_h["n_Jet_3Dbinning"],         "n_Jet_3Dbinning",  bins_3DnJet);
+      book(_h["pT_HH_3DnJetbinning"], "pT_HH_3DnJetbinning",  bins_3DnJet_pT );
+      book(_r["_3D__m_HH__pT_HH__n_Jet"],  "_3D__m_HH__pT_HH__n_Jet", bins_3DmHH
+                                                                    , bins_3DnJet_pT
+                                                                    , bins_3DnJet);
+
+
+      if (false) {  // _R2
         std::cout <<     "m_HH_normal bins: " << makeBinsExp(100., 1400., 25, 0.1) << " exponent: 0.1" << std::endl;
         book(_h["m_HH_normal"],   "m_HH_normal", makeBinsExp(100., 1400., 25, 0.1));
         book(_h["pT_HH_normal"], "pT_HH_normal",  60,   0., 200.);
@@ -276,11 +271,15 @@ namespace Rivet {
         std::cout <<     "pT_HH_normal bins: "<< makeBinsExp(1.,  800., 15, 0.3) << " exponent: 0.3" << std::endl;
         book(_h["pT_HH_normal"], "pT_HH_normal", makeBinsExp(1.,  800., 15, 0.3));
         
-        std::cout <<       "pT_H_lead bins: " << makeBinsExp(1., 1000., 25, 0.4) << " exponent: 0.4" << std::endl;
-        book(_h["pT_H_lead"],       "pT_H_lead", makeBinsExp(1., 1000., 25, 0.4));
+        // std::cout <<       "pT_H_lead bins: " << makeBinsExp(1., 1000., 25, 0.4) << " exponent: 0.4" << std::endl;
+        // book(_h["pT_H_lead"],       "pT_H_lead", makeBinsExp(1., 1000., 25, 0.4));
+        std::cout <<       "pT_H_lead bins: " << makeBinsExp(1.,  800., 15, 0.3) << " exponent: 0.3" << std::endl;
+        book(_h["pT_H_lead"],       "pT_H_lead", makeBinsExp(1.,  800., 15, 0.3));
 
-        std::cout <<    "pT_H_sublead bins: " << makeBinsExp(1.,  700., 20, 0.5) << " exponent: 0.5" << std::endl;
-        book(_h["pT_H_sublead"], "pT_H_sublead", makeBinsExp(1.,  700., 20, 0.5));
+        // std::cout <<    "pT_H_sublead bins: " << makeBinsExp(1.,  700., 20, 0.5) << " exponent: 0.5" << std::endl;
+        // book(_h["pT_H_sublead"], "pT_H_sublead", makeBinsExp(1.,  700., 20, 0.5));
+        std::cout <<    "pT_H_sublead bins: " << makeBinsExp(1.,  800., 15, 0.3) << " exponent: 0.3" << std::endl;
+        book(_h["pT_H_sublead"], "pT_H_sublead", makeBinsExp(1.,  800., 15, 0.3));
         
         book(_h["dR_bb"],                "dR_bb",  20,   0., 4.);
         book(_h["dR_tautau"],        "dR_tautau",  20,   0., 4.);
@@ -291,15 +290,21 @@ namespace Rivet {
         std::cout <<             "MET bins: " << makeBinsExp(1.,  800., 10, 0.5) << " exponent: 0.5" << std::endl;
         book(_h["MET"],                  "MET",  makeBinsExp(1.,  800., 10, 0.5));
         
-        std::cout <<     "pT_Jet_lead bins: " << makeBinsExp(1., 2000., 20, 0.5) << " exponent: 0.5" << std::endl;
-        book(_h["pT_Jet_lead"],   "pT_Jet_lead", makeBinsExp(1., 2000., 20, 0.5));
+        // std::cout <<     "pT_Jet_lead bins: " << makeBinsExp(1., 2000., 20, 0.5) << " exponent: 0.5" << std::endl;
+        // book(_h["pT_Jet_lead"],   "pT_Jet_lead", makeBinsExp(1., 2000., 20, 0.5));
+        std::cout <<     "pT_Jet_lead bins: " << makeBinsExp(1.,  800., 15, 0.3) << " exponent: 0.3" << std::endl;
+        book(_h["pT_Jet_lead"],   "pT_Jet_lead", makeBinsExp(1.,  800., 15, 0.3));
         
-        std::cout <<      "pT_Jet_sublead bins: " << makeBinsExp(1., 1000., 20, 0.5) << " exponent: 0.5" << std::endl;
-        book(_h["pT_Jet_sublead"], "pT_Jet_sublead", makeBinsExp(1., 1000., 20, 0.5));
+        // std::cout <<      "pT_Jet_sublead bins: " << makeBinsExp(1., 1000., 20, 0.5) << " exponent: 0.5" << std::endl;
+        // book(_h["pT_Jet_sublead"], "pT_Jet_sublead", makeBinsExp(1., 1000., 20, 0.5));
+        std::cout <<      "pT_Jet_sublead bins: " << makeBinsExp(1.,  800., 15, 0.3) << " exponent: 0.3" << std::endl;
+        book(_h["pT_Jet_sublead"], "pT_Jet_sublead", makeBinsExp(1.,  800., 15, 0.3));
         
         book(_h["eta_HH"],              "eta_HH",  40,  -6.5, 6.5);
       }
 
+      book(_h["eta_Hbb"],           "eta_Hbb",  40,  -6.5, 6.5);
+      book(_h["eta_Htautau"],   "eta_Htautau",  40,  -6.5, 6.5);
       book(_h["n_Jet_normal"], "n_Jet_normal",  16, -0.5, 15.5);
       book(_h["n_Jet"],               "n_Jet",   9,  1.5, 10.5);
       book(_h["dR_HH"],                "dR_HH",  30,   0., 6.);
@@ -498,7 +503,7 @@ namespace Rivet {
       // Single b momenta, sorted by pT
       const FourMomenta b_momenta = _trueH ? sortByPt(FourMomenta({higgs_from_bjets.children()[0].mom(), higgs_from_bjets.children()[1].mom()})) 
                                            : sortByPt(FourMomenta({bjets[0].mom(), bjets[1].mom()})) ;;
-      const FourMomentum mom_bb = b_momenta[0] + b_momenta[1];;
+      const FourMomentum mom_bb = b_momenta[0] + b_momenta[1];
       const double m_bb = mom_bb.mass();
       
       /// @note Obsolete:
@@ -537,13 +542,15 @@ namespace Rivet {
       const double dR_b1tau1 = deltaR(b_momenta[0],tau_momenta[0]);
       const double dR_b2tau2 = deltaR(b_momenta[1],tau_momenta[1]);
       // The following version is anoying because of VS-Code IntelliSense, but it works:
-      // const double HT_Jets = sum(select(jets, Cuts::pT > 30*GeV), Kin::pT, 0.0);
+      // const double HT_Jets = sum(select(jets, Cuts::pT > 20*GeV), Kin::pT, 0.0);
       double HT_Jets = 0.;
-      for (const Jet& _jet: _analysisCuts ? jets : select(jets,Cuts::pT > 30*GeV)) {
+      for (const Jet& _jet: _analysisCuts ? jets : select(jets,Cuts::pT > 20*GeV)) {
         HT_Jets += _jet.pT();
       }
       const double eta_HH = mom_HH.eta();
-      const double n_Jet = _analysisCuts ? jets.size() : select(jets, Cuts::pT > 30*GeV).size();
+      const double eta_Hbb = mom_bb.eta();
+      const double eta_Htautau = mom_tautau.eta();
+      const double n_Jet = _analysisCuts ? jets.size() : select(jets, Cuts::pT > 20*GeV).size();
 
 
       // LorentzTransform boost_to_HH_frame = LorentzTransform::mkFrameTransformFromBeta(mom_HH.betaVec());
@@ -580,6 +587,16 @@ namespace Rivet {
         }
         else if (*_name == "3D_EFT_14TeV") {
           _reweightingConst = getReweightingConst3D(m_HH, pT_HH, cos_theta_star, _reweightingInputPairs);  // _3DreweightingInput14TeV
+          if (_reweightingConst == 9999.) {              
+            std::cerr << YELLOW "Error: " RESET "some correct bin could not be found in event " << _tmpEventCount << ". m_HH = " << m_HH << " Sample: " << _dataIdNr;
+            _reweightingConst = 1.;
+            std::cerr << YELLOW " The Event is vetoed!" RESET << std::endl;
+            vetoEvent;
+          }
+          ++_name;
+        }
+        else if (*_name == "3D_EFT_14TeV_nJet") {
+          _reweightingConst = getReweightingConst3D_n_Jet(m_HH, pT_HH, n_Jet, _reweightingInputPairs);  // _3DreweightingInput14TeV
           if (_reweightingConst == 9999.) {              
             std::cerr << YELLOW "Error: " RESET "some correct bin could not be found in event " << _tmpEventCount << ". m_HH = " << m_HH << " Sample: " << _dataIdNr;
             _reweightingConst = 1.;
@@ -626,8 +643,10 @@ namespace Rivet {
       _h["n_Jet_normal"]->fill(n_Jet, _reweightingConst);
       _h["n_Jet"]->fill(n_Jet, _reweightingConst);
       _kinematic_variables["n_Jet"].push_back(n_Jet);
-      
-      // NEW:
+      _h["eta_Hbb"]->fill(eta_Hbb, _reweightingConst);
+      _kinematic_variables["eta_Hbb"].push_back(eta_Hbb);
+      _h["eta_Htautau"]->fill(eta_Htautau, _reweightingConst);
+      _kinematic_variables["eta_Htautau"].push_back(eta_Htautau);
       _h["dR_HH"]->fill(dR_HH, _reweightingConst);
       _kinematic_variables["dR_HH"].push_back(dR_HH);
       _h["dR_bb"]->fill(dR_bb, _reweightingConst);
@@ -653,12 +672,15 @@ namespace Rivet {
       _h["m_HH_3Dbinning"]->fill(m_HH, _reweightingConst);
       _h["pT_HH_3Dbinning"]->fill(pT_HH, _reweightingConst);
       _h["cos_theta_star_3Dbinning"]->fill(cos_theta_star, _reweightingConst);
+      _h["n_Jet_3Dbinning"]->fill(n_Jet, _reweightingConst);
+      _h["pT_HH_3DnJetbinning"]->fill(pT_HH, _reweightingConst);
       
       // 3D reweighting histogram
       _r["_3D__m_HH__pT_HH__cos_theta_star"]->fill({m_HH, pT_HH, cos_theta_star}, _reweightingConst);
+      _r["_3D__m_HH__pT_HH__n_Jet"]->fill({m_HH, pT_HH, n_Jet}, _reweightingConst);
       
       // Fill weights histogram
-      const Weight _weight = event.weights()[0] * _reweightingConst;
+      const Weight _weight = event.weights()[0];  // * _reweightingConst
       _w["weights1D"]->fill(_weight, 1 / _weight);
       // const doubles bins_3DmHH = {250., 270., 290., 310., 330., 350., 370., 390., 410., 430., 450., 490., 530., 570., 610., 650., 700., 750., 800., 850., 900., 1000., 1200., 1400., 8000.};
       // const doubles bins_3DpT = {0., 20., 40., 70., 100., 140., 200., 290., 420., 4000.};  // added the new binedge at 420.,
@@ -727,7 +749,42 @@ namespace Rivet {
           *_profile = *_it_sl_pr2_n;
           ++_it_sl_pr2_n;
         }
+
         
+        // -------------------------------------------------
+        // number of events for n_Jet rw
+        // -------------------------------------------------
+        doubles _xedges_n_Jet = _r["_3D__m_HH__pT_HH__n_Jet"]->xEdges();
+        doubles _yedges_n_Jet = _r["_3D__m_HH__pT_HH__n_Jet"]->yEdges();
+        doubles _zedges_n_Jet = _r["_3D__m_HH__pT_HH__n_Jet"]->zEdges();
+        book(_pr3["_number_of_entries_n_Jet"], "_number_of_entries_n_Jet", _xedges_n_Jet, _yedges_n_Jet, _zedges_n_Jet);
+
+        for ( auto bin : _r["_3D__m_HH__pT_HH__n_Jet"]->bins()) {
+          const double _entries = bin.numEntries();
+          if (_entries < 10.) {
+            std::cout << "In sample " << _dataIdNr << ": the bin at m_HH, pT_hh, n_Jet = " << bin.xMid() << ", " << bin.yMid() << ", " << bin.zMid() << " has only " << _entries << " entries." << std::endl;
+          }
+          _pr3["_number_of_entries_n_Jet"]->fill({ bin.xMid(), bin.yMid(), bin.zMid(), _entries});
+          // bin.errW
+        }
+        
+        // const doubles bins_3DnJet = {-0.5, 3.5, 4.5, 5.5, 6.5, 7.5, 30.5};  // 9,  1.5, 10.5
+        book(_pr2_n_n_Jet["number_of_entries_n_Jet_2_3"], "number_of_entries_n_Jet_2_3", _xedges_n_Jet, _yedges_n_Jet);
+        book(_pr2_n_n_Jet["number_of_entries_n_Jet_4"],     "number_of_entries_n_Jet_4", _xedges_n_Jet, _yedges_n_Jet);
+        book(_pr2_n_n_Jet["number_of_entries_n_Jet_5"],     "number_of_entries_n_Jet_5", _xedges_n_Jet, _yedges_n_Jet);
+        book(_pr2_n_n_Jet["number_of_entries_n_Jet_6"],     "number_of_entries_n_Jet_6", _xedges_n_Jet, _yedges_n_Jet);
+        book(_pr2_n_n_Jet["number_of_entries_n_Jet_7"],     "number_of_entries_n_Jet_7", _xedges_n_Jet, _yedges_n_Jet);
+        book(_pr2_n_n_Jet["number_of_entries_n_Jet_15"],   "number_of_entries_n_Jet_15", _xedges_n_Jet, _yedges_n_Jet);
+        
+        auto _slices_pr2_n_n_Jet = _pr3["_number_of_entries_n_Jet"]->mkProfiles<2>();  // along the 3rd axis (#2)
+        auto _it_sl_pr2_n_n_Jet = _slices_pr2_n_n_Jet.begin();
+        for ( auto& [_name, _profile] : _pr2_n_n_Jet) {
+          *_profile = *_it_sl_pr2_n_n_Jet;
+          ++_it_sl_pr2_n_n_Jet;
+        }
+        
+        
+        // weight histograms for _3D__m_HH__pT_HH__cos_theta_star
         book(_pr3["_weights"]           , "_weights"           , _xedges, _yedges, _zedges);
         book(_pr3["_weights_rel_errors"], "_weights_rel_errors", _xedges, _yedges, _zedges);
 
@@ -1198,6 +1255,85 @@ namespace Rivet {
       return _reweightingConst;
     }
 
+    /// Returns 9999. if unsuccessfull
+    double getReweightingConst3D_n_Jet(double _m_HH_value, double _pT_HH_value, double _n_Jet_value, std::map<string,double> _inputValues) {
+
+      // _h[_variableName].binning().edges<0>();  // w/o overflow bins
+      // _h[_variableName].binning().axis<0>().edges();  // w overflow bins
+      // Set the reweighting factor based on the _variableValue
+      double _reweightingConst = 1.;
+      doubles _histogramEdges_m_HH = _r["_3D__m_HH__pT_HH__n_Jet"].binning().edges<0>();
+      doubles _histogramEdges_pT_HH = _r["_3D__m_HH__pT_HH__n_Jet"].binning().edges<1>();
+      doubles _histogramEdges_n_Jet = _r["_3D__m_HH__pT_HH__n_Jet"].binning().edges<2>();
+
+      // std::cout << "check bin edges m_HH" << _histogramEdges_m_HH << std::endl;
+      // std::cout << "check bin edges pT_HH" << _histogramEdges_pT_HH << std::endl;
+      // std::cout << "check bin edges n_Jet" << _histogramEdges_n_Jet << std::endl;
+
+      string _midpoint_m_HH;
+      string _midpoint_pT_HH;
+      string _midpoint_n_Jet;
+
+      auto _it_edges_m_HH = _histogramEdges_m_HH.begin();
+      if (_m_HH_value > _histogramEdges_m_HH.back()) {
+        _m_HH_value = _histogramEdges_m_HH.back();
+      }
+      for ( ; _it_edges_m_HH+1 != _histogramEdges_m_HH.end(); ++_it_edges_m_HH) {
+        if ((*_it_edges_m_HH <= _m_HH_value) && (_m_HH_value <= *(_it_edges_m_HH+1))) {
+          std::stringstream _midpoint_m_HH_stream;
+          _midpoint_m_HH_stream << std::fixed << std::setprecision(3) << (*_it_edges_m_HH + *(_it_edges_m_HH+1))/2;
+          _midpoint_m_HH = _midpoint_m_HH_stream.str();
+          break;
+        }
+      }
+
+      auto _it_edges_pT_HH = _histogramEdges_pT_HH.begin();
+      if (_pT_HH_value > _histogramEdges_pT_HH.back()) {
+        _pT_HH_value = _histogramEdges_pT_HH.back();
+      }
+      for ( ; _it_edges_pT_HH+1 != _histogramEdges_pT_HH.end(); ++_it_edges_pT_HH) {
+        if ((*_it_edges_pT_HH <= _pT_HH_value) && (_pT_HH_value <= *(_it_edges_pT_HH+1))) {
+          std::stringstream _midpoint_pT_HH_stream;
+          _midpoint_pT_HH_stream << std::fixed << std::setprecision(3) << (*_it_edges_pT_HH + *(_it_edges_pT_HH+1))/2;
+          _midpoint_pT_HH = _midpoint_pT_HH_stream.str();
+          break;
+        }
+      }
+
+      auto _it_edges_n_Jet = _histogramEdges_n_Jet.begin();
+      if (_n_Jet_value > _histogramEdges_n_Jet.back()) {
+        _n_Jet_value = _histogramEdges_n_Jet.back();
+      }
+      for ( ; _it_edges_n_Jet+1 != _histogramEdges_n_Jet.end(); ++_it_edges_n_Jet) {
+        if ((*_it_edges_n_Jet <= _n_Jet_value) && (_n_Jet_value <= *(_it_edges_n_Jet+1))) {
+          std::stringstream _midpoint_n_Jet_stream;
+          _midpoint_n_Jet_stream << std::fixed << std::setprecision(3) << (*_it_edges_n_Jet + *(_it_edges_n_Jet+1))/2;
+          _midpoint_n_Jet = _midpoint_n_Jet_stream.str();
+          break;
+        }
+      }
+
+      if (_midpoint_m_HH.empty() || _midpoint_pT_HH.empty() || _midpoint_n_Jet.empty()) {
+        std::cerr << "variable values: m_HH " << _m_HH_value << " pthh " << _pT_HH_value << " costhetastar " << _n_Jet_value << std::endl;
+        std::cerr << "midpoints: m_HH " << _midpoint_m_HH << " pthh " << _midpoint_pT_HH << " costhetastar " << _midpoint_n_Jet << std::endl;
+        return 9999.;
+      }
+
+      std::stringstream _key;
+      _key << _midpoint_m_HH << "__" << _midpoint_pT_HH << "__" << _midpoint_n_Jet;
+      // Use this to be sure that no new elements are inserted into the map.
+      // It seemed like using 'const std::map<string,double>&' for the _inputValues is more complicated.
+      if (_inputValues.count(_key.str()) == 1) {
+        _reweightingConst = _inputValues[_key.str()];
+      } 
+      else {
+        std::cerr << "The key did not exist! key = " << _key.str() << "." << std::endl;
+        return 9999.;
+      }
+
+      return _reweightingConst;
+    }
+
 
     strings splitString(std::string& input_string, const std::string& delimiter) {
       strings result;
@@ -1278,6 +1414,7 @@ namespace Rivet {
     // map<string, Histo3DPtr> _w3;
     map<string, Histo3DPtr> _r;
     map<string, Profile2DPtr> _pr2_n;
+    map<string, Profile2DPtr> _pr2_n_n_Jet;
     map<string, Profile2DPtr> _pr2_w;
     map<string, Profile2DPtr> _pr2_wrerr;
     map<string, Profile3DPtr> _pr3;
@@ -1336,7 +1473,7 @@ namespace Rivet {
     // Analysis Option REWEIGHTINGVARS: names of all histograms in the correct order that are used for the reweighting,
     //                                  "__" should be used as delimiter (e.g. 3D_EFT__m_HH__pT_HH)
     ///                                 @note 3D_EFT or 3D_EFT_14TeV always need to be first, if applied
-    ///                                       Options: 3D_EFT, 3D_EFT_14TeV, m_HH, pT_HH, cos_theta_star, n_Jet
+    ///                                       Options: 3D_EFT, 3D_EFT_14TeV, 3D_EFT_14TeV_nJet, m_HH, pT_HH, cos_theta_star, n_Jet
     strings _reweightingVariableNames;
     // Analysis Option IDNR: get the analyzed datasets identification number. 
     //                       Required for the output file naming: expect either "123456" or "123456_test"

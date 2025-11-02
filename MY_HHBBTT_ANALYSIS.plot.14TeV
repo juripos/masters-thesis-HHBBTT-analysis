@@ -1,8 +1,7 @@
 # Plotting must be done with AthGeneration 23.6.48 which contains rivet 4.1.0
 # the magic values 1.0 1.1 can be used to let mpl autoscale the ratioPlot yaxis, if logarithimc
-# additionally, 1.11 as ymax also removes the SM from the ratio plot 
 # RatioPlotYMin=1.0
-# RatioPlotYMax=1.11
+# RatioPlotYMax=1.1
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/Taus
 XMajorTicksAngle=45
@@ -97,15 +96,7 @@ LegendYPos=0.71
 # UnderflowWidthFrac=0.001
 # LegendAnchor=upper left
 # RatioPlot=1
-# RatioPlot1=1
-# RatioPlot1YMin=0
-# RatioPlot1YMax=10
-# RatioPlot1LogY=1
-# RatioPlotYMin=0
-# RatioPlotYMax=10
-# RatioPlotLogY=1
-# RatioPlotYMin=0.1
-# RatioPlotYMax=1000
+# RatioPanel2=1
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_m_HH_normal
@@ -170,8 +161,11 @@ Title=Scalar sum of jet-$p_\text{T}$
 #  > 30 GeV
 XLabel=$H_\text{T}$ [GeV]
 YLabel=$\text{d}\sigma/\text{d}H_\text{T}$ [events / GeV]
-LegendXPos=0.55
-LegendYPos=0.71
+# LegendXPos=0.55
+# LegendYPos=0.71
+LogY=1
+LegendXPos=0.05
+LegendYPos=0.58
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_pT_H.*
@@ -264,6 +258,20 @@ YLabel=$\text{d}\sigma/\text{d}\eta_{HH}$ [events]
 # YLabelSep=-0.12
 END PLOT
 
+BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_eta_Hbb
+Title=Pseudorapidity of the $H\to bb$ system
+XLabel=$\eta_{H}^{bb}$
+YLabel=$\text{d}\sigma/\text{d}\eta_{H}^{bb}$ [events]
+# YLabelSep=-0.12
+END PLOT
+
+BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_eta_Htautau
+Title=Pseudorapidity of the $H\to \tau\tau$ system
+XLabel=$\eta_{H}^{\tau\tau}$
+YLabel=$\text{d}\sigma/\text{d}\eta_{H}^{\tau\tau}$ [events]
+# YLabelSep=-0.12
+END PLOT
+
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/corr.*
 LogY=0
 END PLOT
@@ -314,9 +322,6 @@ BottomMargin=1.4
 XLabelSep=-0.34
 LegendXPos=0.55
 LegendYPos=0.71
-# RatioPlotYMin=1
-# RatioPlotYMax=1.1
-# RatioPlotLogY=1
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/weights_280_30_0p125
@@ -330,9 +335,6 @@ BottomMargin=1.4
 XLabelSep=-0.34
 LegendXPos=0.55
 LegendYPos=0.71
-# RatioPlotYMin=1
-# RatioPlotYMax=1.1
-# RatioPlotLogY=1
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/weights_0p0_0p25

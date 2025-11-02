@@ -14,7 +14,8 @@ PositionCount=0
 unset n
 unset r
 unset a
-while getopts ":n:r:a:" opt; do
+unset x
+while getopts ":n:r:a:x:" opt; do
     case $opt in
         # 'n:' in the string above tells that n takes an option argument
         n)
@@ -30,6 +31,11 @@ while getopts ":n:r:a:" opt; do
         a)
             echo "-a was triggered, Parameter: $OPTARG" >&2
             a=$OPTARG
+            ((++PositionCount))
+            ;;
+        x)
+            echo "-x was triggered, Parameter: $OPTARG" >&2
+            x="$OPTARG"
             ((++PositionCount))
             ;;
         # examples for options without an argument (flag / switch)
@@ -60,10 +66,16 @@ while getopts ":n:r:a:" opt; do
 done
 # shift the positional arguments by the number of options + option arguments
 shift $PositionCount
-echo done processing arguments: n=${n:-none}, r=${r:-none}, a=${a:-none} positional args = $@
+echo done processing arguments: n=${n:-none}, r=${r:-none}, a=${a:-none}, x=${x:-none} positional args = $@
+
+# x canot be set when r is not
+if [[ -n "$x" && -z "$r" ]]; then
+    echo "Error: option 'x' requires 'r'." >&2
+    exit 1
+fi
 ############################################################################################
 
-./helper_run_rivet_hepmc_14TeV_slurm.sh -n "$n" -r "$r" -a "$a" $1 $2 $3
+./helper_run_rivet_hepmc_14TeV_slurm.sh -n "$n" -r "$r" -a "$a" -x "$x" $1 $2 $3
 
 # expected: (HEFT)
 ## running time: 2:30h
@@ -98,4 +110,5 @@ echo done processing arguments: n=${n:-none}, r=${r:-none}, a=${a:-none} positio
 # -r:  option for providing the reweightingNr.
 # -a:  Can be used to provide the Analysis Options in a string.
 #      Default: "TTTF" for TRUE TRUE TRUE FALSE
+# -x:  Default: "", can  be used to provide "_nJet" in combination with -r
 #############################################

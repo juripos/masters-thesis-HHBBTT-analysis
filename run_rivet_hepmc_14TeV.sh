@@ -9,6 +9,7 @@
 # -r:  option for providing the reweightingNr.
 # -a:  Can be used to provide the Analysis Options in a string.
 #      Default: "TTTF" for TRUE TRUE TRUE FALSE
+# -x:  Default: "", can  be used to provide "_nJet" in combination with -r
 # $1:  Reference number that should be executed (e.g. 0 for SM, or 5 for ctthh1p0)
 # $2:  ($NJobsMax) Can be used to provide max number of jobs (maximum is --tasks-per-node)
 # $3:  ($NJobsSkip) Can be used to provide a number of jobs to skip (skips the first $3 jobs)
@@ -36,7 +37,8 @@ PositionCount=0
 unset n
 unset r
 unset a
-while getopts ":n:r:a:" opt; do
+unset x
+while getopts ":n:r:a:x:" opt; do
     case $opt in
         # 'n:' in the string above tells that n takes an option argument
         n)
@@ -52,6 +54,11 @@ while getopts ":n:r:a:" opt; do
         a)
             echo "-a was triggered, Parameter: $OPTARG" >&2
             a=$OPTARG
+            ((++PositionCount))
+            ;;
+        x)
+            echo "-x was triggered, Parameter: $OPTARG" >&2
+            x="$OPTARG"
             ((++PositionCount))
             ;;
         # examples for options without an argument (flag / switch)
@@ -82,7 +89,13 @@ while getopts ":n:r:a:" opt; do
 done
 # shift the positional arguments by the number of options + option arguments
 shift $PositionCount
-echo done processing arguments: n=${n:-none}, r=${r:-none}, a=${a:-none} positional args = $@
+echo done processing arguments: n=${n:-none}, r=${r:-none}, a=${a:-none}, x=${x:-none} positional args = $@
+
+# x canot be set when r is not
+if [[ -n "$x" && -z "$r" ]]; then
+    echo "Error: option 'x' requires 'r'." >&2
+    exit 1
+fi
 ############################################################################################
 
 # echo number of inuputs $#
@@ -193,7 +206,7 @@ for f in "${InputFiles[@]}"; do
         TRUEBH=${OptsArr[2]}
         ANALYSISCUTS=${OptsArr[3]}
         REWEIGHTING=${r:-0}
-        REWEIGHTINGVARS="3D_EFT_14TeV"
+        REWEIGHTINGVARS="3D_EFT_14TeV${x:-}"
         IDNR=${id%%_*}
         #------------------------------------------------------------------------------------------------------------------#
 
@@ -206,7 +219,7 @@ for f in "${InputFiles[@]}"; do
                 exit 1
             fi
 
-            OutputFile=${OutputFile%.yoda.gz}_${REWEIGHTING}.yoda.gz
+            OutputFile=${OutputFile%.yoda.gz}_${REWEIGHTING}${x:-}.yoda.gz
             echo $OutputFile
         fi
 
