@@ -118,38 +118,38 @@ rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_MCGen_14TeV_reduced_000459_TTTF.yoda
 
 
 ./plot_rivet_14TeV_reweighting.sh -o remove -x _nJet 10
-./save_rivet_plots.sh -d "14TeV/TTTF/3Drw_nJet/withSM/000044" "3D reweighting from nJet, plotted together with SM for cgghh0p5" "Reweighting of cgghh0p5 [TTTF]"
+./save_rivet_plots.sh -d "14TeV/TTTF/3DrwnJet/withSM/000044" "3D reweighting from nJet, plotted together with SM for cgghh0p5" "Reweighting of cgghh0p5 [TTTF]"
 ./plot_rivet_14TeV_reweighting.sh -o remove -x _nJet 20
-./save_rivet_plots.sh -d "14TeV/TTTF/3Drw_nJet/withSM/000045" "3D reweighting from nJet, plotted together with SM for cgghh1p0" "Reweighting of cgghh1p0 [TTTF]"
+./save_rivet_plots.sh -d "14TeV/TTTF/3DrwnJet/withSM/000045" "3D reweighting from nJet, plotted together with SM for cgghh1p0" "Reweighting of cgghh1p0 [TTTF]"
 ./plot_rivet_14TeV_reweighting.sh -o remove -x _nJet 30
-./save_rivet_plots.sh -d "14TeV/TTTF/3Drw_nJet/withSM/000046" "3D reweighting from nJet, plotted together with SM for cgghhm0p5" "Reweighting of cgghhm0p5 [TTTF]"
+./save_rivet_plots.sh -d "14TeV/TTTF/3DrwnJet/withSM/000046" "3D reweighting from nJet, plotted together with SM for cgghhm0p5" "Reweighting of cgghhm0p5 [TTTF]"
 ./plot_rivet_14TeV_reweighting.sh -o remove -x _nJet 40
-./save_rivet_plots.sh -d "14TeV/TTTF/3Drw_nJet/withSM/000047" "3D reweighting from nJet, plotted together with SM for ctthh0p5" "Reweighting of ctthh0p5 [TTTF]"
+./save_rivet_plots.sh -d "14TeV/TTTF/3DrwnJet/withSM/000047" "3D reweighting from nJet, plotted together with SM for ctthh0p5" "Reweighting of ctthh0p5 [TTTF]"
 ./plot_rivet_14TeV_reweighting.sh -o remove -x _nJet 50
-./save_rivet_plots.sh -d "14TeV/TTTF/3Drw_nJet/withSM/000048" "3D reweighting from nJet, plotted together with SM for ctthh1p0" "Reweighting of ctthh1p0 [TTTF]"
+./save_rivet_plots.sh -d "14TeV/TTTF/3DrwnJet/withSM/000048" "3D reweighting from nJet, plotted together with SM for ctthh1p0" "Reweighting of ctthh1p0 [TTTF]"
 ./plot_rivet_14TeV_reweighting.sh -o remove -x _nJet 60
-./save_rivet_plots.sh -d "14TeV/TTTF/3Drw_nJet/withSM/000049" "3D reweighting from nJet, plotted together with SM for ctthhm0p5" "Reweighting of ctthhm0p5 [TTTF]"
+./save_rivet_plots.sh -d "14TeV/TTTF/3DrwnJet/withSM/000049" "3D reweighting from nJet, plotted together with SM for ctthhm0p5" "Reweighting of ctthhm0p5 [TTTF]"
 ./plot_rivet_14TeV_reweighting.sh -o remove -x _nJet 70
-./save_rivet_plots.sh -d "14TeV/TTTF/3Drw_nJet/withSM/000091" "3D reweighting from nJet, plotted together with SM for xterm 7" "Reweighting of xterm 7 [TTTF]"
+./save_rivet_plots.sh -d "14TeV/TTTF/3DrwnJet/withSM/000091" "3D reweighting from nJet, plotted together with SM for xterm 7" "Reweighting of xterm 7 [TTTF]"
 ./plot_rivet_14TeV_reweighting.sh -o remove -x _nJet 80
-./save_rivet_plots.sh -d "14TeV/TTTF/3Drw_nJet/withSM/000093" "3D reweighting from nJet, plotted together with SM for xterm 8" "Reweighting of xterm 8 [TTTF]"
+./save_rivet_plots.sh -d "14TeV/TTTF/3DrwnJet/withSM/000093" "3D reweighting from nJet, plotted together with SM for xterm 8" "Reweighting of xterm 8 [TTTF]"
 
 ./plot_rivet_14TeV_reweighting.sh -o remove -x _nJet -a FTTT 10
-./save_rivet_plots.sh -d "14TeV/FTTT/3Drw_nJet/withSM/000044" "3D reweighting from nJet, plotted together with SM for cgghh0p5" "Reweighting of cgghh0p5 [FTTT]"
+./save_rivet_plots.sh -d "14TeV/FTTT/3DrwnJet/withSM/000044" "3D reweighting from nJet, plotted together with SM for cgghh0p5" "Reweighting of cgghh0p5 [FTTT]"
 ./plot_rivet_14TeV_reweighting.sh -o remove -x _nJet -a FTTT 20
-./save_rivet_plots.sh -d "14TeV/FTTT/3Drw_nJet/withSM/000045" "3D reweighting from nJet, plotted together with SM for cgghh1p0" "Reweighting of cgghh1p0 [FTTT]"
+./save_rivet_plots.sh -d "14TeV/FTTT/3DrwnJet/withSM/000045" "3D reweighting from nJet, plotted together with SM for cgghh1p0" "Reweighting of cgghh1p0 [FTTT]"
 ./plot_rivet_14TeV_reweighting.sh -o remove -x _nJet -a FTTT 30
-./save_rivet_plots.sh -d "14TeV/FTTT/3Drw_nJet/withSM/000046" "3D reweighting from nJet, plotted together with SM for cgghhm0p5" "Reweighting of cgghhm0p5 [FTTT]"
+./save_rivet_plots.sh -d "14TeV/FTTT/3DrwnJet/withSM/000046" "3D reweighting from nJet, plotted together with SM for cgghhm0p5" "Reweighting of cgghhm0p5 [FTTT]"
 ./plot_rivet_14TeV_reweighting.sh -o remove -x _nJet -a FTTT 40
-./save_rivet_plots.sh -d "14TeV/FTTT/3Drw_nJet/withSM/000047" "3D reweighting from nJet, plotted together with SM for ctthh0p5" "Reweighting of ctthh0p5 [FTTT]"
+./save_rivet_plots.sh -d "14TeV/FTTT/3DrwnJet/withSM/000047" "3D reweighting from nJet, plotted together with SM for ctthh0p5" "Reweighting of ctthh0p5 [FTTT]"
 ./plot_rivet_14TeV_reweighting.sh -o remove -x _nJet -a FTTT 50
-./save_rivet_plots.sh -d "14TeV/FTTT/3Drw_nJet/withSM/000048" "3D reweighting from nJet, plotted together with SM for ctthh1p0" "Reweighting of ctthh1p0 [FTTT]"
+./save_rivet_plots.sh -d "14TeV/FTTT/3DrwnJet/withSM/000048" "3D reweighting from nJet, plotted together with SM for ctthh1p0" "Reweighting of ctthh1p0 [FTTT]"
 ./plot_rivet_14TeV_reweighting.sh -o remove -x _nJet -a FTTT 60
-./save_rivet_plots.sh -d "14TeV/FTTT/3Drw_nJet/withSM/000049" "3D reweighting from nJet, plotted together with SM for ctthhm0p5" "Reweighting of ctthhm0p5 [FTTT]"
+./save_rivet_plots.sh -d "14TeV/FTTT/3DrwnJet/withSM/000049" "3D reweighting from nJet, plotted together with SM for ctthhm0p5" "Reweighting of ctthhm0p5 [FTTT]"
 ./plot_rivet_14TeV_reweighting.sh -o remove -x _nJet -a FTTT 70
-./save_rivet_plots.sh -d "14TeV/FTTT/3Drw_nJet/withSM/000091" "3D reweighting from nJet, plotted together with SM for xterm 7" "Reweighting of xterm 7 [FTTT]"
+./save_rivet_plots.sh -d "14TeV/FTTT/3DrwnJet/withSM/000091" "3D reweighting from nJet, plotted together with SM for xterm 7" "Reweighting of xterm 7 [FTTT]"
 ./plot_rivet_14TeV_reweighting.sh -o remove -x _nJet -a FTTT 80
-./save_rivet_plots.sh -d "14TeV/FTTT/3Drw_nJet/withSM/000093" "3D reweighting from nJet, plotted together with SM for xterm 8" "Reweighting of xterm 8 [FTTT]"
+./save_rivet_plots.sh -d "14TeV/FTTT/3DrwnJet/withSM/000093" "3D reweighting from nJet, plotted together with SM for xterm 8" "Reweighting of xterm 8 [FTTT]"
 
 #################################################
 
