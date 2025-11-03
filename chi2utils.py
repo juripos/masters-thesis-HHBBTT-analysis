@@ -31,6 +31,14 @@ def my_chi2(yvals1 : np.array, yerrs1 : np.array, yvals2 : np.array, yerrs2 : np
     # Create mask to ignore bins with both errors = 0
     valid_bins = (yerrs1 > 0) | (yerrs2 > 0)
 
+    # exclude empty overflow bins from chi2 calculation
+    # this might not be necessary thouhg, sice from what i have seen,
+    # y-errors are 0 for empty bins; I leave it here anyways
+    if yvals1[0] == 0 or yvals2[0] == 0:
+        valid_bins[0]  = False
+    if  yvals1[-1] == 0 or yvals2[-1] == 0:
+        valid_bins[-1] = False
+
     # Apply mask
     vals1 = yvals1[valid_bins]
     vals2 = yvals2[valid_bins]
