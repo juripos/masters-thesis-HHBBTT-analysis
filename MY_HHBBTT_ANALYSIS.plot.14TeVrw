@@ -75,8 +75,8 @@ LogY=0
 YLabel=$\text{d}\sigma/\text{d}m_{\tau\tau}$ [events/GeV]
 # LegendAnchor=upper left
 # YLabelSep=-0.1
-RatioPlotYMax=1.2
-RatioPlotYMin=0.8
+RatioPlotYMax=1.1
+RatioPlotYMin=0.9
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_m_bb
@@ -86,8 +86,8 @@ YLabel=$\text{d}\sigma/\text{d}m_{bb}$ [events/GeV]
 LogY=0
 # LegendAnchor=upper left
 # YLabelSep=-0.1
-RatioPlotYMax=1.2
-RatioPlotYMin=0.8
+RatioPlotYMax=1.1
+RatioPlotYMin=0.9
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_m_HH
@@ -97,8 +97,8 @@ LogY=0
 YLabel=$\text{d}\sigma/\text{d}m_{HH}$ [events/GeV]
 LegendXPos=0.55
 LegendYPos=0.71
-RatioPlotYMax=1.3
-RatioPlotYMin=0.7
+# RatioPlotYMax=1.3
+# RatioPlotYMin=0.7
 # XMin=0
 # UnderflowWidthFrac=0.001
 # LegendAnchor=upper left
@@ -134,8 +134,8 @@ YLabel=$\text{d}\sigma/\text{d}N_\text{jet}$ [events]
 LegendXPos=0.64
 LegendYPos=0.69
 # YLabelSep=-0.14
-RatioPlotYMax=1.4
-RatioPlotYMin=0.6
+# RatioPlotYMax=1.4
+# RatioPlotYMin=0.6
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_dR_tautau
@@ -145,8 +145,8 @@ YLabel=$\text{d}\sigma/\text{d}\Delta R_{\tau\tau}$ [events]
 LegendXPos=0.55
 LegendYPos=0.71
 # YLabelSep=-0.13
-RatioPlotYMax=1.5
-RatioPlotYMin=0.2
+# RatioPlotYMax=1.5
+# RatioPlotYMin=0.2
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_dR_bb
@@ -156,8 +156,8 @@ YLabel=$\text{d}\sigma/\text{d}\Delta R_{bb}$ [events]
 LegendXPos=0.55
 LegendYPos=0.71
 # YLabelSep=-0.13
-RatioPlotYMax=1.5
-RatioPlotYMin=0.2
+# RatioPlotYMax=1.5
+# RatioPlotYMin=0.2
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_MET
@@ -167,8 +167,8 @@ YLabel=$\text{d}\sigma/\text{d}E_\text{T}^\text{miss}$ [events / GeV]
 LegendXPos=0.55
 LegendYPos=0.71
 YMin=0.0
-RatioPlotYMax=1.4
-RatioPlotYMin=0
+# RatioPlotYMax=1.4
+# RatioPlotYMin=0
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_HT_Jets
@@ -186,8 +186,8 @@ END PLOT
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_pT_H.*
 LegendXPos=0.05
 LegendYPos=0.58
-RatioPlotYMax=1.5
-RatioPlotYMin=0.5
+# RatioPlotYMax=1.5
+# RatioPlotYMin=0.5
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_pT_H_lead
@@ -209,8 +209,8 @@ YLabel=$\text{d}\sigma/\text{d}p^T_{HH}$ [events/GeV]
 LegendXPos=0.22
 LegendYPos=0.97
 # YMin=0.0000001
-RatioPlotYMax=1.3
-RatioPlotYMin=0.7
+# RatioPlotYMax=1.3
+# RatioPlotYMin=0.7
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_pT_HH_normal
@@ -229,8 +229,8 @@ BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_pT_Jet_lead
 Title=Leading jet transverse momentum
 XLabel=$p^T_\text{jet, lead}$ [GeV]
 YLabel=$\text{d}\sigma/\text{d}p^T_\text{jet}$ [events/GeV]
-RatioPlotYMax=1.5
-RatioPlotYMin=0.2
+# RatioPlotYMax=1.5
+# RatioPlotYMin=0.2
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_pT_Jet_sublead
@@ -239,8 +239,8 @@ XLabel=$p^T_\text{jet, sub-lead}$ [GeV]
 YLabel=$\text{d}\sigma/\text{d}p^T_\text{jet}$ [events/GeV]
 LegendXPos=0.0
 LegendYPos=0.58
-RatioPlotYMax=1.5
-RatioPlotYMin=0.0
+# RatioPlotYMax=1.5
+# RatioPlotYMin=0.0
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_cos_theta_star
@@ -253,8 +253,8 @@ YLabel=$\text{d}\sigma/\text{d}|\cos(\theta^*)|$ [events]
 YMax=1200000
 YMin=0
 # YLabelSep=-0.13
-RatioPlotYMax=1.2
-RatioPlotYMin=0.8
+# RatioPlotYMax=1.2
+# RatioPlotYMin=0.8
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_dR_HH
@@ -262,8 +262,8 @@ Title=Angular distance $\Delta R_{HH}$
 XLabel=$\Delta R_{HH}$
 YLabel=$\text{d}\sigma/\text{d}\Delta R_{HH}$ [events]
 # YLabelSep=-0.12
-RatioPlotYMax=1.5
-RatioPlotYMin=0.3
+# RatioPlotYMax=1.5
+# RatioPlotYMin=0.3
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_dR_b1tau1
@@ -278,8 +278,8 @@ Title=Angular distance of sub-leading $b$ and $\tau$
 XLabel=$\Delta R({b_\text{sub-lead},\tau_\text{sub-lead}})$
 YLabel=$\text{d}\sigma/\text{d}\Delta R$ [events]
 # YLabelSep=-0.13
-RatioPlotYMax=1.4
-RatioPlotYMin=0.6
+# RatioPlotYMax=1.4
+# RatioPlotYMin=0.6
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_eta_HH
@@ -287,8 +287,8 @@ Title=Pseudorapidity of the Di-Higgs system
 XLabel=$\eta_{HH}$
 YLabel=$\text{d}\sigma/\text{d}\eta_{HH}$ [events]
 # YLabelSep=-0.12
-RatioPlotYMax=1.25
-RatioPlotYMin=0.75
+# RatioPlotYMax=1.25
+# RatioPlotYMin=0.75
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_eta_Hbb
@@ -296,8 +296,8 @@ Title=Pseudorapidity of the $H\to bb$ system
 XLabel=$\eta_{H}^{bb}$
 YLabel=$\text{d}\sigma/\text{d}\eta_{H}^{bb}$ [events]
 # YLabelSep=-0.12
-RatioPlotYMax=1.8
-RatioPlotYMin=0.2
+# RatioPlotYMax=1.8
+# RatioPlotYMin=0.2
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_eta_Htautau
@@ -305,8 +305,8 @@ Title=Pseudorapidity of the $H\to \tau\tau$ system
 XLabel=$\eta_{H}^{\tau\tau}$
 YLabel=$\text{d}\sigma/\text{d}\eta_{H}^{\tau\tau}$ [events]
 # YLabelSep=-0.12
-RatioPlotYMax=1.8
-RatioPlotYMin=0.2
+# RatioPlotYMax=1.8
+# RatioPlotYMin=0.2
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/corr.*
