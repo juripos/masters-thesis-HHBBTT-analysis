@@ -22,6 +22,7 @@ def import_data_and_err_dicts(filename : str) -> tuple[dict, dict]:
 def my_chi2(yvals1 : np.array, yerrs1 : np.array, yvals2 : np.array, yerrs2 : np.array, reduced = True) -> float:
     """
     Based on ROOTs TH1::Chi2Test()
+    [https://root.cern.ch/doc/v632/classTH1.html#ab7d63c7c177ccbf879b5dc31f2311b27]
     w1i = yvals1i
     w2i = yvals2i
     s1i = yerrs1i

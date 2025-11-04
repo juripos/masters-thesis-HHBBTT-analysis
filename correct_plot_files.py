@@ -17,6 +17,7 @@ histo_names = ["e_m_bb","e_m_tautau","e_m_HH","e_pT_HH","e_pT_H_lead","e_pT_H_su
                "e_dR_bb","e_dR_tautau","e_dR_b1tau1","e_dR_b2tau2","e_MET","e_eta_HH","e_pT_Jet_lead","e_eta_Htautau","e_eta_Hbb",
                "e_pT_Jet_sublead","Taus","Bjets","e_m_HH_normal","e_pT_HH_normal","e_HT_Jets","corr_mHH_NJet",
                "corr_mHH_pTHH","corr_pTHH_NJet","e_n_Jet_normal","e_cos_theta_star","weights1D","e_m_HH_3Dbinning",
+               "e_pT_HH_3nJet","e_n_Jet_3","e_pT_HH_3",
                "e_cos_theta_star_3Dbinning","e_pT_HH_3Dbinning","correlations","number_of_entries_0p0_0p25",
                "number_of_entries_0p25_0p5", "number_of_entries_0p5_0p75", "number_of_entries_0p75_1p0",
                "weights_0p0_0p25", "weights_0p25_0p5", "weights_0p5_0p75", "weights_0p75_1p0", "weights_rel_errors_0p0_0p25",
@@ -198,7 +199,8 @@ for histo_name in histo_names:
                       "e_dR_bb","e_dR_tautau","e_dR_b1tau1","e_dR_b2tau2","e_MET","e_eta_HH","e_pT_Jet_lead",
                       "e_pT_Jet_sublead","Taus","Bjets","e_m_HH_normal","e_pT_HH_normal","e_HT_Jets","e_n_Jet_normal",
                       "e_cos_theta_star","weights1D","e_m_HH_3Dbinning","e_eta_Htautau","e_eta_Hbb",
-                      "e_cos_theta_star_3Dbinning","e_pT_HH_3Dbinning", "weights_280_30_0p125", "e_n_Jet_3Dbinning", "e_pT_HH_3DnJetbinning"] :
+                      "e_cos_theta_star_3Dbinning","e_pT_HH_3Dbinning", "weights_280_30_0p125", "e_n_Jet_3Dbinning", "e_pT_HH_3DnJetbinning",
+                      "e_pT_HH_3nJet","e_n_Jet_3","e_pT_HH_3"] :
         with open(correction_yticks_filename_correct, "r") as f:
             correction_yticks_text_correct = f.read()
         with open(correction_yticks_filename_wrong, "r") as f:

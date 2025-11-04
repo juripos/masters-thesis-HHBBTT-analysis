@@ -210,10 +210,9 @@ namespace Rivet {
       ///       or: YODA Repository (release-2-0-x) /data/texmf/tex/latex/sfmath/sfmath.sty
       /// possible solution: replace all '\mathrm' in the Histogram.py files by '\text'
       const strings cfnames_Taus = {"large weight removal", "tau cuts", "overlap removal 1", "overlap removal 2", "overlap removal 3", "overlap removal 4", 
-                                    "overlap removal 5", "overlap removal 6", "finding bjets", "containing bbtautau"};
+                                    "overlap removal 5", "overlap removal 6", "finding bjets", "containing bbtautau", "containing prompt e or mu"};
       // const strings cfnames_Bjets_trueH = {"Taus and Jets", "Bjets", "bb$\\tau\\tau$", "Basic cuts (JHEP07(2023)040)", "110 GeV $\\leq m_\\text{bb} \\leq 140$ GeV"};  // "Higgs Boson from Bjet",
-      const strings cfnames_Bjets = {"large weight removal", "tau cuts", "overlap removal 1", "overlap removal 2", "overlap removal 3", "overlap removal 4", 
-                                    "overlap removal 5", "overlap removal 6", "finding bjets", "containing bbtautau"};
+      const strings cfnames_Bjets = {"large weight removal", "found two Higgs bosons"};
       book(_cutflows, cfheaders, {cfnames_Taus, cfnames_Bjets});  // _trueH ? cfnames_Bjets_trueH : cfnames_Bjets
 
       // Book histograms
@@ -236,6 +235,7 @@ namespace Rivet {
       const doubles bins_3Dcos = {0., 0.25, 0.5, 0.75, 1.0};
       book(_h["m_HH_3Dbinning"],                     "m_HH_3Dbinning",  bins_3DmHH);
       book(_h["pT_HH_3Dbinning"],                   "pT_HH_3Dbinning",  bins_3DpT );
+      book(_h["pT_HH_3"],                                   "pT_HH_3",  doubles(bins_3DpT.begin(),bins_3DpT.end()-1) );
       book(_h["cos_theta_star_3Dbinning"], "cos_theta_star_3Dbinning",  bins_3Dcos);
       book(_r["_3D__m_HH__pT_HH__cos_theta_star"],  "_3D__m_HH__pT_HH__cos_theta_star", bins_3DmHH
                                                                                       , bins_3DpT
@@ -245,7 +245,9 @@ namespace Rivet {
       const doubles bins_3DnJet = {-0.5, 3.5, 4.5, 5.5, 6.5, 7.5, 30.5};  // meged (0 & 1 &) 2 & 3 jets into one bin
       const doubles bins_3DnJet_pT = {0., 20., 40., 70., 100., 140., 200., 290., 4000.};  // removed bin edge at 420.
       book(_h["n_Jet_3Dbinning"],         "n_Jet_3Dbinning",  bins_3DnJet);
+      book(_h["n_Jet_3"],                         "n_Jet_3",  doubles(bins_3DnJet.begin(),bins_3DnJet.end()-1) );
       book(_h["pT_HH_3DnJetbinning"], "pT_HH_3DnJetbinning",  bins_3DnJet_pT );
+      book(_h["pT_HH_3nJet"],                 "pT_HH_3nJet",  doubles(bins_3DnJet_pT.begin(),bins_3DnJet_pT.end()-1) );
       book(_r["_3D__m_HH__pT_HH__n_Jet"],  "_3D__m_HH__pT_HH__n_Jet", bins_3DmHH
                                                                     , bins_3DnJet_pT
                                                                     , bins_3DnJet);
@@ -347,6 +349,7 @@ namespace Rivet {
         vetoEvent;
       }
       _cutflows->fillnext("Taus");  // "large weight removal"
+      _cutflows->fillnext("Bjets");  // "large weight removal"
 
       
       // Retreive MET
@@ -433,6 +436,13 @@ namespace Rivet {
         }
       }
       _cutflows->fillnext("Taus", (taus.size() == 2) && (bjets.size() == 2));  // "containing bbtautau"
+      if (_analysisCuts) {
+        if ( ! ((electrons.size() == 0) && (muons.size() == 0)) ) {
+          std::cerr << YELLOW "Error:" RESET " Event vetoed: too many electrons or muons in event: " << _tmpEventCount << ", Sample: " << _dataIdNr << std::endl;
+          vetoEvent;
+        }
+      }
+      _cutflows->fillnext("Taus", (taus.size() == 2) && (bjets.size() == 2));  // "containing prompt e or mu"
       
       // Retreive the true Higgs from the bjets based on the Analysis Option TRUEBH
       Particle higgs_from_bjets;
@@ -671,8 +681,11 @@ namespace Rivet {
       }
       _h["m_HH_3Dbinning"]->fill(m_HH, _reweightingConst);
       _h["pT_HH_3Dbinning"]->fill(pT_HH, _reweightingConst);
+      _h["pT_HH_3nJet"]->fill(pT_HH, _reweightingConst);
+      _h["pT_HH_3"]->fill(pT_HH, _reweightingConst);
       _h["cos_theta_star_3Dbinning"]->fill(cos_theta_star, _reweightingConst);
       _h["n_Jet_3Dbinning"]->fill(n_Jet, _reweightingConst);
+      _h["n_Jet_3"]->fill(n_Jet, _reweightingConst);
       _h["pT_HH_3DnJetbinning"]->fill(pT_HH, _reweightingConst);
       
       // 3D reweighting histogram
@@ -690,9 +703,6 @@ namespace Rivet {
       }
       // _w3["_w3D__m_HH__pT_HH__cos_theta_star"]->fill({m_HH, pT_HH, cos_theta_star}, 1/_weight);
 
-      // Fill the eventCount for later normalizing the weight histograms
-      _eventCount->fill();
-
       // Fill correlation histograms
       _c["corr_mHH_NJet"]->fill({m_HH, n_Jet}, _reweightingConst);
       _c["corr_mHH_pTHH"]->fill({m_HH, pT_HH}, _reweightingConst);
@@ -709,6 +719,11 @@ namespace Rivet {
       // }
       // _cutflows->fillnext("Taus",(m_tautau<=140*GeV && m_tautau>=110*GeV));  // "110 GeV <= m_tautau <= 140 GeV"
       // _cutflows->fillnext("Bjets",(m_bb<=140*GeV && m_bb>=110*GeV));  // "110 GeV <= m_bb <= 140 GeV"
+
+      // Fill the eventCount for later normalizing the weight histograms
+      _eventCount->fill();
+
+      _cutflows->fillnext("Bjets", mom_both_higgses_by_pT.size() == 2);  // "large weight removal"
 
     }
 

@@ -160,8 +160,15 @@ last_bin = {"sigma_SM" : 0, "sigma_SM_wcuts" : 0, "sigma_SM_relErr" : 0, "sigma_
 for fname_wcuts in yoda_inputs_wcuts.keys():
     last_bin[fname_wcuts] = { n : 0 for n in ["sigma_c", "sigma_c_wcuts", "sigma_c_relErr", "sigma_c_wcuts_relErr"]}
 
+p_vals = np.empty( (len(SM_histogram.zMids()), 
+                    len(SM_histogram.xMids()), 
+                    len(SM_histogram.yMids())) )
+x = lambda i: i  %  len(SM_histogram.xMids())
+y = lambda i: i // len(SM_histogram.xMids())  % len(SM_histogram.yMids())
+z = lambda i: i // (len(SM_histogram.yMids()) * len(SM_histogram.xMids()))  % len(SM_histogram.zMids())
+
 # Get the parametrization for each bin
-for SM_bin in SM_histogram.bins():
+for bin_num, SM_bin in enumerate(SM_histogram.bins()):
     total_bins+=1
     # Get the SM bin separately, as a reference bin for extracting midpoints, calculating xsec_rel, etc.
     sigma_SM = SM_bin.val() + last_bin["sigma_SM"]
@@ -236,8 +243,8 @@ for SM_bin in SM_histogram.bins():
         attempted[tol] += 1
         attempts_per_bin += 1
         try:
-            param       = Parametrization.from_orders(data,       orders=None, operator_names=operator_names, tolerance=tol, data_errs=errs,       polynomial=polynomial, legend=legend)
-            param_wcuts = Parametrization.from_orders(data_wcuts, orders=None, operator_names=operator_names, tolerance=tol, data_errs=errs_wcuts, polynomial=polynomial, legend=legend)
+            param      , p_val = Parametrization.from_orders(data,       orders=None, operator_names=operator_names, tolerance=tol, data_errs=errs,       polynomial=polynomial, legend=legend)
+            param_wcuts, p_val = Parametrization.from_orders(data_wcuts, orders=None, operator_names=operator_names, tolerance=tol, data_errs=errs_wcuts, polynomial=polynomial, legend=legend)
         except RuntimeError as e:
             failed_at[tol] += 1
             continue
@@ -268,8 +275,11 @@ for SM_bin in SM_histogram.bins():
         # all_in_tolerance = lambda atol, rtol: np.array([ (np.abs(a-b) <= (atol) if not atol == 0 else ) or np.abs(a-b) <= rtol * np.abs(a) for a,b in vals_ordered ]).all()
         # rdiff = vals_ordered[:,1]/vals_ordered[:,0]
 
+        # store chi2 value
+        p_vals[z(bin_num)][x(bin_num)][y(bin_num)] = p_val
+
         # plot the results
-        if total_bins in [4, 23, 26, 58, 102, 481, 649, 797] or last_bin["bin_nr_correction"] or not np.allclose(vals_ordered[:,0],vals_ordered[:,1],atol=10,rtol=0.1):
+        if total_bins in [1, 4, 23, 26, 58, 102, 481, 649, 797] or last_bin["bin_nr_correction"] or not np.allclose(vals_ordered[:,0],vals_ordered[:,1],atol=10,rtol=0.1):
             print("total bins:",total_bins,"not allclose??", np.isclose(vals_ordered[:,0],vals_ordered[:,1],atol=0,rtol=0.5))
             xsteps = np.linspace(-0.7, 1.2)
             
@@ -365,6 +375,44 @@ for SM_bin in SM_histogram.bins():
     # raise IndexError("take a breake :)")
 
 
+vmin = p_vals.min()
+vmax = p_vals.max()
+import atlas_mpl_style
+for h_num, h2 in enumerate(p_vals, 1):
+    fig, ax1 = plt.subplots(1, 1, figsize=[hoehe/2.54*1.4, hoehe/2.54])
+
+    # XMin=250.
+    # XMax=2000.
+    # YMin=1.
+    # YMax=4000.
+    # ax1.set_xscale("log")
+    # ax1.set_yscale("log")
+    
+    mash, cbar = atlas_mpl_style.plot.plot_2d(SM_histogram.xEdges(), SM_histogram.yEdges(), h2, ax=ax1, vmin = vmin, vmax = vmax)
+
+    ax1.set_xlim((250,2000))
+    ax1.set_ylim((1,500))
+    ax1.set_aspect("auto")
+    ax1.set_xlabel(r"$m_{HH}$ [GeV]")
+    ax1.set_ylabel(r"$p^T_{HH}$ [GeV]")
+    cbar.set_label(r"p-value per bin")
+    # ax1.set_title(r"$\chi^2/\mathrm{ndf}$ per bin")
+    plt.tight_layout()
+    
+    fig.savefig(f"/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots_SM_ref/hist_{h_num}.pdf")
+    plt.close()
+
+
+histo1d, *_ = plt.hist(p_vals.flatten(), [i/40 for i in range(41)])
+
+print('histo1d:',histo1d)
+
+fig, ax1 = plt.subplots(1, 1, figsize=[hoehe/2.54*1.4, hoehe/2.54])
+atlas_mpl_style.plot.plot_1d(r"p-values", np.array([i/40 for i in range(41)]), histo1d)
+ax1.set_aspect("auto")
+ax1.legend()
+
+fig.savefig("/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots_SM_ref/hist.pdf")
 
 
 # -------------------------------
