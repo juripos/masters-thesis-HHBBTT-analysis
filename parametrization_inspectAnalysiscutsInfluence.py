@@ -3,6 +3,8 @@ import numpy as np
 from efttools.utils.Parametrization import Parametrization
 import matplotlib.pyplot as plt
 from matplotlib import cm
+import atlasify as atl
+from atlasify import atlasify
 
 """
     data = {'wilson_data': ..., 'xsec_relative'}
@@ -243,8 +245,8 @@ for bin_num, SM_bin in enumerate(SM_histogram.bins()):
         attempted[tol] += 1
         attempts_per_bin += 1
         try:
-            param      , p_val = Parametrization.from_orders(data,       orders=None, operator_names=operator_names, tolerance=tol, data_errs=errs,       polynomial=polynomial, legend=legend)
-            param_wcuts, p_val = Parametrization.from_orders(data_wcuts, orders=None, operator_names=operator_names, tolerance=tol, data_errs=errs_wcuts, polynomial=polynomial, legend=legend)
+            param      , p_val, chi2red = Parametrization.from_orders(data,       orders=None, operator_names=operator_names, tolerance=tol, data_errs=errs,       polynomial=polynomial, legend=legend)
+            param_wcuts, p_val, chi2red = Parametrization.from_orders(data_wcuts, orders=None, operator_names=operator_names, tolerance=tol, data_errs=errs_wcuts, polynomial=polynomial, legend=legend)
         except RuntimeError as e:
             failed_at[tol] += 1
             continue
@@ -283,16 +285,19 @@ for bin_num, SM_bin in enumerate(SM_histogram.bins()):
             print("total bins:",total_bins,"not allclose??", np.isclose(vals_ordered[:,0],vals_ordered[:,1],atol=0,rtol=0.5))
             xsteps = np.linspace(-0.7, 1.2)
             
-            breite=22
-            hoehe=12
+            breite=18
+            hoehe=8
             fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=[breite/2.54, hoehe/2.54], sharey=True, layout='constrained')
-            # fig.subplots_adjust(hspace=0)
+            # fig.subplots_adjust(wspace=20) # not compatible with layout="constraind"
+            fig.get_layout_engine().set(w_pad=0, wspace=0)
+            atl.ATLAS = "Simulation"
+
             # The following if clause must be omitted if multiple bins in a row are merged
             # Edit: may omit the if statement anyhow..
             correction_xMid = last_bin['xMid'] # if (last_bin['xMid']!=' & '+str(SM_bin.xMid())) else ""
             correction_yMid = last_bin['yMid'] # if (last_bin['yMid']!=' & '+str(SM_bin.yMid())) else ""
             correction_zMid = last_bin['zMid'] # if (last_bin['zMid']!=' & '+str(SM_bin.zMid())) else ""
-            fig.suptitle(r"Bin ($m_{HH}^\mathrm{mid}$ = "+f"{SM_bin.xMid()}{correction_xMid}"+r", $pT_{HH}^\mathrm{mid}$ = "+f"{SM_bin.yMid()}{correction_yMid}"+r", $|\cos(\theta*)|^\mathrm{mid}$ = "+f"{SM_bin.zMid()}{correction_zMid}"+r")")
+            fig.suptitle(r"Bin ($m_{HH}^\mathrm{mid}$ = "+f"{SM_bin.xMid()}{correction_xMid}"+r", $pT_{HH}^\mathrm{mid}$ = "+f"{SM_bin.yMid()}{correction_yMid}"+r", $|\cos(\theta*)|^\mathrm{mid}$ = "+f"{SM_bin.zMid()}{correction_zMid}"+r"), $\chi^2/$"+"dof = "+f"{chi2red:.2f}")
 
             ax1.errorbar([ yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000459_TTTF.yoda.gz"]["cgghh"],
                            yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000044_TTTF.yoda.gz"]["cgghh"], 
@@ -300,7 +305,7 @@ for bin_num, SM_bin in enumerate(SM_histogram.bins()):
                            yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000046_TTTF.yoda.gz"]["cgghh"] ],
                          [p["xsec_relative"] for p in [data[0], data[1], data[2], data[3]]] , 
                          yerr=[errs[0], errs[1], errs[2], errs[3]],
-                         fmt='s', markerfacecolor='none', markeredgecolor="#99c794",ecolor="#99c794", label="w/o cuts")  # , markeredgewidth=1.5, markersize=6
+                         fmt='s', markerfacecolor='none', markeredgecolor="#99c794",ecolor="#99c794")  # , label="w/o cuts" , markeredgewidth=1.5, markersize=6
             ax1.plot(xsteps, [output_polynomial(params, x, 0) for x in xsteps], c="#71936e")
             ax1.errorbar([ yoda_inputs_wcuts["MyOutput_HHBBTT_MCGen_14TeV_000459_FTTT.yoda.gz"]["cgghh"],
                            yoda_inputs_wcuts["MyOutput_HHBBTT_MCGen_14TeV_000044_FTTT.yoda.gz"]["cgghh"], 
@@ -308,11 +313,11 @@ for bin_num, SM_bin in enumerate(SM_histogram.bins()):
                            yoda_inputs_wcuts["MyOutput_HHBBTT_MCGen_14TeV_000046_FTTT.yoda.gz"]["cgghh"] ],
                          [p["xsec_relative"] for p in [data_wcuts[0], data_wcuts[1], data_wcuts[2], data_wcuts[3]]] , 
                          yerr=[errs_wcuts[0], errs_wcuts[1], errs_wcuts[2], errs_wcuts[3]],
-                         fmt='^', markerfacecolor='none', markeredgecolor="#c594c5",ecolor="#c594c5", label="w/ cuts")  # , markeredgewidth=1.5, markersize=6
+                         fmt='^', markerfacecolor='none', markeredgecolor="#c594c5",ecolor="#c594c5")  # , label="w/ cuts" , markeredgewidth=1.5, markersize=6
             ax1.plot(xsteps, [output_polynomial(params_wcuts, x, 0) for x in xsteps], c="#926d92")
             ax1.set_xlabel(r"$c_\mathrm{ggHH}$")
-            ax1.set_ylabel(r"$(\sigma_{\mathrm{BSM}}-\sigma_\mathrm{SM})/\sigma_\mathrm{SM}$")
-            ax1.legend()
+            ax1.set_ylabel(r"$(\frac{d\sigma_{\mathrm{BSM}}}{d\Omega}-\frac{d\sigma_\mathrm{SM}}{d\Omega})/\frac{d\sigma_\mathrm{SM}}{d\Omega}$")
+            # ax1.legend()
 
             ax2.errorbar([ yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000459_TTTF.yoda.gz"]["ctthh"],
                            yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000047_TTTF.yoda.gz"]["ctthh"], 
@@ -320,7 +325,7 @@ for bin_num, SM_bin in enumerate(SM_histogram.bins()):
                            yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000049_TTTF.yoda.gz"]["ctthh"] ],
                          [p["xsec_relative"] for p in [data[0], data[4], data[5], data[6]]], 
                          yerr=[errs[0], errs[4], errs[5], errs[6]],
-                         fmt='s', markerfacecolor='none', markeredgecolor="#99c794",ecolor="#99c794", label="w/o cuts")  # , markeredgewidth=1.5, markersize=6
+                         fmt='s', markerfacecolor='none', markeredgecolor="#99c794",ecolor="#99c794")  # , label="w/o cuts" , markeredgewidth=1.5, markersize=6
             ax2.plot(xsteps, [output_polynomial(params, 0, x) for x in xsteps], c="#71936e")
             ax2.errorbar([ yoda_inputs_wcuts["MyOutput_HHBBTT_MCGen_14TeV_000459_FTTT.yoda.gz"]["ctthh"],
                            yoda_inputs_wcuts["MyOutput_HHBBTT_MCGen_14TeV_000047_FTTT.yoda.gz"]["ctthh"], 
@@ -328,10 +333,10 @@ for bin_num, SM_bin in enumerate(SM_histogram.bins()):
                            yoda_inputs_wcuts["MyOutput_HHBBTT_MCGen_14TeV_000049_FTTT.yoda.gz"]["ctthh"] ],
                          [p["xsec_relative"] for p in [data_wcuts[0], data_wcuts[4], data_wcuts[5], data_wcuts[6]]], 
                          yerr=[errs_wcuts[0], errs_wcuts[4], errs_wcuts[5], errs_wcuts[6]],
-                         fmt='^', markerfacecolor='none', markeredgecolor="#c594c5",ecolor="#c594c5", label="w/ cuts")  # , markeredgewidth=1.5, markersize=6
+                         fmt='^', markerfacecolor='none', markeredgecolor="#c594c5",ecolor="#c594c5")  # , label="w/ cuts" , markeredgewidth=1.5, markersize=6
             ax2.plot(xsteps, [output_polynomial(params_wcuts, 0, x) for x in xsteps], c="#926d92")
             ax2.set_xlabel(r"$c_\mathrm{ttHH}$")
-            ax2.legend()
+            # ax2.legend()
 
             xsteps = np.linspace(-0.3, 0.3)
 
@@ -347,10 +352,63 @@ for bin_num, SM_bin in enumerate(SM_histogram.bins()):
                          fmt='^', markerfacecolor='none', markeredgecolor="#c594c5",ecolor="#c594c5", label="w/ cuts")  # , markeredgewidth=1.5, markersize=6
             ax3.plot(xsteps, [output_polynomial_z(params_wcuts, z) for z in xsteps], c="#926d92")
             ax3.set_xlabel(r"$c_\mathrm{ggHH}*c_\mathrm{cttHH}|_{c_\mathrm{ggHH}=0.5}$")
-            ax3.legend()
+            # ax3.legend()
 
-            fig.savefig(f"/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots_SM_ref/bin_{total_bins:03.0f}{last_bin['bin_nr_correction']}.pdf")
-            # fig.savefig(f"/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots_SM_ref/bin_{total_bins}{last_bin['bin_nr_correction']}.png")
+            # ----------------------------------
+            # atlasify the plot layout
+            # ----------------------------------
+
+            atlasify(axes=ax1)
+            atlasify(False, axes=ax2)
+            atlasify(False, axes=ax3)
+            ax1.tick_params(which='major', right=False)
+            ax2.tick_params(which='major', left=False, right=False, labelleft=False)
+            ax3.tick_params(which='major', left=False)
+            ax1.tick_params(which='minor', left=True, right=False)
+            ax2.tick_params(which='minor', left=False, right=False)
+            ax3.tick_params(which='minor', left=False, right=True)
+
+            ax1.spines.right.set_linewidth(1.5)
+            ax1.spines.right.set_color("lightgray")
+            ax1.spines.right.set_zorder(1)
+            
+            ax2.spines.right.set_linewidth(1.5)
+            ax2.spines.right.set_color("lightgray")
+            ax2.spines.right.set_zorder(1)
+            ax2.spines.left.set_linewidth(1.5)
+            ax2.spines.left.set_color("lightgray")
+            ax2.spines.left.set_zorder(1)
+            # print(dir(ax2.spines.left))
+            # print("set_zorder",ax1.spines.top.get_zorder(),ax2.spines.left.get_zorder(),ax3.spines.left.get_zorder())
+            # raise ValueError("take a brake")
+            ax3.spines.left.set_linewidth(1.5)
+            ax3.spines.left.set_color("lightgray")
+            ax3.spines.left.set_zorder(1)
+
+            def clip_axis(ax, fraction, left=False, right=False):
+                l, r = ax.get_xlim()
+                l = l + (r-l)*fraction/2 if  left else l
+                r = r - (r-l)*fraction/2 if right else r
+                ax.spines.bottom.set_bounds(l, r)
+                ax.spines.top.set_bounds(l, r)
+
+            clip_axis(ax1, 0.035, right=True)
+            clip_axis(ax2, 0.035, True, True)
+            clip_axis(ax3, 0.035, True)
+
+            def adjust_scale(ax, fraction):
+                l, u = ax.get_ylim()
+                u = l + (u-l)*fraction
+                ax.set_ylim((l,u))
+
+            adjust_scale(ax1, 0.54)
+
+            # ---------------------------------
+            # save the figure
+            # ---------------------------------
+
+            fig.savefig(f"/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots_SM_ref/bin_{total_bins:03.0f}{last_bin['bin_nr_correction']}.pdf", bbox_inches="tight", pad_inches=0.05)
+            plt.close()
 
         break # out of the loop trying to perform the fit with incerasing tolerance
 
@@ -374,6 +432,11 @@ for bin_num, SM_bin in enumerate(SM_histogram.bins()):
 
     # raise IndexError("take a breake :)")
 
+# -------------------------------
+# Goodness of fit plots
+# -------------------------------
+
+hoehe = 12
 
 vmin = p_vals.min()
 vmax = p_vals.max()

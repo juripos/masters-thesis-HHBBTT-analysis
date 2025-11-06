@@ -3,6 +3,8 @@ import numpy as np
 from efttools.utils.Parametrization import Parametrization
 import matplotlib.pyplot as plt
 from matplotlib import cm
+import atlasify as atl
+from atlasify import atlasify
 import json
 
 """
@@ -200,7 +202,7 @@ for bin_num, SM_bin in enumerate(SM_histogram.bins()):
         attempted[tol] += 1
         attempts_per_bin += 1
         try:
-            param, p_val = Parametrization.from_orders(data, orders=None, operator_names=operator_names, tolerance=tol, data_errs=errs, polynomial=polynomial, legend=legend)
+            param, p_val, chi2red = Parametrization.from_orders(data, orders=None, operator_names=operator_names, tolerance=tol, data_errs=errs, polynomial=polynomial, legend=legend)
         except RuntimeError as e:
             failed_at[tol] += 1
             continue
@@ -280,14 +282,17 @@ for bin_num, SM_bin in enumerate(SM_histogram.bins()):
         if total_bins in [2, 4, 6, 23, 58, 102, 219, 481, 649, 675, 797] or last_bin["bin_nr_correction"] or total_bins in [5, 16, 28,  249, 255, 269, 303, 307, 311, 312, 331, 347, 360, 384, 409, 425, 454, 458, 461, 476, 486, 489, 528, 550, 607, 612, 654, 671, 684, 696, 706, 772, 792, 816, 827, 838, 855]:
             xsteps = np.linspace(-0.7, 1.2)
             
-            breite=22
-            hoehe=12
+            breite=18
+            hoehe=8
             fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=[breite/2.54, hoehe/2.54], sharey=True, layout='constrained')
-            # fig.subplots_adjust(hspace=0)
+            # fig.subplots_adjust(wspace=20) # not compatible with layout="constraind"
+            fig.get_layout_engine().set(w_pad=0, wspace=0)  # 
+            atl.ATLAS = "Simulation"
+
             correction_xMid = last_bin['xMid'] # if (last_bin['xMid']!=' & '+str(SM_bin.xMid())) else ""
             correction_yMid = last_bin['yMid'] # if (last_bin['yMid']!=' & '+str(SM_bin.yMid())) else ""
             correction_zMid = last_bin['zMid'] # if (last_bin['zMid']!=' & '+str(SM_bin.zMid())) else ""
-            fig.suptitle(r"Bin ($m_{HH}^\mathrm{mid}$ = "+f"{SM_bin.xMid()}{correction_xMid}"+r", $pT_{HH}^\mathrm{mid}$ = "+f"{SM_bin.yMid()}{correction_yMid}"+r", $N_\mathrm{Jet}^\mathrm{mid}$ = "+f"{SM_bin.zMid()}{correction_zMid}"+r")")
+            fig.suptitle(r"Bin ($m_{HH}^\mathrm{mid}$ = "+f"{SM_bin.xMid()}{correction_xMid}"+r", $pT_{HH}^\mathrm{mid}$ = "+f"{SM_bin.yMid()}{correction_yMid}"+r", $N_\mathrm{Jet}^\mathrm{mid}$ = "+f"{SM_bin.zMid()}{correction_zMid}"+r"), $\chi^2/$"+"dof = "+f"{chi2red:.2f}")
 
             ax1.errorbar([ yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000459_TTTF.yoda.gz"]["cgghh"],
                            yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000044_TTTF.yoda.gz"]["cgghh"], 
@@ -297,7 +302,7 @@ for bin_num, SM_bin in enumerate(SM_histogram.bins()):
                          yerr=[errs[0], errs[1], errs[2], errs[3]], fmt=".")
             ax1.plot(xsteps, [output_polynomial(params, x, 0) for x in xsteps])
             ax1.set_xlabel(r"$c_\mathrm{ggHH}$")
-            ax1.set_ylabel(r"x-sec")
+            ax1.set_ylabel(r"$d\sigma/d\Omega$")
 
             ax2.errorbar([ yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000459_TTTF.yoda.gz"]["ctthh"],
                            yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000047_TTTF.yoda.gz"]["ctthh"], 
@@ -311,57 +316,66 @@ for bin_num, SM_bin in enumerate(SM_histogram.bins()):
             xsteps = np.linspace(-0.3, 0.3)
             ax3.errorbar([ 0, 0.25, -0.25 ],
                          [p["xsec_relative"] for p in [data[1], data[7], data[8]]], 
-                         yerr=[errs[1], errs[7], errs[8]], fmt=".")
-            ax3.plot(xsteps, [output_polynomial_z(params, z) for z in xsteps])
+                         yerr=[errs[1], errs[7], errs[8]], fmt=".", label="Data")
+            ax3.plot(xsteps, [output_polynomial_z(params, z) for z in xsteps], label="Fit")
+            ax3.set_xticks([ 0, 0.25, -0.25 ])
             ax3.set_xlabel(r"$c_\mathrm{ggHH}*c_\mathrm{cttHH}|_{c_\mathrm{ggHH}=0.5}$")
-            fig.savefig(f"/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots_nJet/bin_{total_bins:03.0f}{last_bin['bin_nr_correction']}.pdf")
 
-            # 3D plot
-            X = np.linspace(-0.7, 1.2)
-            Y = np.linspace(-0.7, 1.2)
-            X, Y = np.meshgrid(X, Y)
-            Z = output_polynomial(params, X, Y)
+            # ----------------------------------
+            # atlasify the plot layout
+            # ----------------------------------
 
-            # Plot the surface
-            fig, ax = plt.subplots(subplot_kw={"projection": "3d"})
-            fig.suptitle(r"Bin ($m_{HH}^\mathrm{mid}$ = "+f"{SM_bin.xMid()}"+r", $pT_{HH}^\mathrm{mid}$ = "+f"{SM_bin.yMid()}"+r", $N_\mathrm{Jet}^\mathrm{mid}$ = "+f"{SM_bin.zMid()}"+r")")
-            ax.set_xlabel(r"$c_\mathrm{ggHH}$")
-            ax.set_ylabel(r"$c_\mathrm{ttHH}$")
-            ax.set_zlabel(r"x-sec")
-            ax.view_init(elev=70, azim=-50, roll=0)
+            atlasify(axes=ax1)
+            atlasify(False, axes=ax2)
+            atlasify(False, axes=ax3)
+            ax1.tick_params(which='major', right=False)
+            ax2.tick_params(which='major', left=False, right=False, labelleft=False)
+            ax3.tick_params(which='major', left=False)
+            ax1.tick_params(which='minor', left=True, right=False)
+            ax2.tick_params(which='minor', left=False, right=False)
+            ax3.tick_params(which='minor', left=False, right=True)
 
-            z_data = [p["xsec_relative"] for p in [data[0], data[1], data[2], data[3] , data[4], data[5], data[6], data[7], data[8]]]
-            ax.set_zlim3d(-3, round(np.max(z_data))+round(np.max(z_data)*.2))
+            ax1.spines.right.set_linewidth(1.5)
+            ax1.spines.right.set_color("lightgray")
+            ax1.spines.right.set_zorder(1)
+            
+            ax2.spines.right.set_linewidth(1.5)
+            ax2.spines.right.set_color("lightgray")
+            ax2.spines.right.set_zorder(1)
+            ax2.spines.left.set_linewidth(1.5)
+            ax2.spines.left.set_color("lightgray")
+            ax2.spines.left.set_zorder(1)
+            # print(dir(ax2.spines.left))
+            # print("set_zorder",ax1.spines.top.get_zorder(),ax2.spines.left.get_zorder(),ax3.spines.left.get_zorder())
+            # raise ValueError("take a brake")
+            ax3.spines.left.set_linewidth(1.5)
+            ax3.spines.left.set_color("lightgray")
+            ax3.spines.left.set_zorder(1)
 
-            ax.plot_surface(X, Y, Z, vmin=Z.min() * 2)  # , cmap=cm.Blues
-            ax.errorbar(
-                    [ yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000459_TTTF.yoda.gz"]["cgghh"],
-                      yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000044_TTTF.yoda.gz"]["cgghh"], 
-                      yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000045_TTTF.yoda.gz"]["cgghh"], 
-                      yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000046_TTTF.yoda.gz"]["cgghh"],
-                      yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000047_TTTF.yoda.gz"]["cgghh"], 
-                      yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000048_TTTF.yoda.gz"]["cgghh"], 
-                      yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000049_TTTF.yoda.gz"]["cgghh"],
-                      yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000091_TTTF.yoda.gz"]["cgghh"],
-                      yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000093_TTTF.yoda.gz"]["cgghh"]
-                    ],
-                    [ yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000459_TTTF.yoda.gz"]["ctthh"],
-                      yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000044_TTTF.yoda.gz"]["ctthh"], 
-                      yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000045_TTTF.yoda.gz"]["ctthh"], 
-                      yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000046_TTTF.yoda.gz"]["ctthh"],
-                      yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000047_TTTF.yoda.gz"]["ctthh"], 
-                      yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000048_TTTF.yoda.gz"]["ctthh"], 
-                      yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000049_TTTF.yoda.gz"]["ctthh"],
-                      yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000091_TTTF.yoda.gz"]["ctthh"],
-                      yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000093_TTTF.yoda.gz"]["ctthh"]
-                    ],
-                    z_data,
-                    zerr=[errs[0], errs[1], errs[2], errs[3], errs[4], errs[5], errs[6], errs[7], errs[8]], fmt=".", color="black")
-            # ax.set(xticklabels=[],
-            #        yticklabels=[],
-            #        zticklabels=[])
+            def clip_axis(ax, fraction, left=False, right=False):
+                l, r = ax.get_xlim()
+                l = l + (r-l)*fraction/2 if  left else l
+                r = r - (r-l)*fraction/2 if right else r
+                ax.spines.bottom.set_bounds(l, r)
+                ax.spines.top.set_bounds(l, r)
 
-            fig.savefig(f"/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots_nJet/bin_{total_bins:03.0f}{last_bin['bin_nr_correction']}_3D.pdf")
+            clip_axis(ax1, 0.035, right=True)
+            clip_axis(ax2, 0.035, True, True)
+            clip_axis(ax3, 0.035, True)
+
+            def adjust_scale(ax, fraction):
+                l, u = ax.get_ylim()
+                u = l + (u-l)*fraction
+                ax.set_ylim((l,u))
+
+            adjust_scale(ax1, 0.54)
+
+            # ---------------------------------
+            # save the figure
+            # ---------------------------------
+
+            fig.savefig(f"/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots_nJet/bin_{total_bins:03.0f}{last_bin['bin_nr_correction']}.pdf", bbox_inches="tight", pad_inches=0.05)
+            plt.close()
 
         break
 
@@ -386,6 +400,12 @@ for bin_num, SM_bin in enumerate(SM_histogram.bins()):
         failed_all += 1
 
     # raise IndexError("take a breake :)")
+
+# -------------------------------
+# Goodness of fit plots
+# -------------------------------
+
+hoehe = 12
 
 vmin = p_vals.min()
 vmax = p_vals.max()
@@ -449,8 +469,6 @@ for pdf in pdffiles:
         result.insert_pdf(mfile)
     
 result.save("/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots_nJet/merged.pdf")
-
-
 
 
 # -------------------------------
