@@ -161,7 +161,7 @@ for bin_num, SM_bin in enumerate(SM_histogram.bins()):
         entry = {"wilson_data": coeffs, "xsec_relative": sigma}
         data.append(entry)
         errs.append(err)
-        if err > 0.6:
+        if err/sigma > 0.2:
             special_bins.append(total_bins)
 
 
@@ -230,7 +230,7 @@ for bin_num, SM_bin in enumerate(SM_histogram.bins()):
 
 
         # plot the results
-        if chi2red < 0.1 or chi2red > 8 or total_bins in [2, 4, 6, 23, 58, 102, 219, 409, 481, 486, 649, 675, 797]:  # or total_bins in [5, 16, 28,  249, 255, 269, 303, 307, 311, 312, 331, 347, 360, 384, 409, 425, 454, 458, 461, 476, 486, 489, 528, 550, 607, 612, 654, 671, 684, 696, 706, 772, 792, 816, 827, 838, 855]
+        if chi2red < 0.1 or chi2red > 8 or total_bins in [2, 4, 6, 23, 58, 102, 219, 409, 481, 486, 649, 675, 797, 193, 409, 625, 745, 746, 841, 842, 843, 844]:  # or total_bins in [5, 16, 28,  249, 255, 269, 303, 307, 311, 312, 331, 347, 360, 384, 409, 425, 454, 458, 461, 476, 486, 489, 528, 550, 607, 612, 654, 671, 684, 696, 706, 772, 792, 816, 827, 838, 855]
             xsteps = np.linspace(-0.7, 1.2)
             
             breite=18
@@ -249,7 +249,7 @@ for bin_num, SM_bin in enumerate(SM_histogram.bins()):
                          [p["xsec_relative"] for p in [data[0], data[1], data[2], data[3]]] , 
                          yerr=[errs[0], errs[1], errs[2], errs[3]], fmt=".")
             ax1.plot(xsteps, [output_polynomial(params, x, 0) for x in xsteps])
-            ax1.set_xlabel(r"$c_\mathrm{ggHH}$")
+            ax1.set_xlabel(r"$c_{ggHH}$")
             ax1.set_ylabel(r"$d\sigma/d\Omega$")
 
             ax2.errorbar([ yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000459_TTTF.yoda.gz"]["ctthh"],
@@ -259,21 +259,49 @@ for bin_num, SM_bin in enumerate(SM_histogram.bins()):
                          [p["xsec_relative"] for p in [data[0], data[4], data[5], data[6]]], 
                          yerr=[errs[0], errs[4], errs[5], errs[6]], fmt=".")
             ax2.plot(xsteps, [output_polynomial(params, 0, x) for x in xsteps])
-            ax2.set_xlabel(r"$c_\mathrm{ttHH}$")
+            ax2.set_xlabel(r"$c_{ttHH}$")
 
             xsteps = np.linspace(-0.3, 0.3)
             ax3.errorbar([ 0, 0.25, -0.25 ],
                          [p["xsec_relative"] for p in [data[1], data[7], data[8]]], 
-                         yerr=[errs[1], errs[7], errs[8]], fmt=".", label="Data")
+                         yerr=[errs[1], errs[7], errs[8]], fmt=".", label="MC samples")
             ax3.plot(xsteps, [output_polynomial_z(params, z) for z in xsteps], label="Fit")
             ax3.set_xticks([ 0, 0.25, -0.25 ])
-            ax3.set_xlabel(r"$c_\mathrm{ggHH}*c_\mathrm{cttHH}|_{c_\mathrm{ggHH}=0.5}$")
+            ax3.set_xlabel(r"$c_{ggHH}*c_{cttHH}|_{c_{ggHH}=0.5}$")
+
+
+            # ----------------------------------
+            # annotations
+            # ----------------------------------
+
+            ax2.text( 0.30, 0.94,                  # position (x, y) in axes fraction coordinates
+                    r"$m_{HH}$" + "\n" +
+                    r"$p_{\mathrm{T},HH}$" + "\n" +
+                    r"$|\cos\theta^*|$",
+                    transform=ax2.transAxes,     # interpret coordinates as relative to axes
+                    ha='right', va='top',        # align to top-right corner
+                    in_layout=False
+                    )
+            ax2.text( 0.30, 0.94,                  # position (x, y) in axes fraction coordinates
+                    f"$= [{int(SM_bin.xMin())},{int(SM_bin.xMax())})$ [GeV]\n"
+                    f"$= [{int(SM_bin.yMin()) if SM_bin.yMin() else SM_bin.yMin()},{int(SM_bin.yMax())})$ [GeV]\n"
+                    f"$= [{SM_bin.zMin()},{SM_bin.zMax()})$",
+                    transform=ax2.transAxes,     # interpret coordinates as relative to axes
+                    ha='left', va='top',        # align to top-right corner
+                    in_layout=False
+                    )
+            ax3.text( 0.95, 0.78,                  # position (x, y) in axes fraction coordinates
+                      r'$\chi^2/\mathrm{dof} = $'+f'{chi2red:.2f}',            # text content
+                      transform=ax3.transAxes,     # interpret coordinates as relative to axes
+                      ha='right', va='top',        # align to top-right corner
+                    #   fontsize=10                  # adjust size as you like
+                    )
 
             # ----------------------------------
             # atlasify the plot layout
             # ----------------------------------
 
-            atlasify(axes=ax1)
+            atlasify(False, axes=ax1, subtext="Simulation", sub_font_size=16, offset=6)  # , indent=8, offset=5
             atlasify(False, axes=ax2)
             atlasify(False, axes=ax3)
             ax1.tick_params(which='major', right=False)
@@ -316,7 +344,7 @@ for bin_num, SM_bin in enumerate(SM_histogram.bins()):
                 u = l + (u-l)*fraction
                 ax.set_ylim((l,u))
 
-            adjust_scale(ax1, 0.54)
+            adjust_scale(ax1, 0.58)
 
             # ---------------------------------
             # save the figure
@@ -336,7 +364,7 @@ for bin_num, SM_bin in enumerate(SM_histogram.bins()):
 # Goodness of fit plots
 # -------------------------------
 
-hoehe = 12
+hoehe = 8
 
 vmin = p_vals.min()
 vmax = p_vals.max()
@@ -362,7 +390,7 @@ for h_num, h2 in enumerate(p_vals, 1):
     # ax1.set_title(r"$\chi^2/\mathrm{ndf}$ per bin")
     plt.tight_layout()
     
-    fig.savefig(f"/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots/hist_{h_num}.pdf")
+    fig.savefig(f"/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots/hist_{h_num}.pdf", pad_inches=0)
     plt.close()
 
 
@@ -375,7 +403,8 @@ atlas_mpl_style.plot.plot_1d(r"p-values", np.array([i/40 for i in range(41)]), h
 ax1.set_aspect("auto")
 ax1.legend()
 
-fig.savefig("/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots/hist.pdf")
+fig.savefig("/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots/hist.pdf", pad_inches=0)
+
 
 # -------------------------------
 # Combine all plot pdfs into one

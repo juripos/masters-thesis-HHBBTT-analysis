@@ -165,6 +165,9 @@ for fname_wcuts in yoda_inputs_wcuts.keys():
 p_vals = np.empty( (len(SM_histogram.zMids()), 
                     len(SM_histogram.xMids()), 
                     len(SM_histogram.yMids())) )
+p_vals_wcuts = np.empty( (len(SM_histogram.zMids()), 
+                    len(SM_histogram.xMids()), 
+                    len(SM_histogram.yMids())) )
 x = lambda i: i  %  len(SM_histogram.xMids())
 y = lambda i: i // len(SM_histogram.xMids())  % len(SM_histogram.yMids())
 z = lambda i: i // (len(SM_histogram.yMids()) * len(SM_histogram.xMids()))  % len(SM_histogram.zMids())
@@ -245,8 +248,8 @@ for bin_num, SM_bin in enumerate(SM_histogram.bins()):
         attempted[tol] += 1
         attempts_per_bin += 1
         try:
-            param      , p_val, chi2red = Parametrization.from_orders(data,       orders=None, operator_names=operator_names, tolerance=tol, data_errs=errs,       polynomial=polynomial, legend=legend)
-            param_wcuts, p_val, chi2red = Parametrization.from_orders(data_wcuts, orders=None, operator_names=operator_names, tolerance=tol, data_errs=errs_wcuts, polynomial=polynomial, legend=legend)
+            param      , p_val,       chi2red       = Parametrization.from_orders(data,       orders=None, operator_names=operator_names, tolerance=tol, data_errs=errs,       polynomial=polynomial, legend=legend)
+            param_wcuts, p_val_wcuts, chi2red_wcuts = Parametrization.from_orders(data_wcuts, orders=None, operator_names=operator_names, tolerance=tol, data_errs=errs_wcuts, polynomial=polynomial, legend=legend)
         except RuntimeError as e:
             failed_at[tol] += 1
             continue
@@ -279,6 +282,7 @@ for bin_num, SM_bin in enumerate(SM_histogram.bins()):
 
         # store chi2 value
         p_vals[z(bin_num)][x(bin_num)][y(bin_num)] = p_val
+        p_vals_wcuts[z(bin_num)][x(bin_num)][y(bin_num)] = p_val_wcuts
 
         # plot the results
         if total_bins in [1, 4, 23, 26, 58, 102, 481, 649, 797] or last_bin["bin_nr_correction"] or not np.allclose(vals_ordered[:,0],vals_ordered[:,1],atol=10,rtol=0.1):
@@ -305,17 +309,17 @@ for bin_num, SM_bin in enumerate(SM_histogram.bins()):
                            yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000046_TTTF.yoda.gz"]["cgghh"] ],
                          [p["xsec_relative"] for p in [data[0], data[1], data[2], data[3]]] , 
                          yerr=[errs[0], errs[1], errs[2], errs[3]],
-                         fmt='s', markerfacecolor='none', markeredgecolor="#99c794",ecolor="#99c794")  # , label="w/o cuts" , markeredgewidth=1.5, markersize=6
-            ax1.plot(xsteps, [output_polynomial(params, x, 0) for x in xsteps], c="#71936e")
+                         fmt='s', markerfacecolor='none', markeredgecolor="black",ecolor="black")  # , label="w/o cuts" , markeredgewidth=1.5, markersize=6
+            ax1.plot(xsteps, [output_polynomial(params, x, 0) for x in xsteps], c="tab:blue", zorder=-11)
             ax1.errorbar([ yoda_inputs_wcuts["MyOutput_HHBBTT_MCGen_14TeV_000459_FTTT.yoda.gz"]["cgghh"],
                            yoda_inputs_wcuts["MyOutput_HHBBTT_MCGen_14TeV_000044_FTTT.yoda.gz"]["cgghh"], 
                            yoda_inputs_wcuts["MyOutput_HHBBTT_MCGen_14TeV_000045_FTTT.yoda.gz"]["cgghh"], 
                            yoda_inputs_wcuts["MyOutput_HHBBTT_MCGen_14TeV_000046_FTTT.yoda.gz"]["cgghh"] ],
                          [p["xsec_relative"] for p in [data_wcuts[0], data_wcuts[1], data_wcuts[2], data_wcuts[3]]] , 
                          yerr=[errs_wcuts[0], errs_wcuts[1], errs_wcuts[2], errs_wcuts[3]],
-                         fmt='^', markerfacecolor='none', markeredgecolor="#c594c5",ecolor="#c594c5")  # , label="w/ cuts" , markeredgewidth=1.5, markersize=6
-            ax1.plot(xsteps, [output_polynomial(params_wcuts, x, 0) for x in xsteps], c="#926d92")
-            ax1.set_xlabel(r"$c_\mathrm{ggHH}$")
+                         fmt='^', markerfacecolor='none', markeredgecolor="black",ecolor="black")  # , label="w/ cuts" , markeredgewidth=1.5, markersize=6
+            ax1.plot(xsteps, [output_polynomial(params_wcuts, x, 0) for x in xsteps], c="tab:orange", zorder=-10)
+            ax1.set_xlabel(r"$c_{ggHH}$")
             ax1.set_ylabel(r"$(\frac{d\sigma_{\mathrm{BSM}}}{d\Omega}-\frac{d\sigma_\mathrm{SM}}{d\Omega})/\frac{d\sigma_\mathrm{SM}}{d\Omega}$")
             # ax1.legend()
 
@@ -325,17 +329,17 @@ for bin_num, SM_bin in enumerate(SM_histogram.bins()):
                            yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000049_TTTF.yoda.gz"]["ctthh"] ],
                          [p["xsec_relative"] for p in [data[0], data[4], data[5], data[6]]], 
                          yerr=[errs[0], errs[4], errs[5], errs[6]],
-                         fmt='s', markerfacecolor='none', markeredgecolor="#99c794",ecolor="#99c794")  # , label="w/o cuts" , markeredgewidth=1.5, markersize=6
-            ax2.plot(xsteps, [output_polynomial(params, 0, x) for x in xsteps], c="#71936e")
+                         fmt='s', markerfacecolor='none', markeredgecolor="black",ecolor="black")  # , label="w/o cuts" , markeredgewidth=1.5, markersize=6
+            ax2.plot(xsteps, [output_polynomial(params, 0, x) for x in xsteps], c="tab:blue", zorder=-11)
             ax2.errorbar([ yoda_inputs_wcuts["MyOutput_HHBBTT_MCGen_14TeV_000459_FTTT.yoda.gz"]["ctthh"],
                            yoda_inputs_wcuts["MyOutput_HHBBTT_MCGen_14TeV_000047_FTTT.yoda.gz"]["ctthh"], 
                            yoda_inputs_wcuts["MyOutput_HHBBTT_MCGen_14TeV_000048_FTTT.yoda.gz"]["ctthh"], 
                            yoda_inputs_wcuts["MyOutput_HHBBTT_MCGen_14TeV_000049_FTTT.yoda.gz"]["ctthh"] ],
                          [p["xsec_relative"] for p in [data_wcuts[0], data_wcuts[4], data_wcuts[5], data_wcuts[6]]], 
                          yerr=[errs_wcuts[0], errs_wcuts[4], errs_wcuts[5], errs_wcuts[6]],
-                         fmt='^', markerfacecolor='none', markeredgecolor="#c594c5",ecolor="#c594c5")  # , label="w/ cuts" , markeredgewidth=1.5, markersize=6
-            ax2.plot(xsteps, [output_polynomial(params_wcuts, 0, x) for x in xsteps], c="#926d92")
-            ax2.set_xlabel(r"$c_\mathrm{ttHH}$")
+                         fmt='^', markerfacecolor='none', markeredgecolor="black",ecolor="black")  # , label="w/ cuts" , markeredgewidth=1.5, markersize=6
+            ax2.plot(xsteps, [output_polynomial(params_wcuts, 0, x) for x in xsteps], c="tab:orange", zorder=-10)
+            ax2.set_xlabel(r"$c_{ttHH}$")
             # ax2.legend()
 
             xsteps = np.linspace(-0.3, 0.3)
@@ -343,22 +347,43 @@ for bin_num, SM_bin in enumerate(SM_histogram.bins()):
             ax3.errorbar([ 0, 0.25, -0.25 ],
                          [p["xsec_relative"] for p in [data[1], data[7], data[8]]], 
                          yerr=[errs[1], errs[7], errs[8]],
-                         fmt='s', markerfacecolor='none', markeredgecolor="#99c794",ecolor="#99c794", label="w/o cuts")  # , markeredgewidth=1.5, markersize=6
-            ax3.plot(xsteps, [output_polynomial_z(params, z) for z in xsteps], c="#71936e")
+                         fmt='s', markerfacecolor='none', markeredgecolor="black",ecolor="black", label="MC samples,\nw/o cuts")  # , markeredgewidth=1.5, markersize=6
+            ax3.plot(xsteps, [output_polynomial_z(params, z) for z in xsteps], c="tab:blue", label="Fit, w/o cuts", zorder=-11)
 
             ax3.errorbar([ 0, 0.25, -0.25 ],
                          [p["xsec_relative"] for p in [data_wcuts[1], data_wcuts[7], data_wcuts[8]]], 
                          yerr=[errs_wcuts[1], errs_wcuts[7], errs_wcuts[8]],
-                         fmt='^', markerfacecolor='none', markeredgecolor="#c594c5",ecolor="#c594c5", label="w/ cuts")  # , markeredgewidth=1.5, markersize=6
-            ax3.plot(xsteps, [output_polynomial_z(params_wcuts, z) for z in xsteps], c="#926d92")
-            ax3.set_xlabel(r"$c_\mathrm{ggHH}*c_\mathrm{cttHH}|_{c_\mathrm{ggHH}=0.5}$")
-            # ax3.legend()
+                         fmt='^', markerfacecolor='none', markeredgecolor="black",ecolor="black", label="MC samples,\nw/ cuts")  # , markeredgewidth=1.5, markersize=6
+            ax3.plot(xsteps, [output_polynomial_z(params_wcuts, z) for z in xsteps], c="tab:orange", label="Fit, w/ cuts", zorder=-10)
+            ax3.set_xlabel(r"$c_{ggHH}*c_{cttHH}|_{c_{ggHH}=0.5}$")
+
+
+            # ----------------------------------
+            # annotations
+            # ----------------------------------
+
+            ax2.text( 0.30, 0.94,                  # position (x, y) in axes fraction coordinates
+                    r"$m_{HH}$" + "\n" +
+                    r"$p_{\mathrm{T},HH}$" + "\n" +
+                    r"$|\cos\theta^*|$",
+                    transform=ax2.transAxes,     # interpret coordinates as relative to axes
+                    ha='right', va='top',        # align to top-right corner
+                    in_layout=False
+                    )
+            ax2.text( 0.30, 0.94,                  # position (x, y) in axes fraction coordinates
+                    f"$= [{int(SM_bin.xMin())},{int(SM_bin.xMax())})$ [GeV]\n"
+                    f"$= [{int(SM_bin.yMin()) if SM_bin.yMin() else SM_bin.yMin()},{int(SM_bin.yMax())})$ [GeV]\n"
+                    f"$= [{SM_bin.zMin()},{SM_bin.zMax()})$",
+                    transform=ax2.transAxes,     # interpret coordinates as relative to axes
+                    ha='left', va='top',        # align to top-right corner
+                    in_layout=False
+                    )
 
             # ----------------------------------
             # atlasify the plot layout
             # ----------------------------------
 
-            atlasify(axes=ax1)
+            atlasify(False, axes=ax1, subtext="Simulation", sub_font_size=16, offset=6)  # , indent=8, offset=5
             atlasify(False, axes=ax2)
             atlasify(False, axes=ax3)
             ax1.tick_params(which='major', right=False)
@@ -401,7 +426,7 @@ for bin_num, SM_bin in enumerate(SM_histogram.bins()):
                 u = l + (u-l)*fraction
                 ax.set_ylim((l,u))
 
-            adjust_scale(ax1, 0.54)
+            adjust_scale(ax1, 0.58)
 
             # ---------------------------------
             # save the figure
@@ -436,7 +461,7 @@ for bin_num, SM_bin in enumerate(SM_histogram.bins()):
 # Goodness of fit plots
 # -------------------------------
 
-hoehe = 12
+hoehe = 8
 
 vmin = p_vals.min()
 vmax = p_vals.max()
@@ -459,10 +484,10 @@ for h_num, h2 in enumerate(p_vals, 1):
     ax1.set_xlabel(r"$m_{HH}$ [GeV]")
     ax1.set_ylabel(r"$p^T_{HH}$ [GeV]")
     cbar.set_label(r"p-value per bin")
-    # ax1.set_title(r"$\chi^2/\mathrm{ndf}$ per bin")
+    ax1.set_title("this histo does not really tell anything,\nas the uncertainties are correlated")
     plt.tight_layout()
     
-    fig.savefig(f"/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots_SM_ref/hist_{h_num}.pdf")
+    fig.savefig(f"/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots_SM_ref/hist_{h_num}.pdf", pad_inches=0)
     plt.close()
 
 
@@ -473,9 +498,10 @@ print('histo1d:',histo1d)
 fig, ax1 = plt.subplots(1, 1, figsize=[hoehe/2.54*1.4, hoehe/2.54])
 atlas_mpl_style.plot.plot_1d(r"p-values", np.array([i/40 for i in range(41)]), histo1d)
 ax1.set_aspect("auto")
+ax1.set_title("this histo does not really tell anything,\nas the uncertainties are correlated")
 ax1.legend()
 
-fig.savefig("/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots_SM_ref/hist.pdf")
+fig.savefig("/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots_SM_ref/hist.pdf", pad_inches=0)
 
 
 # -------------------------------
