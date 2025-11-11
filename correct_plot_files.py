@@ -47,6 +47,9 @@ correction_ratio_remove_SM_filename = "./correcting_plots/ratio_plot_remove_SM.t
 print("- ' [TRUEBH=TRUE]' im 'legende'-Block werden gelöscht,\n- 2D Plots werden korrigiert,\n- der Ankerpunkt von um 45° " \
       "rotierten labels wird korrigiert,\n- Chi2 lables werden korrigiert, falls vorhanden\n... und die Dateien werden aktualisiert:\n")
 
+# changed the plot- and fontsize to custom default values
+subprocess.run(["cp", "./custom_default.mplstyle", "./rivet_plots/default.mplstyle"], check=True)
+
 # for executing the python files in parallel after modifying the labels
 processes = []
 for histo_name in histo_names:
@@ -143,7 +146,7 @@ for histo_name in histo_names:
             print("\nWarning: More than two histograms in the plot Chi2 is calculated for the two that are plotted first.")
         
         # place the calculated value underneath the text in the upper right corner of the plots.
-        pattern_annotation = r'\\\\fontsize{10pt}{10pt}\\\\selectfont \$\\sqrt{s}\$ = .*? TeV, .*? (f|a)b\$\^{-1}\$'
+        pattern_annotation = r"\$\\sqrt{s}\$ = (13|14) TeV, [0-9]+ (f|a)b\$\^{-1}\$"
         match_annotation = re.search(pattern_annotation, text)
         if match_annotation:
             block_annotation = match_annotation.group(0)
@@ -157,7 +160,7 @@ for histo_name in histo_names:
             for block in blocks_chi2:
                 text = text.replace(block, "")  # remove the old and broken chi2 labels
             text = text.replace(block_annotation, new_block_annotation)  # add the new chi2 annotation to the ATLAS logo text
-            text = text.replace('ax.text(0.66, 0.78', 'ax.text(0.66, 0.73')  # adjust the ATLAS logo location to the new amount of text
+            text = text.replace('ax.text(0.63, 0.77', 'ax.text(0.63, 0.6876')  # adjust the ATLAS logo location to the new amount of text
         else:
             print("\nWarning: can only display the new chi2 value if the annotation text is present")
             # text = text.replace(blocks_chi2[0], ", $\\chi^2/\\mathrm{ndf} = " + "{:.2f}$".format(chi2_red))
@@ -227,7 +230,10 @@ for histo_name in histo_names:
             correction_lin_ratio_text_correct = f.read()
         correction_lin_ratio_text_correct = correction_lin_ratio_text_correct.replace("UPPER", str(upper_value))
         correction_lin_ratio_text_correct = correction_lin_ratio_text_correct.replace("LOWER", str(lower_value))
-        text = text.replace("# Annotate under-/overflow bins", correction_lin_ratio_text_correct)
+        if histo_name in ["e_cos_theta_star", "e_cos_theta_star_3Dbinning"]:
+            text = text.replace("# tick formatting", correction_lin_ratio_text_correct+"\n# tick formatting")
+        else:
+            text = text.replace("# Annotate under-/overflow bins", correction_lin_ratio_text_correct)
 
         if args.smratio == "remove":
             pattern = r"styles = \{.*?'MyOutput_HHBBTT_MCGen_14TeV_reduced_000459_(FTFT|FTTT|TTTF)\.yoda\.gz \[TRUEBH=TRUE\]': \{.*?(    'ratio0_linestyle'.*?\},)"
@@ -238,7 +244,21 @@ for histo_name in histo_names:
             correction_ratio_remove_SM_text = correction_ratio_remove_SM_text.replace("ANAOPTIONS", anaops)
             text = text.replace("# plots on ratio panel", correction_ratio_remove_SM_text)
 
+    # Some extra additional corrections:
+    # 1. extend the y-axis of e_cos_theta_star by 20%
+    if histo_name == "e_cos_theta_star":
+        pattern = r"yLims = \(([0-9]+\.[0-9]+), ([0-9]+\.[0-9]+)\)"
+        def replace_func(match):
+            ymin = float(match.group(1))
+            ymax = float(match.group(2))
+            # increase the ymax by 50 percent of the y axis length
+            ymax = ymax + (ymax - ymin) * 0.5
+            return f"yLims = ({ymin}, {ymax})"
 
+        # Ersetze den match mit der Rückgabe von replace_func
+        text = re.sub(pattern, replace_func, text)
+    
+    text = text.replace("mathrm{sub-lead}", "text{sub-lead}")
 
     
     # Überschreibe die Originaldatei mit dem modifizierten Text

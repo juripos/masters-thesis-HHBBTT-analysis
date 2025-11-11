@@ -1,7 +1,7 @@
 
 if (UPPER == 1.1) and LOWER == 1.0:
-    # ----- Universal rescaling helper function: -------------------------------
 
+    # ----- Universal rescaling helper function: -------------------------------
     def autoscale_y(ax, margin=0.1):
         """Rescale the y-axis on `ax` based on the currently visible x-range, including y-errors."""
 
@@ -57,20 +57,32 @@ if (UPPER == 1.1) and LOWER == 1.0:
             if bot < 0:
                 bot = 0.
             ax.set_ylim(bot, top)
-    
     # --------------------------------------------------------------------------
+    
 
-    xedges_ = list(dataf['xedges'].values())[0] 
-    ratio0_ax.set_xlim(xedges_[1],xedges_[-2])
+    # Exclude empty overflow bins maually, then autoscale the ratio0_ax y range to the plotted data
+    # Collect all overflow bin values in an array of shape (len(styles.keys()), 2) 
+    overflow_vals = np.array([ [ dataf['yvals'][key][i] for i in [0, -1] ] for key in styles.keys() ])
+    # ndarray.any along axis 0 returns an array of boolean of shape (2)
+    a, b = overflow_vals.any(0)
+    lower_idx =  0 if a else  1
+    upper_idx = -1 if b else -2
+
+    xedges_ = list(dataf['xedges'].values())[0]
+    ratio0_ax.set_xlim(xedges_[lower_idx],xedges_[upper_idx])
     autoscale_y(ratio0_ax, margin=0.1)
     ratio0_ax.set_xlim(xedges_[0],xedges_[-1])
 
+    # reset the ticks automatically
     ratio0_ax.yaxis.set_major_locator(mpl.ticker.AutoLocator())
     ratio0_ax.yaxis.set_minor_locator(mpl.ticker.AutoMinorLocator())
     ratio0_ax.yaxis.set_major_formatter(mpl.ticker.ScalarFormatter())
 
     # print(xedges_,xedges_[1],xedges_[-2]) 
 
+    # Remove the the upper most ticks, if too close to the main panel ticks
+    # (with fixed value of .96 of the ratio panel height)
+    # Lower ticks must also be clipped if out of bounds
     shift_upper_ticks = 0
     shift_upper_extra = 0
     shift_lower_ticks = 0
@@ -85,9 +97,9 @@ if (UPPER == 1.1) and LOWER == 1.0:
         elif tick < ymin:
             shift_lower_ticks += 1
     if shift_upper_ticks:
-        new_ticks = list(ratio0_ax.get_yticks()[shift_lower_ticks:shift_upper_ticks])
-        for i in range(shift_upper_extra):
-            new_ticks[-(i+1)] = ''
+        # new_ticks = list(ratio0_ax.get_yticks()[shift_lower_ticks:shift_upper_ticks])
+        # for i in range(shift_upper_extra):
+            # new_ticks[-(i+1)] = ''
         ratio0_ax.set_yticks(ratio0_ax.get_yticks()[shift_lower_ticks:shift_upper_ticks-shift_upper_extra])  # ,new_ticks
         # ratio0_ax.set_yticklabels(new_ticks)
         # pass

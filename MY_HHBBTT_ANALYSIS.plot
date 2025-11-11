@@ -52,6 +52,8 @@ LogY=0
 IncludeOverflows=1
 OverflowWidthFrac=0.03
 UnderflowWidthFrac=0.03
+OverflowLabelColor=none
+UnderflowLabelColor=none
 GofLegend=1
 GofType=naiveChi2
 # the magic values Min=1.0 & Max=1.1 lets mpl autoscale the ratioPlot yaxis, if logarithimc
@@ -95,8 +97,10 @@ Title=Di-Higgs invariant mass spectrum
 XLabel=$m_{HH}$ [GeV]
 LogY=0
 YLabel=$\text{d}\sigma/\text{d}m_{HH}$ [events/GeV]
-LegendXPos=0.55
-LegendYPos=0.71
+LegendXPos=0.60
+LegendYPos=0.70
+UnderflowWidthFrac=0.0
+OverflowWidthFrac=0.06
 # RatioPlotYMax=1.3
 # RatioPlotYMin=0.7
 # XMin=0
@@ -104,6 +108,7 @@ LegendYPos=0.71
 # LegendAnchor=upper left
 # RatioPlot=1
 # RatioPanel2=1
+YLabelSep=-0.12
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_m_HH_normal
@@ -111,8 +116,10 @@ Title=Di-Higgs invariant mass spectrum (equidistant bins)
 XLabel=$m_{HH}$ [GeV]
 LogY=0
 YLabel=$\text{d}\sigma/\text{d}m_{HH}$ [events/GeV]
-LegendXPos=0.55
-LegendYPos=0.71
+LegendXPos=0.60
+LegendYPos=0.70
+UnderflowWidthFrac=0.0
+OverflowWidthFrac=0.06
 # XMin=0
 # UnderflowWidthFrac=0.001
 # LegendAnchor=upper left
@@ -136,39 +143,47 @@ LegendYPos=0.69
 # YLabelSep=-0.14
 # RatioPlotYMax=1.4
 # RatioPlotYMin=0.6
+UnderflowWidthFrac=0.0
+OverflowWidthFrac=0.06
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_dR_tautau
 Title=Angular distance $\Delta R_{\tau\tau}$
 XLabel=$\Delta R_{\tau\tau}$
 YLabel=$\text{d}\sigma/\text{d}\Delta R_{\tau\tau}$ [events]
-LegendXPos=0.55
-LegendYPos=0.71
+LegendXPos=0.60
+LegendYPos=0.70
 # YLabelSep=-0.13
 # RatioPlotYMax=1.5
 # RatioPlotYMin=0.2
+UnderflowWidthFrac=0.0
+OverflowWidthFrac=0.06
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_dR_bb
 Title=Angular distance $\Delta R_{bb}$
 XLabel=$\Delta R_{bb}$
 YLabel=$\text{d}\sigma/\text{d}\Delta R_{bb}$ [events]
-LegendXPos=0.55
-LegendYPos=0.71
+LegendXPos=0.60
+LegendYPos=0.70
 # YLabelSep=-0.13
 # RatioPlotYMax=1.5
 # RatioPlotYMin=0.2
+UnderflowWidthFrac=0.0
+OverflowWidthFrac=0.06
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_MET
 Title=Missing transverse momentum
 XLabel=$E_\text{T}^\text{miss}$ [GeV]
 YLabel=$\text{d}\sigma/\text{d}E_\text{T}^\text{miss}$ [events / GeV]
-LegendXPos=0.55
-LegendYPos=0.71
+LegendXPos=0.60
+LegendYPos=0.70
 YMin=0.0
 # RatioPlotYMax=1.4
 # RatioPlotYMin=0
+UnderflowWidthFrac=0.0
+OverflowWidthFrac=0.06
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_HT_Jets
@@ -176,11 +191,13 @@ Title=Scalar sum of jet-$p_\text{T}$
 #  > 30 GeV
 XLabel=$H_\text{T}$ [GeV]
 YLabel=$\text{d}\sigma/\text{d}H_\text{T}$ [events / GeV]
-# LegendXPos=0.55
-# LegendYPos=0.71
+# LegendXPos=0.60
+# LegendYPos=0.70
 LogY=1
 LegendXPos=0.05
 LegendYPos=0.58
+UnderflowWidthFrac=0.0
+OverflowWidthFrac=0.06
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_pT_H.*
@@ -194,12 +211,16 @@ BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_pT_H_lead
 Title=Transverse momentum of the leading Higgs Boson
 XLabel=$p^{T}_{H,\text{lead}}$ [GeV]
 YLabel=$\text{d}\sigma/\text{d}p^{T}_{H}$ [events/GeV]
+UnderflowWidthFrac=0.0
+OverflowWidthFrac=0.06
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_pT_H_sublead
 Title=Transverse momentum of the sub-leading Higgs Boson
 XLabel=$p^\text{T}_{H,\text{sub-lead}}$ [GeV]
 YLabel=$\text{d}\sigma/\text{d}p^\text{T}_{H}$ [events/GeV]
+UnderflowWidthFrac=0.0
+OverflowWidthFrac=0.06
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_pT_HH.*
@@ -218,6 +239,8 @@ Title=Transverse momentum of the Di-Higgs system (equidistant bins)
 LegendXPos=0.0
 LegendYPos=0.58
 # YMin=0.000001
+UnderflowWidthFrac=0.0
+OverflowWidthFrac=0.06
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_pT_Jet.*
@@ -231,6 +254,8 @@ XLabel=$p^T_\text{jet, lead}$ [GeV]
 YLabel=$\text{d}\sigma/\text{d}p^T_\text{jet}$ [events/GeV]
 # RatioPlotYMax=1.5
 # RatioPlotYMin=0.2
+UnderflowWidthFrac=0.0
+OverflowWidthFrac=0.06
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_pT_Jet_sublead
@@ -241,6 +266,8 @@ LegendXPos=0.0
 LegendYPos=0.58
 # RatioPlotYMax=1.5
 # RatioPlotYMin=0.0
+UnderflowWidthFrac=0.0
+OverflowWidthFrac=0.06
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_cos_theta_star
@@ -249,12 +276,13 @@ Title=Di-Higgs decay orientation
 XLabel=$|cos(\theta^*)|$
 YLabel=$\text{d}\sigma/\text{d}|\cos(\theta^*)|$ [events]
 # LegendXPos=0.0
-# LegendYPos=0.71
+# LegendYPos=0.70
 YMax=1200000
 YMin=0
 # YLabelSep=-0.13
 # RatioPlotYMax=1.2
 # RatioPlotYMin=0.8
+IncludeOverflows=0
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_dR_HH
@@ -264,6 +292,8 @@ YLabel=$\text{d}\sigma/\text{d}\Delta R_{HH}$ [events]
 # YLabelSep=-0.12
 # RatioPlotYMax=1.5
 # RatioPlotYMin=0.3
+UnderflowWidthFrac=0.0
+OverflowWidthFrac=0.06
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_dR_b1tau1
@@ -271,6 +301,8 @@ Title=Angular distance of leading $b$ and $\tau$
 XLabel=$\Delta R({b_\text{lead},\tau_\text{lead}})$
 YLabel=$\text{d}\sigma/\text{d}\Delta R$ [events]
 # YLabelSep=-0.13
+UnderflowWidthFrac=0.0
+OverflowWidthFrac=0.06
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_dR_b2tau2
@@ -280,6 +312,8 @@ YLabel=$\text{d}\sigma/\text{d}\Delta R$ [events]
 # YLabelSep=-0.13
 # RatioPlotYMax=1.4
 # RatioPlotYMin=0.6
+UnderflowWidthFrac=0.0
+OverflowWidthFrac=0.06
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_eta_HH
@@ -357,8 +391,8 @@ XMajorTicksAngle=45
 XCustomMajorTicks=-40000	alibi1	0	label2	40000	label3
 BottomMargin=1.4
 XLabelSep=-0.34
-LegendXPos=0.55
-LegendYPos=0.71
+LegendXPos=0.60
+LegendYPos=0.70
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/weights_280_30_0p125
@@ -370,8 +404,8 @@ XMajorTicksAngle=45
 XCustomMajorTicks=-40000	alibi1	0	label2	40000	label3
 BottomMargin=1.4
 XLabelSep=-0.34
-LegendXPos=0.55
-LegendYPos=0.71
+LegendXPos=0.60
+LegendYPos=0.70
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/weights_0p0_0p25
@@ -580,12 +614,15 @@ XLabel=$m_{HH}$ [GeV]
 END PLOT
 
 BEGIN TEXT /MY_HHBBTT_ANALYSIS/* logo
-# PlotText=\\fontsize{12pt}{12pt}\\selectfont Simulation \n \\fontsize{10pt}{10pt}\\selectfont $\sqrt{s}$ = 13 TeV, 140 fb$^{-1}$
-# PlotText=\\fontsize{14pt}{14pt}\\selectfont {\\bfseries \\itshape ATLAS} \\fontsize{12pt}{12pt}\\selectfont Internal \n \\fontsize{10pt}{10pt}\\selectfont $\sqrt{s}$ = 14 TeV, 3000 fb$^{-1}$
-PlotText=\\fontsize{14pt}{14pt}\\selectfont Simulation \n \\fontsize{10pt}{10pt}\\selectfont $\sqrt{s}$ = 14 TeV, 3 ab$^{-1}$
-# XPos=0.63
-# YPos=0.81
-XPos=0.66
-YPos=0.78
-# FontSize=14
+PlotText=Simulation
+XPos=0.63
+YPos=0.85
+FontSize=17
+END TEXT
+
+BEGIN TEXT /MY_HHBBTT_ANALYSIS/* logo1
+PlotText=$\sqrt{s}$ = 14 TeV, 3 ab$^{-1}$
+XPos=0.63
+YPos=0.77
+FontSize=11
 END TEXT
