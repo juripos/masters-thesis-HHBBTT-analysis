@@ -78,7 +78,7 @@ LogY=1
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_m_tautau
-Title="Ditau invariant mass spectrum ($m_H$)"
+# Title="Ditau invariant mass spectrum ($m_H$)"
 # XMinorTickMarks=0
 XLabel=$m_{\tau\tau}$ [GeV]
 LogY=0
@@ -88,7 +88,7 @@ YLabel=$\text{d}\sigma/\text{d}m_{\tau\tau}$ [events/GeV]
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_m_bb
-Title=Dibjet invariant mass spectrum ($m_H$)
+# Title=Dibjet invariant mass spectrum ($m_H$)
 XLabel=$m_{bb}$ [GeV]
 YLabel=$\text{d}\sigma/\text{d}m_{bb}$ [events/GeV]
 LogY=0
@@ -97,7 +97,7 @@ LogY=0
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_m_HH
-Title=Di-Higgs invariant mass spectrum
+# Title=Di-Higgs invariant mass spectrum
 XLabel=$m_{HH}$ [GeV]
 LogY=0
 YLabel=$\text{d}\sigma/\text{d}m_{HH}$ [events/GeV]
@@ -116,7 +116,7 @@ YLabelSep=-0.12
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_m_HH_normal
-Title=Di-Higgs invariant mass spectrum (equidistant bins)
+# Title=Di-Higgs invariant mass spectrum (equidistant bins)
 XLabel=$m_{HH}$ [GeV]
 LogY=0
 YLabel=$\text{d}\sigma/\text{d}m_{HH}$ [events/GeV]
@@ -138,7 +138,7 @@ OverflowWidthFrac=0.06
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_n_Jet.*
-Title=Jet multiplicity
+# Title=Jet multiplicity
 XLabel=$N_\text{jet}$
 #Number of jets
 YLabel=$\text{d}\sigma/\text{d}N_\text{jet}$ [events]
@@ -150,7 +150,7 @@ OverflowWidthFrac=0.06
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_dR_tautau
-Title=Angular distance $\Delta R_{\tau\tau}$
+# Title=Angular distance $\Delta R_{\tau\tau}$
 XLabel=$\Delta R_{\tau\tau}$
 YLabel=$\text{d}\sigma/\text{d}\Delta R_{\tau\tau}$ [events]
 LegendXPos=0.60
@@ -163,7 +163,7 @@ OverflowWidthFrac=0.06
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_dR_bb
-Title=Angular distance $\Delta R_{bb}$
+# Title=Angular distance $\Delta R_{bb}$
 XLabel=$\Delta R_{bb}$
 YLabel=$\text{d}\sigma/\text{d}\Delta R_{bb}$ [events]
 LegendXPos=0.60
@@ -176,7 +176,7 @@ OverflowWidthFrac=0.06
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_MET
-Title=Missing transverse momentum
+# Title=Missing transverse momentum
 XLabel=$E_\text{T}^\text{miss}$ [GeV]
 YLabel=$\text{d}\sigma/\text{d}E_\text{T}^\text{miss}$ [events / GeV]
 LegendXPos=0.60
@@ -190,7 +190,7 @@ OverflowWidthFrac=0.06
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_HT_Jets
-Title=Scalar sum of jet-$p_\text{T}$
+# Title=Scalar sum of jet-$p_\text{T}$
 #  > 30 GeV
 XLabel=$H_\text{T}$ [GeV]
 YLabel=$\text{d}\sigma/\text{d}H_\text{T}$ [events / GeV]
@@ -209,7 +209,7 @@ LegendYPos=0.58
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_pT_H_lead
-Title=Transverse momentum of the leading Higgs Boson
+# Title=Transverse momentum of the leading Higgs Boson
 XLabel=$p_{\text{T},H}^\text{lead}$ [GeV]
 YLabel=$\text{d}\sigma/\text{d}p_{\text{T},H}$ [events/GeV]
 UnderflowWidthFrac=0.0
@@ -219,7 +219,7 @@ YLabelSep=-0.13
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_pT_H_sublead
-Title=Transverse momentum of the sub-leading Higgs Boson
+# Title=Transverse momentum of the sub-leading Higgs Boson
 XLabel=$p_{\text{T},H}^\text{sub-lead}$ [GeV]
 YLabel=$\text{d}\sigma/\text{d}p_{\text{T},H}$ [events/GeV]
 UnderflowWidthFrac=0.0
@@ -229,7 +229,7 @@ YLabelSep=-0.13
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_pT_HH.*
-Title=Transverse momentum of the Di-Higgs system
+# Title=Transverse momentum of the Di-Higgs system
 XLabel=$p_{\text{T},HH}$ [GeV]
 YLabel=$\text{d}\sigma/\text{d}p_{\text{T},HH}$ [events/GeV]
 LegendXPos=0.22
@@ -238,7 +238,7 @@ LegendYPos=0.97
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_pT_HH_normal
-Title=Transverse momentum of the Di-Higgs system (equidistant bins)
+# Title=Transverse momentum of the Di-Higgs system (equidistant bins)
 LegendXPos=0.0
 LegendYPos=0.58
 # YMin=0.000001
@@ -252,7 +252,7 @@ LegendYPos=0.58
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_pT_Jet_lead
-Title=Leading jet transverse momentum
+# Title=Leading jet transverse momentum
 XLabel=$p_\text{T, jet}^\text{lead}$ [GeV]
 YLabel=$\text{d}\sigma/\text{d}p_\text{T, jet}$ [events/GeV]
 UnderflowWidthFrac=0.0
@@ -262,7 +262,7 @@ YLabelSep=-0.13
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_pT_Jet_sublead
-Title=Sub-leading jet transverse momentum
+# Title=Sub-leading jet transverse momentum
 XLabel=$p_\text{T, jet}^\text{sub-lead}$ [GeV]
 YLabel=$\text{d}\sigma/\text{d}p_\text{T, jet}$ [events/GeV]
 LegendXPos=0.0
@@ -274,8 +274,8 @@ YLabelSep=-0.13
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_cos_theta_star
-Title=Di-Higgs decay orientation
-# Title=Orientation of the Di-Higgs decay
+# Title=Di-Higgs decay orientation
+# # Title=Orientation of the Di-Higgs decay
 XLabel=$|cos(\theta^*)|$
 YLabel=$\text{d}\sigma/\text{d}|\cos(\theta^*)|$ [events]
 # LegendXPos=0.0
@@ -285,7 +285,7 @@ IncludeOverflows=0
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_dR_HH
-Title=Angular distance $\Delta R_{HH}$
+# Title=Angular distance $\Delta R_{HH}$
 XLabel=$\Delta R_{HH}$
 YLabel=$\text{d}\sigma/\text{d}\Delta R_{HH}$ [events]
 # YLabelSep=-0.12
@@ -294,7 +294,7 @@ OverflowWidthFrac=0.06
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_dR_b1tau1
-Title=Angular distance of leading $b$ and $\tau$
+# Title=Angular distance of leading $b$ and $\tau$
 XLabel=$\Delta R({b_\text{lead},\tau_\text{lead}})$
 YLabel=$\text{d}\sigma/\text{d}\Delta R$ [events]
 # YLabelSep=-0.13
@@ -303,7 +303,7 @@ OverflowWidthFrac=0.06
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_dR_b2tau2
-Title=Angular distance of sub-leading $b$ and $\tau$
+# Title=Angular distance of sub-leading $b$ and $\tau$
 XLabel=$\Delta R({b_\text{sub-lead},\tau_\text{sub-lead}})$
 YLabel=$\text{d}\sigma/\text{d}\Delta R$ [events]
 # YLabelSep=-0.13
@@ -312,21 +312,21 @@ OverflowWidthFrac=0.06
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_eta_HH
-Title=Pseudorapidity of the Di-Higgs system
+# Title=Pseudorapidity of the Di-Higgs system
 XLabel=$\eta_{HH}$
 YLabel=$\text{d}\sigma/\text{d}\eta_{HH}$ [events]
 # YLabelSep=-0.12
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_eta_Hbb
-Title=Pseudorapidity of the $H\to bb$ system
+# Title=Pseudorapidity of the $H\to bb$ system
 XLabel=$\eta_{H}^{bb}$
 YLabel=$\text{d}\sigma/\text{d}\eta_{H}^{bb}$ [events]
 # YLabelSep=-0.12
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_eta_Htautau
-Title=Pseudorapidity of the $H\to \tau\tau$ system
+# Title=Pseudorapidity of the $H\to \tau\tau$ system
 XLabel=$\eta_{H}^{\tau\tau}$
 YLabel=$\text{d}\sigma/\text{d}\eta_{H}^{\tau\tau}$ [events]
 # YLabelSep=-0.12
@@ -337,7 +337,7 @@ LogY=0
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/corr_pTHH_NJet
-Title=Correlation of $p_{\text{T},HH}$ and $N_\mathrm{jet}$
+# Title=Correlation of $p_{\text{T},HH}$ and $N_\mathrm{jet}$
 XLabel=$p_{\text{T},HH}$ [GeV]
 YLabel=Number of Jets
 XMin=0
@@ -345,7 +345,7 @@ XMax=400
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/corr_mHH_pTHH
-Title=Correlation of $m_{HH}$ and $p_{\text{T},HH}$
+# Title=Correlation of $m_{HH}$ and $p_{\text{T},HH}$
 XLabel=$m_{HH}$ [GeV]
 YLabel=$p_{\text{T},HH}$ [GeV]
 XMin=0
@@ -355,7 +355,7 @@ YMax=400
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/corr_mHH_NJet
-Title=Correlation of $m_{HH}$ and $N_\mathrm{jet}$
+# Title=Correlation of $m_{HH}$ and $N_\mathrm{jet}$
 XLabel=$m_{HH}$ [GeV]
 YLabel=Number of Jets
 XMin=0
@@ -372,7 +372,7 @@ LeftMargin=1.5
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/weights1D
-Title=Event weights
+# Title=Event weights
 XLabel=Event weights
 YLabel=Number of events
 LogY=1
@@ -385,7 +385,7 @@ LegendYPos=0.70
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/weights_280_30_0p125
-Title=Event weights in bin 280 30 0p125
+# Title=Event weights in bin 280 30 0p125
 XLabel=Event weights
 YLabel=Number of events
 LogY=1
@@ -398,7 +398,7 @@ LegendYPos=0.70
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/weights_0p0_0p25
-Title=2D slice for $0\leq|cos(\theta^*)|<0.25$: Reweighting factors
+# Title=2D slice for $0\leq|cos(\theta^*)|<0.25$: Reweighting factors
 LogY=1
 LogX=1
 LogZ=1
@@ -413,7 +413,7 @@ XLabel=$m_{HH}$ [GeV]
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/weights_0p25_0p5
-Title=2D slice for $0.25\leq|cos(\theta^*)|<0.5$: Reweighting factors
+# Title=2D slice for $0.25\leq|cos(\theta^*)|<0.5$: Reweighting factors
 LogY=1
 LogX=1
 LogZ=1
@@ -428,7 +428,7 @@ XLabel=$m_{HH}$ [GeV]
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/weights_0p5_0p75
-Title=2D slice for $0.5\leq|cos(\theta^*)|<0.75$: Reweighting factors
+# Title=2D slice for $0.5\leq|cos(\theta^*)|<0.75$: Reweighting factors
 LogY=1
 LogX=1
 LogZ=1
@@ -443,7 +443,7 @@ XLabel=$m_{HH}$ [GeV]
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/weights_0p75_1p0
-Title=2D slice for $0.75\leq|cos(\theta^*)|\leq 1.0$: Reweighting factors
+# Title=2D slice for $0.75\leq|cos(\theta^*)|\leq 1.0$: Reweighting factors
 LogY=1
 LogX=1
 LogZ=1
@@ -458,7 +458,7 @@ XLabel=$m_{HH}$ [GeV]
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/weights_rel_errors_0p0_0p25
-Title=2D slice for $0\leq|cos(\theta^*)|<0.25$: Relative errors on reweighting factors
+# Title=2D slice for $0\leq|cos(\theta^*)|<0.25$: Relative errors on reweighting factors
 LogY=1
 LogX=1
 LogZ=1
@@ -473,7 +473,7 @@ XLabel=$m_{HH}$ [GeV]
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/weights_rel_errors_0p25_0p5
-Title=2D slice for $0.25\leq|cos(\theta^*)|<0.5$: Relative errors on reweighting factors
+# Title=2D slice for $0.25\leq|cos(\theta^*)|<0.5$: Relative errors on reweighting factors
 LogY=1
 LogX=1
 LogZ=1
@@ -488,7 +488,7 @@ XLabel=$m_{HH}$ [GeV]
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/weights_rel_errors_0p5_0p75
-Title=2D slice for $0.5\leq|cos(\theta^*)|<0.75$: Relative errors on reweighting factors
+# Title=2D slice for $0.5\leq|cos(\theta^*)|<0.75$: Relative errors on reweighting factors
 LogY=1
 LogX=1
 LogZ=1
@@ -503,7 +503,7 @@ XLabel=$m_{HH}$ [GeV]
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/weights_rel_errors_0p75_1p0
-Title=2D slice for $0.75\leq|cos(\theta^*)|\leq 1.0$: Relative errors on reweighting factors
+# Title=2D slice for $0.75\leq|cos(\theta^*)|\leq 1.0$: Relative errors on reweighting factors
 LogY=1
 LogX=1
 LogZ=1
@@ -518,7 +518,7 @@ XLabel=$m_{HH}$ [GeV]
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/number_of_entries.*
-Title=2D slice for $...$: Number of entries in each bin
+# Title=2D slice for $...$: Number of entries in each bin
 LogY=1
 LogX=1
 LogZ=1
@@ -535,7 +535,7 @@ XLabel=$m_{HH}$ [GeV]
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/number_of_entries_0p0_0p25
-Title=2D slice for $0\leq|cos(\theta^*)|<0.25$: Number of entries in each bin
+# Title=2D slice for $0\leq|cos(\theta^*)|<0.25$: Number of entries in each bin
 LogY=1
 LogX=1
 LogZ=1
@@ -552,7 +552,7 @@ XLabel=$m_{HH}$ [GeV]
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/number_of_entries_0p25_0p5
-Title=2D slice for $0.25\leq|cos(\theta^*)|<0.5$: Number of entries in each bin
+# Title=2D slice for $0.25\leq|cos(\theta^*)|<0.5$: Number of entries in each bin
 LogY=1
 LogX=1
 LogZ=1
@@ -569,7 +569,7 @@ XLabel=$m_{HH}$ [GeV]
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/number_of_entries_0p5_0p75
-Title=2D slice for $0.5\leq|cos(\theta^*)|<0.75$: Number of entries in each bin
+# Title=2D slice for $0.5\leq|cos(\theta^*)|<0.75$: Number of entries in each bin
 LogY=1
 LogX=1
 LogZ=1
@@ -586,7 +586,7 @@ XLabel=$m_{HH}$ [GeV]
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/number_of_entries_0p75_1p0
-Title=2D slice for $0.75\leq|cos(\theta^*)|\leq 1.0$: Number of entries in each bin
+# Title=2D slice for $0.75\leq|cos(\theta^*)|\leq 1.0$: Number of entries in each bin
 LogY=1
 LogX=1
 LogZ=1
