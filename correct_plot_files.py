@@ -258,7 +258,8 @@ for histo_name in histo_names:
         # Ersetze den match mit der Rückgabe von replace_func
         text = re.sub(pattern, replace_func, text)
     
-    text = text.replace("mathrm{sub-lead}", "text{sub-lead}")
+    # Change the mathrm sub-lead to text, to make the '-' text-like. Edit: does not work
+    # text = text.replace("mathrm{sub-lead}", "text{sub-lead}")
 
     
     # Überschreibe die Originaldatei mit dem modifizierten Text

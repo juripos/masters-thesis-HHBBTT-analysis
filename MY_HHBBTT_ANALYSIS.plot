@@ -49,18 +49,26 @@ LegendAnchor=upper left
 LegendXPos=0.0
 LegendYPos=0.97
 LogY=0
+
+# AxisLabelSize=12
+# XTickSize=10
+# YTickSize=10
+# TitleSize=9
+# LegendFontSize=12
+
+
+YLabelSep=-0.12
 IncludeOverflows=1
-OverflowWidthFrac=0.03
-UnderflowWidthFrac=0.03
+OverflowWidthFrac=0.04
+UnderflowWidthFrac=0.04
 OverflowLabelColor=none
 UnderflowLabelColor=none
-GofLegend=1
-GofType=naiveChi2
+# GofLegend=1
+# GofType=naiveChi2
 # the magic values Min=1.0 & Max=1.1 lets mpl autoscale the ratioPlot yaxis, if logarithimc
 RatioPlotYMin=1
 RatioPlotYMax=1.1
-RatioPlotLogY=0
-# RatioPanelDrawOnly=histo1 histo2
+RatioPlotLogY=1
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_pT_.*
@@ -76,9 +84,7 @@ XLabel=$m_{\tau\tau}$ [GeV]
 LogY=0
 YLabel=$\text{d}\sigma/\text{d}m_{\tau\tau}$ [events/GeV]
 # LegendAnchor=upper left
-# YLabelSep=-0.1
-RatioPlotYMax=1.1
-RatioPlotYMin=0.9
+# YLabelSep=-0.12
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_m_bb
@@ -87,9 +93,7 @@ XLabel=$m_{bb}$ [GeV]
 YLabel=$\text{d}\sigma/\text{d}m_{bb}$ [events/GeV]
 LogY=0
 # LegendAnchor=upper left
-# YLabelSep=-0.1
-RatioPlotYMax=1.1
-RatioPlotYMin=0.9
+# YLabelSep=-0.12
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_m_HH
@@ -141,8 +145,6 @@ YLabel=$\text{d}\sigma/\text{d}N_\text{jet}$ [events]
 LegendXPos=0.64
 LegendYPos=0.69
 # YLabelSep=-0.14
-# RatioPlotYMax=1.4
-# RatioPlotYMin=0.6
 UnderflowWidthFrac=0.0
 OverflowWidthFrac=0.06
 END PLOT
@@ -179,7 +181,8 @@ XLabel=$E_\text{T}^\text{miss}$ [GeV]
 YLabel=$\text{d}\sigma/\text{d}E_\text{T}^\text{miss}$ [events / GeV]
 LegendXPos=0.60
 LegendYPos=0.70
-YMin=0.0
+# YMin=0.0
+LogY=1
 # RatioPlotYMax=1.4
 # RatioPlotYMin=0
 UnderflowWidthFrac=0.0
@@ -203,35 +206,35 @@ END PLOT
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_pT_H.*
 LegendXPos=0.05
 LegendYPos=0.58
-# RatioPlotYMax=1.5
-# RatioPlotYMin=0.5
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_pT_H_lead
 Title=Transverse momentum of the leading Higgs Boson
-XLabel=$p^{T}_{H,\text{lead}}$ [GeV]
-YLabel=$\text{d}\sigma/\text{d}p^{T}_{H}$ [events/GeV]
+XLabel=$p_{\text{T},H}^\text{lead}$ [GeV]
+YLabel=$\text{d}\sigma/\text{d}p_{\text{T},H}$ [events/GeV]
 UnderflowWidthFrac=0.0
 OverflowWidthFrac=0.06
+BottomMargin=1.2
+YLabelSep=-0.13
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_pT_H_sublead
 Title=Transverse momentum of the sub-leading Higgs Boson
-XLabel=$p^\text{T}_{H,\text{sub-lead}}$ [GeV]
-YLabel=$\text{d}\sigma/\text{d}p^\text{T}_{H}$ [events/GeV]
+XLabel=$p_{\text{T},H}^\text{sub-lead}$ [GeV]
+YLabel=$\text{d}\sigma/\text{d}p_{\text{T},H}$ [events/GeV]
 UnderflowWidthFrac=0.0
 OverflowWidthFrac=0.06
+BottomMargin=1.2
+YLabelSep=-0.13
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_pT_HH.*
 Title=Transverse momentum of the Di-Higgs system
-XLabel=$p^T_{HH}$ [GeV]
-YLabel=$\text{d}\sigma/\text{d}p^T_{HH}$ [events/GeV]
+XLabel=$p_{\text{T},HH}$ [GeV]
+YLabel=$\text{d}\sigma/\text{d}p_{\text{T},HH}$ [events/GeV]
 LegendXPos=0.22
 LegendYPos=0.97
 # YMin=0.0000001
-# RatioPlotYMax=1.3
-# RatioPlotYMin=0.7
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_pT_HH_normal
@@ -250,24 +253,24 @@ END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_pT_Jet_lead
 Title=Leading jet transverse momentum
-XLabel=$p^T_\text{jet, lead}$ [GeV]
-YLabel=$\text{d}\sigma/\text{d}p^T_\text{jet}$ [events/GeV]
-# RatioPlotYMax=1.5
-# RatioPlotYMin=0.2
+XLabel=$p_\text{T, jet}^\text{lead}$ [GeV]
+YLabel=$\text{d}\sigma/\text{d}p_\text{T, jet}$ [events/GeV]
 UnderflowWidthFrac=0.0
 OverflowWidthFrac=0.06
+BottomMargin=1.2
+YLabelSep=-0.13
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_pT_Jet_sublead
 Title=Sub-leading jet transverse momentum
-XLabel=$p^T_\text{jet, sub-lead}$ [GeV]
-YLabel=$\text{d}\sigma/\text{d}p^T_\text{jet}$ [events/GeV]
+XLabel=$p_\text{T, jet}^\text{sub-lead}$ [GeV]
+YLabel=$\text{d}\sigma/\text{d}p_\text{T, jet}$ [events/GeV]
 LegendXPos=0.0
 LegendYPos=0.58
-# RatioPlotYMax=1.5
-# RatioPlotYMin=0.0
 UnderflowWidthFrac=0.0
 OverflowWidthFrac=0.06
+BottomMargin=1.2
+YLabelSep=-0.13
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_cos_theta_star
@@ -277,11 +280,7 @@ XLabel=$|cos(\theta^*)|$
 YLabel=$\text{d}\sigma/\text{d}|\cos(\theta^*)|$ [events]
 # LegendXPos=0.0
 # LegendYPos=0.70
-YMax=1200000
-YMin=0
 # YLabelSep=-0.13
-# RatioPlotYMax=1.2
-# RatioPlotYMin=0.8
 IncludeOverflows=0
 END PLOT
 
@@ -290,8 +289,6 @@ Title=Angular distance $\Delta R_{HH}$
 XLabel=$\Delta R_{HH}$
 YLabel=$\text{d}\sigma/\text{d}\Delta R_{HH}$ [events]
 # YLabelSep=-0.12
-# RatioPlotYMax=1.5
-# RatioPlotYMin=0.3
 UnderflowWidthFrac=0.0
 OverflowWidthFrac=0.06
 END PLOT
@@ -310,8 +307,6 @@ Title=Angular distance of sub-leading $b$ and $\tau$
 XLabel=$\Delta R({b_\text{sub-lead},\tau_\text{sub-lead}})$
 YLabel=$\text{d}\sigma/\text{d}\Delta R$ [events]
 # YLabelSep=-0.13
-# RatioPlotYMax=1.4
-# RatioPlotYMin=0.6
 UnderflowWidthFrac=0.0
 OverflowWidthFrac=0.06
 END PLOT
@@ -321,8 +316,6 @@ Title=Pseudorapidity of the Di-Higgs system
 XLabel=$\eta_{HH}$
 YLabel=$\text{d}\sigma/\text{d}\eta_{HH}$ [events]
 # YLabelSep=-0.12
-# RatioPlotYMax=1.25
-# RatioPlotYMin=0.75
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_eta_Hbb
@@ -330,8 +323,6 @@ Title=Pseudorapidity of the $H\to bb$ system
 XLabel=$\eta_{H}^{bb}$
 YLabel=$\text{d}\sigma/\text{d}\eta_{H}^{bb}$ [events]
 # YLabelSep=-0.12
-# RatioPlotYMax=1.8
-# RatioPlotYMin=0.2
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_eta_Htautau
@@ -339,8 +330,6 @@ Title=Pseudorapidity of the $H\to \tau\tau$ system
 XLabel=$\eta_{H}^{\tau\tau}$
 YLabel=$\text{d}\sigma/\text{d}\eta_{H}^{\tau\tau}$ [events]
 # YLabelSep=-0.12
-# RatioPlotYMax=1.8
-# RatioPlotYMin=0.2
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/corr.*
@@ -348,17 +337,17 @@ LogY=0
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/corr_pTHH_NJet
-Title=Correlation of $p^T_{HH}$ and $N_\mathrm{jet}$
-XLabel=$p^T_{HH}$ [GeV]
+Title=Correlation of $p_{\text{T},HH}$ and $N_\mathrm{jet}$
+XLabel=$p_{\text{T},HH}$ [GeV]
 YLabel=Number of Jets
 XMin=0
 XMax=400
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/corr_mHH_pTHH
-Title=Correlation of $m_{HH}$ and $p^T_{HH}$
+Title=Correlation of $m_{HH}$ and $p_{\text{T},HH}$
 XLabel=$m_{HH}$ [GeV]
-YLabel=$p^T_{HH}$ [GeV]
+YLabel=$p_{\text{T},HH}$ [GeV]
 XMin=0
 XMax=1600
 YMin=0
@@ -389,8 +378,8 @@ YLabel=Number of events
 LogY=1
 XMajorTicksAngle=45
 XCustomMajorTicks=-40000	alibi1	0	label2	40000	label3
-BottomMargin=1.4
-XLabelSep=-0.34
+BottomMargin=1.6
+XLabelSep=-0.38
 LegendXPos=0.60
 LegendYPos=0.70
 END PLOT
@@ -419,7 +408,7 @@ XMin=250.
 XMax=5000.
 YMin=1.
 YMax=4000.
-YLabel=$p^T_{HH}$ [GeV]
+YLabel=$p_{\text{T},HH}$ [GeV]
 XLabel=$m_{HH}$ [GeV]
 END PLOT
 
@@ -434,7 +423,7 @@ XMin=250.
 XMax=5000.
 YMin=1.
 YMax=4000.
-YLabel=$p^T_{HH}$ [GeV]
+YLabel=$p_{\text{T},HH}$ [GeV]
 XLabel=$m_{HH}$ [GeV]
 END PLOT
 
@@ -449,7 +438,7 @@ XMin=250.
 XMax=5000.
 YMin=1.
 YMax=4000.
-YLabel=$p^T_{HH}$ [GeV]
+YLabel=$p_{\text{T},HH}$ [GeV]
 XLabel=$m_{HH}$ [GeV]
 END PLOT
 
@@ -464,7 +453,7 @@ XMin=250.
 XMax=5000.
 YMin=1.
 YMax=4000.
-YLabel=$p^T_{HH}$ [GeV]
+YLabel=$p_{\text{T},HH}$ [GeV]
 XLabel=$m_{HH}$ [GeV]
 END PLOT
 
@@ -479,7 +468,7 @@ XMin=250.
 XMax=5000.
 YMin=1.
 YMax=4000.
-YLabel=$p^T_{HH}$ [GeV]
+YLabel=$p_{\text{T},HH}$ [GeV]
 XLabel=$m_{HH}$ [GeV]
 END PLOT
 
@@ -494,7 +483,7 @@ XMin=250.
 XMax=5000.
 YMin=1.
 YMax=4000.
-YLabel=$p^T_{HH}$ [GeV]
+YLabel=$p_{\text{T},HH}$ [GeV]
 XLabel=$m_{HH}$ [GeV]
 END PLOT
 
@@ -509,7 +498,7 @@ XMin=250.
 XMax=5000.
 YMin=1.
 YMax=4000.
-YLabel=$p^T_{HH}$ [GeV]
+YLabel=$p_{\text{T},HH}$ [GeV]
 XLabel=$m_{HH}$ [GeV]
 END PLOT
 
@@ -524,7 +513,7 @@ XMin=250.
 XMax=5000.
 YMin=1.
 YMax=4000.
-YLabel=$p^T_{HH}$ [GeV]
+YLabel=$p_{\text{T},HH}$ [GeV]
 XLabel=$m_{HH}$ [GeV]
 END PLOT
 
@@ -541,7 +530,7 @@ XMin=250.
 XMax=2000.
 YMin=1.
 YMax=4000.
-YLabel=$p^T_{HH}$ [GeV]
+YLabel=$p_{\text{T},HH}$ [GeV]
 XLabel=$m_{HH}$ [GeV]
 END PLOT
 
@@ -558,7 +547,7 @@ XMin=250.
 XMax=2000.
 YMin=1.
 YMax=4000.
-YLabel=$p^T_{HH}$ [GeV]
+YLabel=$p_{\text{T},HH}$ [GeV]
 XLabel=$m_{HH}$ [GeV]
 END PLOT
 
@@ -575,7 +564,7 @@ XMin=250.
 XMax=2000.
 YMin=1.
 YMax=4000.
-YLabel=$p^T_{HH}$ [GeV]
+YLabel=$p_{\text{T},HH}$ [GeV]
 XLabel=$m_{HH}$ [GeV]
 END PLOT
 
@@ -592,7 +581,7 @@ XMin=250.
 XMax=2000.
 YMin=1.
 YMax=4000.
-YLabel=$p^T_{HH}$ [GeV]
+YLabel=$p_{\text{T},HH}$ [GeV]
 XLabel=$m_{HH}$ [GeV]
 END PLOT
 
@@ -609,7 +598,7 @@ XMin=250.
 XMax=2000.
 YMin=1.
 YMax=4000.
-YLabel=$p^T_{HH}$ [GeV]
+YLabel=$p_{\text{T},HH}$ [GeV]
 XLabel=$m_{HH}$ [GeV]
 END PLOT
 
