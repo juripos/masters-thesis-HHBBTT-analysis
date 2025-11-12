@@ -275,13 +275,13 @@ namespace Rivet {
         
         // std::cout <<       "pT_H_lead bins: " << makeBinsExp(1., 1000., 25, 0.4) << " exponent: 0.4" << std::endl;
         // book(_h["pT_H_lead"],       "pT_H_lead", makeBinsExp(1., 1000., 25, 0.4));
-        std::cout <<       "pT_H_lead bins: " << makeBinsExp(1.,  800., 15, 0.3) << " exponent: 0.3" << std::endl;
-        book(_h["pT_H_lead"],       "pT_H_lead", makeBinsExp(1.,  800., 15, 0.3));
+        std::cout <<       "pT_H_lead bins: " << makeBinsExp(1.,  1500., 15, 0.3) << " exponent: 0.3" << std::endl;
+        book(_h["pT_H_lead"],       "pT_H_lead", makeBinsExp(1.,  1500., 15, 0.2));
 
         // std::cout <<    "pT_H_sublead bins: " << makeBinsExp(1.,  700., 20, 0.5) << " exponent: 0.5" << std::endl;
         // book(_h["pT_H_sublead"], "pT_H_sublead", makeBinsExp(1.,  700., 20, 0.5));
-        std::cout <<    "pT_H_sublead bins: " << makeBinsExp(1.,  800., 15, 0.3) << " exponent: 0.3" << std::endl;
-        book(_h["pT_H_sublead"], "pT_H_sublead", makeBinsExp(1.,  800., 15, 0.3));
+        std::cout <<    "pT_H_sublead bins: " << makeBinsExp(1.,  1500., 15, 0.3) << " exponent: 0.3" << std::endl;
+        book(_h["pT_H_sublead"], "pT_H_sublead", makeBinsExp(1.,  1500., 15, 0.2));
         
         book(_h["dR_bb"],                "dR_bb",  20,   0., 4.);
         book(_h["dR_tautau"],        "dR_tautau",  20,   0., 4.);
@@ -294,13 +294,13 @@ namespace Rivet {
         
         // std::cout <<     "pT_Jet_lead bins: " << makeBinsExp(1., 2000., 20, 0.5) << " exponent: 0.5" << std::endl;
         // book(_h["pT_Jet_lead"],   "pT_Jet_lead", makeBinsExp(1., 2000., 20, 0.5));
-        std::cout <<     "pT_Jet_lead bins: " << makeBinsExp(1.,  800., 15, 0.3) << " exponent: 0.3" << std::endl;
-        book(_h["pT_Jet_lead"],   "pT_Jet_lead", makeBinsExp(1.,  800., 15, 0.3));
+        std::cout <<     "pT_Jet_lead bins: " << makeBinsExp(20.,  1500., 15, 0.2) << " exponent: 0.2" << std::endl;
+        book(_h["pT_Jet_lead"],   "pT_Jet_lead", makeBinsExp(20.,  1500., 15, 0.2));
         
         // std::cout <<      "pT_Jet_sublead bins: " << makeBinsExp(1., 1000., 20, 0.5) << " exponent: 0.5" << std::endl;
         // book(_h["pT_Jet_sublead"], "pT_Jet_sublead", makeBinsExp(1., 1000., 20, 0.5));
-        std::cout <<      "pT_Jet_sublead bins: " << makeBinsExp(1.,  800., 15, 0.3) << " exponent: 0.3" << std::endl;
-        book(_h["pT_Jet_sublead"], "pT_Jet_sublead", makeBinsExp(1.,  800., 15, 0.3));
+        std::cout <<      "pT_Jet_sublead bins: " << makeBinsExp(20.,  1500., 15, 0.2) << " exponent: 0.2" << std::endl;
+        book(_h["pT_Jet_sublead"], "pT_Jet_sublead", makeBinsExp(20.,  1500., 15, 0.2));
         
         book(_h["eta_HH"],              "eta_HH",  40,  -6.5, 6.5);
       }
@@ -551,16 +551,16 @@ namespace Rivet {
       const double dR_tautau = deltaR(tau_momenta[0], tau_momenta[1]);
       const double dR_b1tau1 = deltaR(b_momenta[0],tau_momenta[0]);
       const double dR_b2tau2 = deltaR(b_momenta[1],tau_momenta[1]);
-      // The following version is anoying because of VS-Code IntelliSense, but it works:
+      // The following version is anoying because of VS-Code IntelliSense, but it works and would be the cleaner Rivet-way of doing:
       // const double HT_Jets = sum(select(jets, Cuts::pT > 20*GeV), Kin::pT, 0.0);
       double HT_Jets = 0.;
-      for (const Jet& _jet: _analysisCuts ? jets : select(jets,Cuts::pT > 20*GeV)) {
+      for (const Jet& _jet: jets) {
         HT_Jets += _jet.pT();
       }
       const double eta_HH = mom_HH.eta();
       const double eta_Hbb = mom_bb.eta();
       const double eta_Htautau = mom_tautau.eta();
-      const double n_Jet = _analysisCuts ? jets.size() : select(jets, Cuts::pT > 20*GeV).size();
+      const double n_Jet = jets.size();
 
 
       // LorentzTransform boost_to_HH_frame = LorentzTransform::mkFrameTransformFromBeta(mom_HH.betaVec());
@@ -640,7 +640,7 @@ namespace Rivet {
       // pT_HH
       // pT_H_lead
       // pT_H_sublead
-      // n_Jet > 30GeV (gegen soft divergenz)
+      // n_Jet > 20GeV (gegen soft divergenz)
       _h["pT_HH_normal"]->fill(pT_HH/GeV, _reweightingConst);
       _h["pT_HH"]->fill(pT_HH/GeV, _reweightingConst);
       _kinematic_variables["pT_HH"].push_back(pT_HH);
@@ -1497,7 +1497,7 @@ namespace Rivet {
     // Declare some Cut objets
     Cut el_cut =  Cuts::NOCUT;
     Cut mu_cut =  Cuts::NOCUT;
-    Cut jet_cut = Cuts::NOCUT;
+    Cut jet_cut = Cuts::pT > 20*GeV;  // Default minimum jet pT
     Cut tau_cut = Cuts::NOCUT;
     /// @}
 
