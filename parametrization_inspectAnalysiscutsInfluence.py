@@ -355,7 +355,7 @@ for bin_num, SM_bin in enumerate(SM_histogram.bins()):
                          yerr=[errs_wcuts[1], errs_wcuts[7], errs_wcuts[8]],
                          fmt='^', markerfacecolor='none', markeredgecolor="black",ecolor="black", label="MC samples,\nw/ cuts")  # , markeredgewidth=1.5, markersize=6
             ax3.plot(xsteps, [output_polynomial_z(params_wcuts, z) for z in xsteps], c="tab:orange", label="Fit, w/ cuts", zorder=-10)
-            ax3.set_xlabel(r"$c_{ggHH}*c_{cttHH}|_{c_{ggHH}=0.5}$")
+            ax3.set_xlabel(r"$c_{ggHH}c_{cttHH}|_{c_{ggHH}=0.5}$")
 
 
             # ----------------------------------

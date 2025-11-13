@@ -267,7 +267,7 @@ for bin_num, SM_bin in enumerate(SM_histogram.bins()):
                          yerr=[errs[1], errs[7], errs[8]], fmt=".", label="MC samples")
             ax3.plot(xsteps, [output_polynomial_z(params, z) for z in xsteps], label="Fit")
             ax3.set_xticks([ 0, 0.25, -0.25 ])
-            ax3.set_xlabel(r"$c_{ggHH}*c_{cttHH}|_{c_{ggHH}=0.5}$")
+            ax3.set_xlabel(r"$c_{ggHH}c_{cttHH}|_{c_{ggHH}=0.5}$")
 
 
             # ----------------------------------
