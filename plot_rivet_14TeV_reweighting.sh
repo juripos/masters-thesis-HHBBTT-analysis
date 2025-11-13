@@ -95,6 +95,15 @@ identifier6="000049_ctthhm0p5"
 identifier7="000091_cgghh0p5_ctthh0p5"
 identifier8="000093_cgghh0p5_ctthhm0p5"
 
+name1="EFT \$ggHH\$ 0.5"
+name2="EFT \$ggHH\$ 1.0"
+name3="EFT \$ggHH\$ -0.5"
+name4="EFT \$ttHH\$ 0.5"
+name5="EFT \$ttHH\$ 1.0"
+name6="EFT \$ttHH\$ -0.5"
+name7="EFT CT 1"
+name8="EFT CT 2"
+
 # Store the first input in a regular variable
 input1="$1"
 # Define file names (can be .yoda or .yoda.gz)
@@ -115,14 +124,15 @@ cp MY_HHBBTT_ANALYSIS.plot.14TeVrw MY_HHBBTT_ANALYSIS.plot
 for (( i=0; i<${#input1}; i++ )); do
     char="${input1:$i:1}"
     id="identifier"$char
+    nm="name"$char
     if [ "$char" = "0" ]; then
         FILES+=("MyOutput_HHBBTT_MCGen_14TeV_reduced_${!id%%_*}_${a:-TTTF}.yoda.gz")
         TITLES+=("SM")
     else
         FILES+=("MyOutput_HHBBTT_MCGen_14TeV_reduced_${!id%%_*}_${a:-TTTF}.yoda.gz")
-        TITLES+=("${!id%%_*}")
+        TITLES+=("${!nm}")
         FILES+=("MyOutput_HHBBTT_MCGen_14TeV_reduced_${identifier0%%_*}_${a:-TTTF}_${!id%%_*}${x:-}.yoda.gz")
-        TITLES+=("SM rw")
+        TITLES+=("SM reweighted")
     fi
 done
 echo "${FILES[@]}"
