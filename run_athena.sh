@@ -17,7 +17,7 @@
 ### Inputs: #################################
 # $1:  Reference numbers that should be executed (e.g. 0123456 to execute all.)
 
-# OBS: The execution details are ONLY controlled by the local_jOs 
+# OBS: The execution details are controlled by the local_jOs 
 #############################################
 
 ### Handling: ###############################
@@ -65,7 +65,7 @@ if [[ $REPLY =~ ^[Yy]$ ]]; then
     wait
 
     for i in $(ls -1t MyOutput_HHBBTT_60* | head -n "${#JOBS[@]}"); do
-        yoda2yoda --unmatch "(.*/_.*|.*\[.*\].*|.*/n_Jet.*|.*/m_.*|.*/eta_HH|.*/dR.*|.*/cos.*|.*/HT_Jets|.*/MET.*)" $i ${i%_*}_reduced_${i##*_}
+        yoda2yoda --unmatch "(.*/_.*|.*\[.*\].*|.*/n_Jet.*|.*/m_.*|.*/eta_HH|.*/dR.*|.*/cos.*|.*/HT_Jets|.*/MET.*)" $i ${i%%_60*}_reduced_${i#MyOutput_HHBBTT_}
     done
 else
     echo Exiting the run skript.

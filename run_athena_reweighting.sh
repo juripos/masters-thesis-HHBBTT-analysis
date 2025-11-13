@@ -18,7 +18,7 @@
 # $1:  Reference numbers that should be executed (e.g. 123456 to execute all.)
 # $2:  Reweighting variables (e.g. pT_HH__m_HH)
 
-# OBS: The execution details are ONLY controlled by the local_jOs 
+# OBS: The execution details are controlled by the local_jOs 
 #############################################
 
 ### Handling: ###############################
@@ -50,7 +50,9 @@ else
 
         current_jO_file="local_jO_600459_cHHH01d0_${!id%%_*}.py"
 
+        # deleting line 23
         sed -i "23d" $current_jO_file
+        # inserting new line 23
         sed -i "23ireweightingVars = '$2'  # pT_HH__m_HH or n_Jet" $current_jO_file
 
         JOBS+=($current_jO_file)
@@ -70,6 +72,17 @@ else
         done
     fi
 
+    read -p "Wait until jobs finished and reduce the .yoda output (the newest ${#JOBS[@]} by then will be affected)? (y/n): " -n 1 -r
+    echo ""
+    if [[ $REPLY =~ ^[Yy]$ ]]; then
+        echo Waiting for the processes to finish, then reducing the output files
+        wait
+
+        for i in $(ls -1t MyOutput_HHBBTT_60* | head -n "${#JOBS[@]}"); do
+            yoda2yoda --unmatch "(.*/_.*|.*\[.*\].*|.*/n_Jet.*|.*/m_.*|.*/eta_HH|.*/dR.*|.*/cos.*|.*/HT_Jets|.*/MET.*)" $i ${i%%_60*}_reduced_${i#MyOutput_HHBBTT_}
+        done
+    else
+        echo Exiting the run skript.
+    fi
 fi
 
-# wait

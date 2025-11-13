@@ -245,7 +245,7 @@ namespace Rivet {
       const doubles bins_3DnJet = {-0.5, 3.5, 4.5, 5.5, 6.5, 7.5, 30.5};  // meged (0 & 1 &) 2 & 3 jets into one bin
       const doubles bins_3DnJet_pT = {0., 20., 40., 70., 100., 140., 200., 290., 4000.};  // removed bin edge at 420.
       book(_h["n_Jet_3Dbinning"],         "n_Jet_3Dbinning",  bins_3DnJet);
-      book(_h["n_Jet_3"],                         "n_Jet_3",  doubles(bins_3DnJet.begin(),bins_3DnJet.end()-1) );
+      book(_h["n_Jet_3"],                         "n_Jet_3",  doubles(bins_3DnJet.begin()+1,bins_3DnJet.end()-1) );
       book(_h["pT_HH_3DnJetbinning"], "pT_HH_3DnJetbinning",  bins_3DnJet_pT );
       book(_h["pT_HH_3nJet"],                 "pT_HH_3nJet",  doubles(bins_3DnJet_pT.begin(),bins_3DnJet_pT.end()-1) );
       book(_r["_3D__m_HH__pT_HH__n_Jet"],  "_3D__m_HH__pT_HH__n_Jet", bins_3DmHH
@@ -253,19 +253,38 @@ namespace Rivet {
                                                                     , bins_3DnJet);
 
 
-      if (false) {  // _R2
+      if (_R2) {
         std::cout <<     "m_HH_normal bins: " << makeBinsExp(100., 1400., 25, 0.1) << " exponent: 0.1" << std::endl;
         book(_h["m_HH_normal"],   "m_HH_normal", makeBinsExp(100., 1400., 25, 0.1));
-        book(_h["pT_HH_normal"], "pT_HH_normal",  60,   0., 200.);
-        book(_h["pT_H_lead"],       "pT_H_lead",  60,   0., 500.);
-        book(_h["pT_H_sublead"], "pT_H_sublead",  60,   0., 500.);
-        book(_h["dR_bb"],                "dR_bb",  30,   0., 6.);
-        book(_h["dR_tautau"],        "dR_tautau",  30,   0., 6.);
-        book(_h["HT_Jets"],            "HT_Jets",  60,   0., 2000.);
-        book(_h["MET"],                    "MET",  60,   0., 500.);
-        book(_h["pT_Jet_lead"],       "pT_Jet_lead",  60,   0., 500.);
-        book(_h["pT_Jet_sublead"], "pT_Jet_sublead",  60,   0., 500.);
-        book(_h["eta_HH"],              "eta_HH",  60,  -8., 8.);
+
+        std::cout <<     "pT_HH_normal bins: "<< makeBinsExp(1.,  800., 15, 0.3) << " exponent: 0.3" << std::endl;
+        book(_h["pT_HH_normal"], "pT_HH_normal", makeBinsExp(1.,  800., 15, 0.3));
+        
+        std::cout <<       "pT_H_lead bins: " << makeBinsExp(1.,  800., 13, 0.3) << " exponent: 0.3" << std::endl;
+        book(_h["pT_H_lead"],       "pT_H_lead", makeBinsExp(1.,  800., 13, 0.3));
+
+        std::cout <<    "pT_H_sublead bins: " << makeBinsExp(1.,  800., 13, 0.3) << " exponent: 0.3" << std::endl;
+        book(_h["pT_H_sublead"], "pT_H_sublead", makeBinsExp(1.,  800., 13, 0.3));
+        
+        book(_h["dR_bb"],                "dR_bb",  18,   0., 4.5);
+        book(_h["dR_tautau"],        "dR_tautau",  18,   0., 4.5);
+        
+        std::cout <<         "HT_Jets bins: " << makeBinsExp(1., 2500., 12, 0.5) << " exponent: 0.5" << std::endl;
+        book(_h["HT_Jets"],          "HT_Jets",  makeBinsExp(1., 2500., 12, 0.5));
+        
+        std::cout <<             "MET bins: " << makeBinsExp(1.,  500., 10, 0.5) << " exponent: 0.5" << std::endl;
+        book(_h["MET"],                  "MET",  makeBinsExp(1.,  500., 10, 0.5));
+        
+        std::cout <<     "pT_Jet_lead bins: " << makeBinsExp(20.,  800., 13, 0.2) << " exponent: 0.2" << std::endl;
+        book(_h["pT_Jet_lead"],   "pT_Jet_lead", makeBinsExp(20.,  800., 13, 0.2));
+        
+        std::cout <<      "pT_Jet_sublead bins: " << makeBinsExp(20.,  800., 13, 0.2) << " exponent: 0.2" << std::endl;
+        book(_h["pT_Jet_sublead"], "pT_Jet_sublead", makeBinsExp(20.,  800., 13, 0.2));
+        
+        book(_h["dR_b1tau1"],        "dR_b1tau1",  25,   0., 5.);
+        book(_h["eta_Hbb"],           "eta_Hbb",  30,  -5, 5);
+        book(_h["eta_Htautau"],   "eta_Htautau",  30,  -5, 5);
+        book(_h["n_Jet_normal"], "n_Jet_normal",  12,  0.5, 12.5);
       } else {
         std::cout <<     "m_HH_normal bins: " << makeBinsExp(100., 1400., 25, 0.1) << " exponent: 0.1" << std::endl;
         book(_h["m_HH_normal"],   "m_HH_normal", makeBinsExp(100., 1400., 25, 0.1));
@@ -273,18 +292,14 @@ namespace Rivet {
         std::cout <<     "pT_HH_normal bins: "<< makeBinsExp(1.,  800., 15, 0.3) << " exponent: 0.3" << std::endl;
         book(_h["pT_HH_normal"], "pT_HH_normal", makeBinsExp(1.,  800., 15, 0.3));
         
-        // std::cout <<       "pT_H_lead bins: " << makeBinsExp(1., 1000., 25, 0.4) << " exponent: 0.4" << std::endl;
-        // book(_h["pT_H_lead"],       "pT_H_lead", makeBinsExp(1., 1000., 25, 0.4));
-        std::cout <<       "pT_H_lead bins: " << makeBinsExp(1.,  1500., 15, 0.3) << " exponent: 0.3" << std::endl;
+        std::cout <<       "pT_H_lead bins: " << makeBinsExp(1.,  1500., 15, 0.2) << " exponent: 0.2" << std::endl;
         book(_h["pT_H_lead"],       "pT_H_lead", makeBinsExp(1.,  1500., 15, 0.2));
 
-        // std::cout <<    "pT_H_sublead bins: " << makeBinsExp(1.,  700., 20, 0.5) << " exponent: 0.5" << std::endl;
-        // book(_h["pT_H_sublead"], "pT_H_sublead", makeBinsExp(1.,  700., 20, 0.5));
-        std::cout <<    "pT_H_sublead bins: " << makeBinsExp(1.,  1500., 15, 0.3) << " exponent: 0.3" << std::endl;
+        std::cout <<    "pT_H_sublead bins: " << makeBinsExp(1.,  1500., 15, 0.2) << " exponent: 0.2" << std::endl;
         book(_h["pT_H_sublead"], "pT_H_sublead", makeBinsExp(1.,  1500., 15, 0.2));
         
-        book(_h["dR_bb"],                "dR_bb",  20,   0., 4.);
-        book(_h["dR_tautau"],        "dR_tautau",  20,   0., 4.);
+        book(_h["dR_bb"],                "dR_bb",  20,   0., 4.5);
+        book(_h["dR_tautau"],        "dR_tautau",  20,   0., 4.5);
         
         std::cout <<         "HT_Jets bins: " << makeBinsExp(1., 4000., 15, 0.5) << " exponent: 0.5" << std::endl;
         book(_h["HT_Jets"],          "HT_Jets",  makeBinsExp(1., 4000., 15, 0.5));
@@ -292,25 +307,21 @@ namespace Rivet {
         std::cout <<             "MET bins: " << makeBinsExp(1.,  800., 10, 0.5) << " exponent: 0.5" << std::endl;
         book(_h["MET"],                  "MET",  makeBinsExp(1.,  800., 10, 0.5));
         
-        // std::cout <<     "pT_Jet_lead bins: " << makeBinsExp(1., 2000., 20, 0.5) << " exponent: 0.5" << std::endl;
-        // book(_h["pT_Jet_lead"],   "pT_Jet_lead", makeBinsExp(1., 2000., 20, 0.5));
         std::cout <<     "pT_Jet_lead bins: " << makeBinsExp(20.,  1500., 15, 0.2) << " exponent: 0.2" << std::endl;
         book(_h["pT_Jet_lead"],   "pT_Jet_lead", makeBinsExp(20.,  1500., 15, 0.2));
         
-        // std::cout <<      "pT_Jet_sublead bins: " << makeBinsExp(1., 1000., 20, 0.5) << " exponent: 0.5" << std::endl;
-        // book(_h["pT_Jet_sublead"], "pT_Jet_sublead", makeBinsExp(1., 1000., 20, 0.5));
         std::cout <<      "pT_Jet_sublead bins: " << makeBinsExp(20.,  1500., 15, 0.2) << " exponent: 0.2" << std::endl;
         book(_h["pT_Jet_sublead"], "pT_Jet_sublead", makeBinsExp(20.,  1500., 15, 0.2));
         
-        book(_h["eta_HH"],              "eta_HH",  40,  -6.5, 6.5);
+        book(_h["dR_b1tau1"],        "dR_b1tau1",  30,   0., 6.);
+        book(_h["eta_Hbb"],           "eta_Hbb",  40,  -6.5, 6.5);
+        book(_h["eta_Htautau"],   "eta_Htautau",  40,  -6.5, 6.5);
+        book(_h["n_Jet_normal"], "n_Jet_normal",  15,  0.5, 15.5);
       }
 
-      book(_h["eta_Hbb"],           "eta_Hbb",  40,  -6.5, 6.5);
-      book(_h["eta_Htautau"],   "eta_Htautau",  40,  -6.5, 6.5);
-      book(_h["n_Jet_normal"], "n_Jet_normal",  16, -0.5, 15.5);
+      book(_h["eta_HH"],             "eta_HH",  40,  -6.5, 6.5);
       book(_h["n_Jet"],               "n_Jet",   9,  1.5, 10.5);
       book(_h["dR_HH"],                "dR_HH",  30,   0., 6.);
-      book(_h["dR_b1tau1"],        "dR_b1tau1",  30,   0., 6.);
       book(_h["dR_b2tau2"],        "dR_b2tau2",  30,   0., 6.);
       book(_w["weights1D"],         "weights1D", {-40000.,-4.,-2.,-1.,0.,1.,2.,3.,4.,6.,10.,40.,100.,500.,2000.,10000.,40000.});
       book(_w["weights_280_30_0p125"], "weights_280_30_0p125", {-40000.,-4.,-2.,-1.,0.,1.,2.,3.,4.,6.,10.,40.,100.,500.,2000.,10000.,40000.});
@@ -606,7 +617,7 @@ namespace Rivet {
           ++_name;
         }
         else if (*_name == "3D_EFT_14TeV_nJet") {
-          _reweightingConst = getReweightingConst3D_n_Jet(m_HH, pT_HH, n_Jet, _reweightingInputPairs);  // _3DreweightingInput14TeV
+          _reweightingConst = getReweightingConst3D_nJet(m_HH, pT_HH, n_Jet, _reweightingInputPairs);  // _3DreweightingInput14TeV
           if (_reweightingConst == 9999.) {              
             std::cerr << YELLOW "Error: " RESET "some correct bin could not be found in event " << _tmpEventCount << ". m_HH = " << m_HH << " Sample: " << _dataIdNr;
             _reweightingConst = 1.;
@@ -1089,6 +1100,10 @@ namespace Rivet {
       return photon_mom;
     }
 
+    /// @note renaming of the following functions is quite bad, but I will leave it for now:
+    /// getReweightingConst: overloaded: 1) for 1D rw, 2) for 3D rw with "3D_EFT" (13 TeV)
+    /// getReweightingConst3D: for 3D rw with "3D_EFT_14TeV"
+    /// getReweightingConst3D_nJet: for 3D rw with "3D_EFT_14TeV_nJet"
     double getReweightingConst(const std::string& _variableName, const double& _variableValue, const doubles& _inputValues) {
       // _h[_variableName].binning().edges<0>();  // w/o overflow bins
       // _h[_variableName].binning().axis<0>().edges();  // w overflow bins
@@ -1271,7 +1286,7 @@ namespace Rivet {
     }
 
     /// Returns 9999. if unsuccessfull
-    double getReweightingConst3D_n_Jet(double _m_HH_value, double _pT_HH_value, double _n_Jet_value, std::map<string,double> _inputValues) {
+    double getReweightingConst3D_nJet(double _m_HH_value, double _pT_HH_value, double _n_Jet_value, std::map<string,double> _inputValues) {
 
       // _h[_variableName].binning().edges<0>();  // w/o overflow bins
       // _h[_variableName].binning().axis<0>().edges();  // w overflow bins

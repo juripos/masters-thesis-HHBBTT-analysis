@@ -31,6 +31,14 @@ identifier3="602746_cgghhm0p5"
 identifier4="602747_ctthh0p5"
 identifier5="602748_ctthh1p0"
 identifier6="602749_ctthhm0p5"
+
+name1="EFT \$ggHH\$ 0.5"
+name2="EFT \$ggHH\$ 1.0"
+name3="EFT \$ggHH\$ -0.5"
+name4="EFT \$ttHH\$ 0.5"
+name5="EFT \$ttHH\$ 1.0"
+name6="EFT \$ttHH\$ -0.5"
+
 # Store the first input in a regular variable
 input1="$1"
 # Define file names (can be .yoda or .yoda.gz)
@@ -51,14 +59,15 @@ cp MY_HHBBTT_ANALYSIS.plot.13TeVrw MY_HHBBTT_ANALYSIS.plot
 for (( i=0; i<${#input1}; i++ )); do
     char="${input1:$i:1}"
     id="identifier"$char
+    nm="name"$char
     if [ "$char" = "0" ]; then
-        FILES+=("MyOutput_HHBBTT_${!id}_TTT.yoda.gz")
+        FILES+=("MyOutput_HHBBTT_reduced_${!id}_TTTF.yoda.gz")
         TITLES+=("SM")
     else
-        FILES+=("MyOutput_HHBBTT_${!id}_TTT.yoda.gz")
-        TITLES+=("${!id##*_}")
-        FILES+=("MyOutput_HHBBTT_${identifier0}_TTT_${!id%%_*}.yoda.gz")
-        TITLES+=("SM rw ${!id##*_}")
+        FILES+=("MyOutput_HHBBTT_reduced_${!id}_TTTF.yoda.gz")
+        TITLES+=("${!nm}")
+        FILES+=("MyOutput_HHBBTT_reduced_${identifier0}_TTTF_${!id%%_*}.yoda.gz")
+        TITLES+=("SM reweighted")
     fi
 done
 echo "${FILES[@]}"
@@ -77,12 +86,12 @@ else
     done
 
     # Run the command
-    rivet-mkhtml -o "rivet_plots" ${ARGS[@]}
+    rivet-mkhtml -o "rivet_plots" "${ARGS[@]}"
 fi
 
 # copy the default plot file back in place
 # mv MY_HHBBTT_ANALYSIS.plot.bak MY_HHBBTT_ANALYSIS.plot
 
 echo "Correcting plots:"
-python correct_plot_files.py
+python correct_plot_files.py --smratio "remove" --TeV13 "TeV13"
 echo Done.

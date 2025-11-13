@@ -11,6 +11,7 @@ Note: this script can only be executed once. A second correction messes things u
 # Parse arguments
 parser = argparse.ArgumentParser(description="Here can be a discription")
 parser.add_argument("--smratio", type=str, required=False, help="remove")
+parser.add_argument("--TeV13", type=str, required=False, help="TeV13")
 args = parser.parse_args()
 
 histo_names = ["e_m_bb","e_m_tautau","e_m_HH","e_pT_HH","e_pT_H_lead","e_pT_H_sublead","e_n_Jet","e_dR_HH",
@@ -235,24 +236,35 @@ for histo_name in histo_names:
         else:
             text = text.replace("# Annotate under-/overflow bins", correction_lin_ratio_text_correct)
 
+        # remove the SM from the ratio plot
         if args.smratio == "remove":
-            pattern = r"styles = \{.*?'MyOutput_HHBBTT_MCGen_14TeV_reduced_000459_(FTFT|FTTT|TTTF)\.yoda\.gz \[TRUEBH=TRUE\]': \{.*?(    'ratio0_linestyle'.*?\},)"
+            pattern = r"styles = \{.*?'MyOutput_HHBBTT_(reduced_600459_cHHH01d0|MCGen_14TeV_reduced_000459)_(FTFT|FTTT|TTTF)\.yoda\.gz( \[TRUEBH=TRUE\])?': \{.*?(    'ratio0_linestyle'.*?\},)"
             match = re.search(pattern, text, re.DOTALL)
-            anaops = match.group(1)
+            sample_string = match.group(1)
+            anaops = match.group(2)
             with open(correction_ratio_remove_SM_filename, "r") as f:
                 correction_ratio_remove_SM_text = f.read()
             correction_ratio_remove_SM_text = correction_ratio_remove_SM_text.replace("ANAOPTIONS", anaops)
+            correction_ratio_remove_SM_text = correction_ratio_remove_SM_text.replace("SAMPLE", sample_string)
             text = text.replace("# plots on ratio panel", correction_ratio_remove_SM_text)
 
     # Some extra additional corrections:
-    # 1. extend the y-axis of e_cos_theta_star by 20%
-    if histo_name == "e_cos_theta_star":
+    # 1. extend the y-axis of e_cos_theta_star by 50%
+    if histo_name in ["e_cos_theta_star", "e_eta_HH", "e_n_Jet"] or (args.TeV13 == "TeV13" and histo_name in ["e_dR_tautau", "e_dR_bb", "e_eta_Htautau", "e_eta_Hbb"]):
         pattern = r"yLims = \(([0-9]+\.[0-9]+), ([0-9]+\.[0-9]+)\)"
+
+        factor = 0.5
+        if histo_name == "e_n_Jet": factor = 0.3
+        elif histo_name == "e_dR_tautau"   and args.TeV13 == "TeV13": factor = 0.15
+        elif histo_name == "e_dR_bb"       and args.TeV13 == "TeV13": factor = 0.4
+        elif histo_name == "e_eta_Htautau" and args.TeV13 == "TeV13": factor = 0.2
+        elif histo_name == "e_eta_Hbb"     and args.TeV13 == "TeV13": factor = 0.2
+
         def replace_func(match):
             ymin = float(match.group(1))
             ymax = float(match.group(2))
-            # increase the ymax by 50 percent of the y axis length
-            ymax = ymax + (ymax - ymin) * 0.5
+            # increase the ymax by [factor] percent of the y axis length
+            ymax = ymax + (ymax - ymin) * factor
             return f"yLims = ({ymin}, {ymax})"
 
         # Ersetze den match mit der Rückgabe von replace_func

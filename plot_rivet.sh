@@ -30,6 +30,13 @@ identifier4="602747_ctthh0p5"
 identifier5="602748_ctthh1p0"
 identifier6="602749_ctthhm0p5"
 
+name1="EFT \$ggHH\$ 0.5"
+name2="EFT \$ggHH\$ 1.0"
+name3="EFT \$ggHH\$ -0.5"
+name4="EFT \$ttHH\$ 0.5"
+name5="EFT \$ttHH\$ 1.0"
+name6="EFT \$ttHH\$ -0.5"
+
 # Store the first input in a regular variable
 input1="$1"
 
@@ -49,11 +56,12 @@ cp MY_HHBBTT_ANALYSIS.plot.13TeV MY_HHBBTT_ANALYSIS.plot
 for (( i=0; i<${#input1}; i++ )); do
     char="${input1:$i:1}"
     id="identifier"$char
-    FILES+=("MyOutput_HHBBTT_${!id}_reduced_TTT.yoda.gz")
+    nm="name"$char
+    FILES+=("MyOutput_HHBBTT_${!id}_reduced_TTTF.yoda.gz")
     if [ "$char" = "0" ]; then
         TITLES+=("SM")
     else
-        TITLES+=("${!id##*_}")
+        TITLES+=("${!nm}")
     fi
 done
 echo "${FILES[@]}"
@@ -72,12 +80,12 @@ else
     done
 
     # Run the command
-    rivet-mkhtml -o "rivet_plots" ${ARGS[@]}
+    rivet-mkhtml -o "rivet_plots" "${ARGS[@]}"
 fi
 
 # copy the default plot file back in place
 # mv MY_HHBBTT_ANALYSIS.plot.bak MY_HHBBTT_ANALYSIS.plot
 
 echo "Correcting plots:"
-python correct_plot_files.py
+python correct_plot_files.py --TeV13 "TeV13"
 echo Done.
