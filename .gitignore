@@ -19,10 +19,10 @@ _outputCutflow.txt
 param_plots/
 param_plots_SM_ref/
 trashbin/
-plotting_outputs/
+# plotting_outputs/
 athena_output/
 athena_output_bak/
-reweighting_inputs/
+# reweighting_inputs/
 rivet_plots/
 rivet_plots_old/
 rivet_plots_export/
