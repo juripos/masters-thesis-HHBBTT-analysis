@@ -132,19 +132,19 @@ echo
 cp MY_HHBBTT_ANALYSIS.plot.13TeVvalidation MY_HHBBTT_ANALYSIS.plot
 sleep 2
 
-rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_reduced_600459_cHHH01d0_TTTF_14TeVvalidation.yoda.gz:"Title=SM 13 TeV":"LineColor=${COLORS[0]}" MyOutput_HHBBTT_MCGen_14TeV_reduced_000459_TTTF.yoda.gz:"Title=SM 14 TeV":"LineColor=${COLORS[1]}"
+rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_MCGen_14TeV_reduced_000459_TTTF14TeVvalidation.yoda.gz:"Title=SM (14 TeV)":"LineColor=${COLORS[0]}" MyOutput_HHBBTT_reduced_600459_cHHH01d0_TTTF_14TeVvalidation.yoda.gz:"Title=SM (13 TeV)":"LineColor=${COLORS[1]}"
 python correct_plot_files.py --TeV "13"
 ./save_rivet_plots.sh -d "14TeV/validation/SM" "Sample generation validation from SM samples at 13 and 14 TeV" "Validation: SM"
 
-rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_reduced_602744_cgghh0p5_TTTF.yoda.gz:"Title=\$c_{ggHH}=0.5\$ 13 TeV":"LineColor=${COLORS[0]}" MyOutput_HHBBTT_MCGen_14TeV_reduced_000044_TTTF.yoda.gz:"Title=\$c_{ggHH}=0.5\$ 14 TeV":"LineColor=${COLORS[1]}"
+rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_MCGen_14TeV_reduced_000044_TTTF14TeVvalidation.yoda.gz:"Title=\$c_{ggHH}=0.5\$ (14 TeV)":"LineColor=${COLORS[0]}" MyOutput_HHBBTT_reduced_602744_cgghh0p5_TTTF_14TeVvalidation.yoda.gz:"Title=\$c_{ggHH}=0.5\$ (13 TeV)":"LineColor=${COLORS[1]}"
 python correct_plot_files.py --TeV "13"
 ./save_rivet_plots.sh -d "14TeV/validation/000044" "Sample generation validation from SM samples at 13 and 14 TeV" "Validation: EFT ggHH 0.5"
 
-rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_reduced_602745_cgghh1p0_TTTF.yoda.gz:"Title=\$c_{ggHH}=1.0\$ 13 TeV":"LineColor=${COLORS[0]}" MyOutput_HHBBTT_MCGen_14TeV_reduced_000045_TTTF.yoda.gz:"Title=\$c_{ggHH}=1.0\$ 14 TeV":"LineColor=${COLORS[1]}"
+rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_MCGen_14TeV_reduced_000045_TTTF14TeVvalidation.yoda.gz:"Title=\$c_{ggHH}=1.0\$ (14 TeV)":"LineColor=${COLORS[0]}" MyOutput_HHBBTT_reduced_602745_cgghh1p0_TTTF_14TeVvalidation.yoda.gz:"Title=\$c_{ggHH}=1.0\$ (13 TeV)":"LineColor=${COLORS[1]}"
 python correct_plot_files.py --TeV "13"
 ./save_rivet_plots.sh -d "14TeV/validation/000045" "Sample generation validation from SM samples at 13 and 14 TeV" "Validation: EFT ggHH 1.0"
 
-rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_reduced_602748_ctthh1p0_TTTF.yoda.gz:"Title=\$c_{ttHH}=1.0\$ 13 TeV":"LineColor=${COLORS[0]}" MyOutput_HHBBTT_MCGen_14TeV_reduced_000045_TTTF.yoda.gz:"Title=\$c_{ttHH}=1.0\$ 14 TeV":"LineColor=${COLORS[1]}"
+rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_MCGen_14TeV_reduced_000048_TTTF14TeVvalidation.yoda.gz:"Title=\$c_{ttHH}=1.0\$ (14 TeV)":"LineColor=${COLORS[0]}" MyOutput_HHBBTT_reduced_602748_ctthh1p0_TTTF_14TeVvalidation.yoda.gz:"Title=\$c_{ttHH}=1.0\$ (13 TeV)":"LineColor=${COLORS[1]}"
 python correct_plot_files.py --TeV "13"
 ./save_rivet_plots.sh -d "14TeV/validation/000048" "Sample generation validation from SM samples at 13 and 14 TeV" "Validation: EFT ttHH 1.0"
 

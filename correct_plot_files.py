@@ -114,6 +114,26 @@ for histo_name in histo_names:
         # Ersetze alle alten Bausteine durch den neuen
         text = text.replace(block, new_block)
 
+    def remove_truebh_in_first_legend_line(text: str) -> str:
+        # *This function is the work of ChatGPT*
+        # Regex that matches an entire *line* only if it
+        # contains both 'legend' AND a TRUEBH tag
+        pattern = re.compile(
+            r'^(?=.*legend)(?=.*\[TRUEBH=(?:TRUE|FALSE)\]).*$',
+            re.MULTILINE
+        )
+
+        def replace_truebh(match):
+            line = match.group(0)
+            # remove only the TRUEBH part from this line
+            return re.sub(r'\s*\[TRUEBH=(TRUE|FALSE)\]', '', line)
+
+        # Replace only the first such line (count=1)
+        return pattern.sub(replace_truebh, text, count=1)
+    
+    text = remove_truebh_in_first_legend_line(text)
+
+
     # Correct the labels e.g. cgghhm0p5 -> r"$c_{ggHH}=-0.5$"
     label_pattern = r"\b(cgghh|ctthh)(m)?([0-9]+p[0-9]+)(\\_)?"
     text = re.sub(label_pattern, replace_coeff, text)
