@@ -228,7 +228,7 @@ namespace Rivet {
         book(_h["m_bb"],                 "m_bb",  39,  0., 250.);
       }
 
-      if (_reweightingVariablesInput.substr(0, 6) != "3D_EFT" || _validation14TeV) {
+      if ((! _reweightingVariablesInput.empty() && _reweightingVariablesInput.substr(0, 6) != "3D_EFT") || _validation14TeV) {
         // (This was the latest from my previous 1D-3D studies)
         book(_h["m_HH"],                 "m_HH",  {0., 240., 260., 290., 330., 360.0, 380.0, 400.0, 420., 440., 460., 480., 500., 530., 560., 600., 650., 710., 770., 850., 920., 970., 1060., 1150., 1250., 1350., 1450., 1575., 1700.});
         book(_h["pT_HH"],               "pT_HH",  {0.0, 3., 6., 9., 12., 15., 18., 21., 24., 27., 30.0, 35., 40.0, 50.0, 60.0, 70.0, 87.0, 110.0, 140.0, 170.0, 230.0, 300.0, 400.0, 500.0, 650.0});  // , 600.0,.. , 700.0, 800.0, 900.0, 1000.});
