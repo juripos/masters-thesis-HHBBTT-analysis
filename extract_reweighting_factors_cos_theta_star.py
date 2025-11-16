@@ -8,7 +8,7 @@ nan_counter = 0
 for key in list(ratio0_yvals.keys())[1:]:
 
     # Extract the sample identifier (number) to build the output file name
-    fileNr = key.removeprefix("MyOutput_HHBBTT_")[:6]
+    fileNr = key.removeprefix("MyOutput_HHBBTT_reduced_")[:6]
     with open("reweighting_inputs/" + fileNr + "_cos_theta_star.txt", "w") as o:
 
         # Iterate through the ratio-plot y values of all samples in the plot

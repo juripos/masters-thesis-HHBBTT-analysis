@@ -1,3 +1,0 @@
-rivet --pwd -a MY_HHBBTT_ANALYSIS:INVISIBLES=TRUE:MUONS=TRUE:TRUEBH=TRUE:REWEIGHTING=0:IDNR=600459 -o MyOutput_HHBBTT_rivet4.1.0_600459_cHHH01d0_TTT.yoda.gz /home/fr/fr_jp342/events.hepmc/EVNT_600459_cHHH01d0.hepmc
-rivet --pwd -a MY_HHBBTT_ANALYSIS:INVISIBLES=TRUE:MUONS=TRUE:TRUEBH=TRUE:REWEIGHTING=0:IDNR=602744 -o MyOutput_HHBBTT_rivet4.1.0_602744_cgghh0p5_TTT.yoda.gz /home/fr/fr_jp342/events.hepmc/EVNT_602744_cgghh0p5.hepmc
-rivet-mkhtml -o "rivet_plots" /home/fr/fr_jp342/my-hhbbtt-analysis-project/MyOutput_HHBBTT_rivet4.1.0_600459_cHHH01d0_TTT.yoda.gz:"Title=SM" /home/fr/fr_jp342/my-hhbbtt-analysis-project/MyOutput_HHBBTT_rivet4.1.0_602744_cgghh0p5_TTT.yoda.gz:"Title=cgghh0p5"
