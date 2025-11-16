@@ -54,10 +54,7 @@ TITLES=()
 # COLORS=("#3f90da" "#ffa90d" "#bc1e00" "#94a4a2" "#832db5" "#a96b59" "#e76300" "#b8ab6f" "#707480" "#92dadd")
 # put the SM blue in 3rd (last) position; it should be plotted last because
 # chi2 is calculated between the first two plotted histograms
-# Edit: changed also the order of 1st and 2nd, such that colors are in the same order 
-# as in the 14 TeV plots, but for the 1D reweighting the order was hardcoded for extracting
-# the reweighting histograms
-COLORS=(            "#bc1e00" "#ffa90d" "#3f90da")
+COLORS=(            "#ffa90d" "#bc1e00" "#3f90da")
 
 # copy the correct .plot file in place
 cp MY_HHBBTT_ANALYSIS.plot.13TeVrw MY_HHBBTT_ANALYSIS.plot
@@ -76,10 +73,10 @@ for (( i=0; i<${#input1}; i++ )); do
             FILES+=("MyOutput_HHBBTT_reduced_${!id}_TTTF.yoda.gz")
             TITLES+=("SM")
         else
-            FILES+=("MyOutput_HHBBTT_reduced_${identifier0}_TTTF_${!id%%_*}__$2.yoda.gz")
-            TITLES+=("SM reweighted")
             FILES+=("MyOutput_HHBBTT_reduced_${!id}_TTTF.yoda.gz")
             TITLES+=("${!nm}")
+            FILES+=("MyOutput_HHBBTT_reduced_${identifier0}_TTTF_${!id%%_*}__$2.yoda.gz")
+            TITLES+=("SM reweighted")
         fi
     else
         # before the 3D_EFT reweighting, a different binning was used. This is stored in te *__customRwBins yoda files
@@ -87,10 +84,10 @@ for (( i=0; i<${#input1}; i++ )); do
             FILES+=("MyOutput_HHBBTT_reduced_${!id}_TTTF__customRwBins.yoda.gz")
             TITLES+=("SM")
         else
-            FILES+=("MyOutput_HHBBTT_reduced_${identifier0}_TTTF_${!id%%_*}__$2.yoda.gz")
-            TITLES+=("SM reweighted")
             FILES+=("MyOutput_HHBBTT_reduced_${!id}_TTTF__customRwBins.yoda.gz")
             TITLES+=("${!nm}")
+            FILES+=("MyOutput_HHBBTT_reduced_${identifier0}_TTTF_${!id%%_*}__$2.yoda.gz")
+            TITLES+=("SM reweighted")
         fi
     fi
 done
