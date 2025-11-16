@@ -31,6 +31,10 @@ namespace Rivet {
 
     /// Book histograms and initialise projections before the run
     void init() {
+      if ( _validation14TeV ) {
+        std::cout << YELLOW "WARNING:" RESET " running in _validation14TeV = true mode" << std::endl;
+        std::cerr << YELLOW "WARNING:" RESET " running in _validation14TeV = true mode" << std::endl;
+      }
 
       // standard order of the options: INVISIBLES MUONS TRUEBH ANALYSISCUTS REWEIGHTING REWEIGHTINGVARS IDNR (e.g. MY_HHBBTT_ANALYSIS:INVISIBLES=TRUE:MUONS=TRUE:TRUEBH=TRUE:IDNR=xyz)
       /// @note [old] IDNR must be last, so that the _test option in local_jO.py works, which appends a '_test' flag to IDNR
@@ -224,12 +228,17 @@ namespace Rivet {
         book(_h["m_bb"],                 "m_bb",  39,  0., 250.);
       }
 
-      // (This was the latest from my own studies)
-      // book(_h["m_HH"],                 "m_HH",  {0., 240., 260., 290., 330., 360.0, 380.0, 400.0, 420., 440., 460., 480., 500., 530., 560., 600., 650., 710., 770., 850., 920., 970., 1060., 1150., 1250., 1350., 1450., 1575., 1700.});
-      book(_h["m_HH"],                 "m_HH",  {250., 270., 290., 310., 330., 350., 370., 390., 410., 430., 450., 490., 530., 570., 610., 650., 700., 750., 800., 850., 900., 1000., 1200., 1400.});
-      // (This was the latest from my own studies) 
-      // book(_h["pT_HH"],               "pT_HH",  {0.0, 3., 6., 9., 12., 15., 18., 21., 24., 27., 30.0, 35., 40.0, 50.0, 60.0, 70.0, 87.0, 110.0, 140.0, 170.0, 230.0, 300.0, 400.0, 500.0, 650.0});  // , 600.0,.. , 700.0, 800.0, 900.0, 1000.});
-      book(_h["pT_HH"],               "pT_HH",  {0., 20., 40., 70., 100., 140., 200., 290., 2500.});
+      if (_reweightingVariablesInput.substr(0, 6) != "3D_EFT" || _validation14TeV) {
+        // (This was the latest from my previous 1D-3D studies)
+        book(_h["m_HH"],                 "m_HH",  {0., 240., 260., 290., 330., 360.0, 380.0, 400.0, 420., 440., 460., 480., 500., 530., 560., 600., 650., 710., 770., 850., 920., 970., 1060., 1150., 1250., 1350., 1450., 1575., 1700.});
+        book(_h["pT_HH"],               "pT_HH",  {0.0, 3., 6., 9., 12., 15., 18., 21., 24., 27., 30.0, 35., 40.0, 50.0, 60.0, 70.0, 87.0, 110.0, 140.0, 170.0, 230.0, 300.0, 400.0, 500.0, 650.0});  // , 600.0,.. , 700.0, 800.0, 900.0, 1000.});
+
+        // print a warning about this behavior
+        std::cerr << YELLOW "Warning:" RESET " old Binning is used" << std::endl;
+      } else {
+        book(_h["m_HH"],                 "m_HH",  {250., 270., 290., 310., 330., 350., 370., 390., 410., 430., 450., 490., 530., 570., 610., 650., 700., 750., 800., 850., 900., 1000., 1200., 1400.});
+        book(_h["pT_HH"],               "pT_HH",  {0., 20., 40., 70., 100., 140., 200., 290., 2500.});
+      }
       const doubles bins_3DmHH = {250., 270., 290., 310., 330., 350., 370., 390., 410., 430., 450., 490., 530., 570., 610., 650., 700., 750., 800., 850., 900., 1000., 1200., 1400., 8000.};
       const doubles bins_3DpT = {0., 20., 40., 70., 100., 140., 200., 290., 420., 4000.};  // added the new binedge at 420.,
       const doubles bins_3Dcos = {0., 0.25, 0.5, 0.75, 1.0};
@@ -253,7 +262,7 @@ namespace Rivet {
                                                                     , bins_3DnJet);
 
 
-      if (_R2) {
+      if (_R2 || _validation14TeV) {
         std::cout <<     "m_HH_normal bins: " << makeBinsExp(100., 1400., 25, 0.1) << " exponent: 0.1" << std::endl;
         book(_h["m_HH_normal"],   "m_HH_normal", makeBinsExp(100., 1400., 25, 0.1));
 
@@ -741,8 +750,11 @@ namespace Rivet {
 
     /// Normalise histograms etc., after the run
     void finalize() {
+      if ( _validation14TeV ) _nominalWeight = false;
+      
       // scale(_h, crossSection()/sumOfWeights());
-      scale(_h, _luminosity*crossSection()/sumOfWeights());
+      if ( _validation14TeV ) normalize(_h, 1.);
+      else scale(_h, _luminosity*crossSection()/sumOfWeights());
       scale(_r, _luminosity*crossSection()/sumOfWeights());
       normalize(_c, 1);
       normalize(_w, dbl(*_eventCount)/sumOfWeights()*(_eventCount->numEntries()));
@@ -1110,10 +1122,14 @@ namespace Rivet {
       // Set the reweighting factor based on the _variableValue
       double _reweightingConst = 1.;
       doubles _histogramEdges = _h[_variableName].binning().axis<0>().edges();
+      // since underflow bins are not plotted anymore (because they are empty), so no rw-factor can be extracted
+      _histogramEdges = doubles(_histogramEdges.begin()+1, _histogramEdges.end());
 
       // Check if the dimensions are correct, and if not throw an error
       if (_histogramEdges.size()-1 != _inputValues.size()) {
         std::cerr << YELLOW "Error:" RESET " the dimension of the x axis and the number of reweighting values did not match!" << std::endl;
+        std::cerr << "_histogramEdges = " << _histogramEdges << " size: " << _histogramEdges.size() << std::endl;
+        std::cerr << "_inputValues = " << _inputValues << " size: " << _inputValues.size() << std::endl;
         std::exit(EXIT_FAILURE); 
       }
       auto _it_edges = _histogramEdges.begin();
@@ -1486,6 +1502,8 @@ namespace Rivet {
     double _luminosity;
     bool _wasAnalyzed = false;
     bool _nominalWeight = true;
+
+    bool _validation14TeV = false;
 
     // Analysis Option INVISIBLES: whether to include invisible final state particles (neutrinos) or not
     bool _includeInvisibles = false;

@@ -33,7 +33,7 @@ output_name += "T" if  (analysis_name.find("MUONS=TRUE") != -1) else "F"  # .fin
 output_name += "T" if  (analysis_name.find("TRUEBH=TRUE") != -1) else "F"  # .find() returns -1 if the pattern was not found
 output_name += "T" if  (analysis_name.find("ANALYSISCUTS=TRUE") != -1) else "F"  # .find() returns -1 if the pattern was not found
 if (analysis_name.find("REWEIGHTING=") and (reweightingNr != "0")) :
-    output_name += "_" + reweightingNr
+    output_name += "_" + reweightingNr + "__" + reweightingVars
 if _test:
     output_name += "_test.yoda.gz"
 else:

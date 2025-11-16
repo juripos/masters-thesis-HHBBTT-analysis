@@ -18,6 +18,7 @@
 # $1:  Reference numbers that should be plotted 
 #      Usually just one: e.g. 5 to plot the 602748 histograms together with the respective reweighted SM histograms
 #                        or 50 to plot 602748 & rweighted + the SM
+# $2:  Reweighting variables (e.g. pT_HH__m_HH or 3D_EFT)
 #############################################
 
 # Save the default plot file
@@ -51,23 +52,46 @@ TITLES=()
 # (see https://atlas-mpl.readthedocs.io/en/latest/colors.html)
 # default:
 # COLORS=("#3f90da" "#ffa90d" "#bc1e00" "#94a4a2" "#832db5" "#a96b59" "#e76300" "#b8ab6f" "#707480" "#92dadd")
-COLORS=(            "#ffa90d" "#bc1e00" "#3f90da")  # put the SM blue in 3rd (and last) position
+# put the SM blue in 3rd (last) position; it should be plotted last because
+# chi2 is calculated between the first two plotted histograms
+# Edit: changed also the order of 1st and 2nd, such that colors are in the same order 
+# as in the 14 TeV plots, but for the 1D reweighting the order was hardcoded for extracting
+# the reweighting histograms
+COLORS=(            "#bc1e00" "#ffa90d" "#3f90da")
 
 # copy the correct .plot file in place
 cp MY_HHBBTT_ANALYSIS.plot.13TeVrw MY_HHBBTT_ANALYSIS.plot
+
+if [ "$#" -ne 2 ]; then
+    echo "Error: Exactly two argument required!"
+    exit 1
+fi
 
 for (( i=0; i<${#input1}; i++ )); do
     char="${input1:$i:1}"
     id="identifier"$char
     nm="name"$char
-    if [ "$char" = "0" ]; then
-        FILES+=("MyOutput_HHBBTT_reduced_${!id}_TTTF.yoda.gz")
-        TITLES+=("SM")
+    if [[ $2 == "3D_EFT" ]]; then
+        if [ "$char" = "0" ]; then
+            FILES+=("MyOutput_HHBBTT_reduced_${!id}_TTTF.yoda.gz")
+            TITLES+=("SM")
+        else
+            FILES+=("MyOutput_HHBBTT_reduced_${identifier0}_TTTF_${!id%%_*}__$2.yoda.gz")
+            TITLES+=("SM reweighted")
+            FILES+=("MyOutput_HHBBTT_reduced_${!id}_TTTF.yoda.gz")
+            TITLES+=("${!nm}")
+        fi
     else
-        FILES+=("MyOutput_HHBBTT_reduced_${!id}_TTTF.yoda.gz")
-        TITLES+=("${!nm}")
-        FILES+=("MyOutput_HHBBTT_reduced_${identifier0}_TTTF_${!id%%_*}.yoda.gz")
-        TITLES+=("SM reweighted")
+        # before the 3D_EFT reweighting, a different binning was used. This is stored in te *__customRwBins yoda files
+        if [ "$char" = "0" ]; then
+            FILES+=("MyOutput_HHBBTT_reduced_${!id}_TTTF__customRwBins.yoda.gz")
+            TITLES+=("SM")
+        else
+            FILES+=("MyOutput_HHBBTT_reduced_${identifier0}_TTTF_${!id%%_*}__$2.yoda.gz")
+            TITLES+=("SM reweighted")
+            FILES+=("MyOutput_HHBBTT_reduced_${!id}_TTTF__customRwBins.yoda.gz")
+            TITLES+=("${!nm}")
+        fi
     fi
 done
 echo "${FILES[@]}"
@@ -93,5 +117,5 @@ fi
 # mv MY_HHBBTT_ANALYSIS.plot.bak MY_HHBBTT_ANALYSIS.plot
 
 echo "Correcting plots:"
-python correct_plot_files.py --smratio "remove" --TeV13 "TeV13"
+python correct_plot_files.py --smratio "remove" --TeV "13"
 echo Done.

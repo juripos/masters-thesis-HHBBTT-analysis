@@ -56,7 +56,7 @@ else
         sed -i "23ireweightingVars = '$2'  # pT_HH__m_HH or n_Jet" $current_jO_file
 
         JOBS+=($current_jO_file)
-        OUTPUTS+=("athena_output/terminal_out_600459_${!id%%_*}.log")
+        OUTPUTS+=("athena_output/terminal_out_600459_${!id%%_*}__$2.log")
     done
     echo "${JOBS[@]}"
     echo "${OUTPUTS[@]}"
@@ -72,17 +72,17 @@ else
         done
     fi
 
-    read -p "Wait until jobs finished and reduce the .yoda output (the newest ${#JOBS[@]} by then will be affected)? (y/n): " -n 1 -r
-    echo ""
-    if [[ $REPLY =~ ^[Yy]$ ]]; then
+    # read -p "Wait until jobs finished and reduce the .yoda output (the newest ${#JOBS[@]} by then will be affected)? (y/n): " -n 1 -r
+    # echo ""
+    # if [[ $REPLY =~ ^[Yy]$ ]]; then
         echo Waiting for the processes to finish, then reducing the output files
         wait
 
         for i in $(ls -1t MyOutput_HHBBTT_60* | head -n "${#JOBS[@]}"); do
             yoda2yoda --unmatch "(.*/_.*|.*\[.*\].*|.*/n_Jet.*|.*/m_.*|.*/eta_HH|.*/dR.*|.*/cos.*|.*/HT_Jets|.*/MET.*)" $i ${i%%_60*}_reduced_${i#MyOutput_HHBBTT_}
         done
-    else
-        echo Exiting the run skript.
-    fi
+    # else
+    #     echo Exiting the run skript.
+    # fi
 fi
 
