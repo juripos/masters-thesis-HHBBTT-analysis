@@ -229,6 +229,8 @@ XLabel=$p_{\text{T},HH}$ [GeV]
 YLabel=$\text{d}\sigma/\text{d}p_{\text{T},HH}$ [events/GeV]
 LegendXPos=0.22
 LegendYPos=0.97
+UnderflowWidthFrac=0.0
+OverflowWidthFrac=0.06
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_pT_HH_normal
@@ -370,8 +372,10 @@ XMajorTicksAngle=45
 LogY=0
 ZMin=-1
 ZMax=1
-BottomMargin=2
-LeftMargin=1.5
+ZLabel=Pearson correlation coefficient
+BottomMargin=2.2
+LeftMargin=1.55
+RightMargin=0.985
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/weights1D

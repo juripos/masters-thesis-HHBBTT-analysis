@@ -57,7 +57,9 @@ for (( i=0; i<${#input1}; i++ )); do
     char="${input1:$i:1}"
     id="identifier"$char
     nm="name"$char
-    FILES+=("MyOutput_HHBBTT_${!id}_reduced_TTTF.yoda.gz")
+    # just un-/comment the following when needed:
+    # FILES+=("MyOutput_HHBBTT_reduced_${!id}_TTTF__customRwBins.yoda.gz")
+    FILES+=("MyOutput_HHBBTT_reduced_${!id}_TTTF.yoda.gz")
     if [ "$char" = "0" ]; then
         TITLES+=("SM")
     else
@@ -87,5 +89,5 @@ fi
 # mv MY_HHBBTT_ANALYSIS.plot.bak MY_HHBBTT_ANALYSIS.plot
 
 echo "Correcting plots:"
-python correct_plot_files.py --TeV13 "TeV13"
+python correct_plot_files.py --TeV "13"
 echo Done.
