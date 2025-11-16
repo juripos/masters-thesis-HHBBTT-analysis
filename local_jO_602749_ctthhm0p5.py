@@ -20,7 +20,9 @@ import os
 rivet.AnalysisPath = os.environ['PWD']
 
 analysis_cuts = "FALSE"
-analysis_name = 'MY_HHBBTT_ANALYSIS:INVISIBLES=TRUE:MUONS=TRUE:TRUEBH=TRUE:ANALYSISCUTS='+analysis_cuts+':IDNR=602749'
+reweightingVars = ""
+rvvinput = ':REWEIGHTINGVARS='+reweightingVars if reweightingVars else ''
+analysis_name = 'MY_HHBBTT_ANALYSIS:INVISIBLES=TRUE:MUONS=TRUE:TRUEBH=TRUE:ANALYSISCUTS='+analysis_cuts+rvvinput+':IDNR=602749'
 if _test:
     analysis_name += '_test'
 rivet.Analyses += [ analysis_name ]
@@ -32,6 +34,8 @@ output_name += "T" if  (analysis_name.find("TRUEBH=TRUE") != -1) else "F"  # .fi
 output_name += "T" if  (analysis_name.find("ANALYSISCUTS=TRUE") != -1) else "F"  # .find() returns -1 if the pattern was not found
 if _test:
     output_name += "_test.yoda.gz"
+elif reweightingVars:
+    output_name += "__customRwBins.yoda.gz"
 else:
     output_name += ".yoda.gz"
 # subprocess.run(["cp", output_name, output_name+".last"])
