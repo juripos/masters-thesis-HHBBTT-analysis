@@ -210,7 +210,7 @@ for f in "${InputFiles[@]}"; do
         IDNR=${id%%_*}
         #------------------------------------------------------------------------------------------------------------------#
 
-        OutputFile="${DIR}/${id%%_*}/MyOutput_HHBBTT_MCGen_14TeV_${id%%_*}_$(( ( $FileNr - 1 ) * $NEPerJob ))_${INVISIBLES:0:1}${MUONS:0:1}${TRUEBH:0:1}${ANALYSISCUTS:0:1}.yoda.gz"
+        OutputFile="${DIR}/${id%%_*}/MyOutput_HHBBTT_MCGen_14TeV_${id%%_*}_$(( ( $FileNr - 1 ) * $NEPerJob ))_${INVISIBLES:0:1}${MUONS:0:1}${TRUEBH:0:1}${ANALYSISCUTS:0:1}14TeVvalidation.yoda.gz"
 
         if [[ "${REWEIGHTING}" != "0" ]]; then
 

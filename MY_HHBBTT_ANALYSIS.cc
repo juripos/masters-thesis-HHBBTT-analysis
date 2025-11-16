@@ -1503,7 +1503,7 @@ namespace Rivet {
     bool _wasAnalyzed = false;
     bool _nominalWeight = true;
 
-    bool _validation14TeV = false;
+    bool _validation14TeV = true;
 
     // Analysis Option INVISIBLES: whether to include invisible final state particles (neutrinos) or not
     bool _includeInvisibles = false;

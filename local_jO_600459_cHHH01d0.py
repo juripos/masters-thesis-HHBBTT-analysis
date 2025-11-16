@@ -38,7 +38,7 @@ if _test:
 elif reweightingVars:
     output_name += "__customRwBins.yoda.gz"
 else:
-    output_name += ".yoda.gz"
+    output_name += "_14TeVvalidation.yoda.gz"
 # subprocess.run(["cp", output_name, output_name+".last"])
 rivet.HistoFile = output_name
 # rivet.CrossSection = 1.0  # ?

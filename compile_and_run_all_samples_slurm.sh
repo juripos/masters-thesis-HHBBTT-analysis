@@ -105,8 +105,8 @@ sbatch submit_rivet_hepmc_to_slurm.sh -n "$n" -a "$a" 3
 sbatch submit_rivet_hepmc_to_slurm.sh -n "$n" -a "$a" 4
 sbatch submit_rivet_hepmc_to_slurm.sh -n "$n" -a "$a" 5
 sbatch submit_rivet_hepmc_to_slurm.sh -n "$n" -a "$a" 6
-sbatch submit_rivet_hepmc_to_slurm.sh -n "$n" -a "$a" 7
-sbatch submit_rivet_hepmc_to_slurm.sh -n "$n" -a "$a" 8
+# sbatch submit_rivet_hepmc_to_slurm.sh -n "$n" -a "$a" 7
+# sbatch submit_rivet_hepmc_to_slurm.sh -n "$n" -a "$a" 8
 
 squeue
 echo "Waiting for the jobs to finish, and then combine the SM outputs"
@@ -142,6 +142,7 @@ wait_for_done $jid1 $jid2 $jid3
 RUNDIR="/work/classic/fr_jp342-event_generation/rivet_run/000459"
 OUTBASE="/home/fr/fr_jp342/my-hhbbtt-analysis-project"
 AnaOptions=${a:-TTTF}
+AnaOptions="${AnaOptions}14TeVvalidation"
 
 # Collect only the correct non-reweighting SM outputs
 outputs=(${RUNDIR}/MyOutput_HHBBTT_MCGen_14TeV_000459_*_${AnaOptions}.yoda.gz)
