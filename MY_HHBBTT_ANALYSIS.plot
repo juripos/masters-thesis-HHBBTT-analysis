@@ -6,7 +6,7 @@
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/Taus
 XMajorTicksAngle=45
 LogY=1
-YMin=1000
+YMin=10000
 YLabel=Events
 # YMax=27500
 LegendAlign=l
@@ -21,7 +21,7 @@ END PLOT
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/Bjets
 XMajorTicksAngle=45
 LogY=1
-YMin=1000
+YMin=10000
 YLabel=Events
 # YMax=27500
 LegendAlign=l
@@ -60,12 +60,13 @@ OverflowWidthFrac=0.04
 UnderflowWidthFrac=0.04
 OverflowLabelColor=none
 UnderflowLabelColor=none
-# GofLegend=1
-# GofType=naiveChi2
+GofLegend=1
+GofType=naiveChi2
 # the magic values Min=1.0 & Max=1.1 lets mpl autoscale the ratioPlot yaxis, if logarithimc
 RatioPlotYMin=1
 RatioPlotYMax=1.1
-RatioPlotLogY=1
+RatioPlotLogY=0
+# RatioPanelDrawOnly=histo1 histo2
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_pT_.*
@@ -80,6 +81,8 @@ BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_m_tautau
 XLabel=$m_{\tau\tau}$ [GeV]
 LogY=0
 YLabel=$\text{d}\sigma/\text{d}m_{\tau\tau}$ [events/GeV]
+RatioPlotYMax=1.1
+RatioPlotYMin=0.9
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_m_bb
@@ -87,6 +90,8 @@ BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_m_bb
 XLabel=$m_{bb}$ [GeV]
 YLabel=$\text{d}\sigma/\text{d}m_{bb}$ [events/GeV]
 LogY=0
+RatioPlotYMax=1.1
+RatioPlotYMin=0.9
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_m_HH
@@ -95,7 +100,7 @@ XLabel=$m_{HH}$ [GeV]
 LogY=0
 YLabel=$\text{d}\sigma/\text{d}m_{HH}$ [events/GeV]
 LegendXPos=0.54
-LegendYPos=0.78
+LegendYPos=0.70
 UnderflowWidthFrac=0.0
 OverflowWidthFrac=0.06
 # RatioPlot=1
@@ -109,7 +114,7 @@ XLabel=$m_{HH}$ [GeV]
 LogY=0
 YLabel=$\text{d}\sigma/\text{d}m_{HH}$ [events/GeV]
 LegendXPos=0.54
-LegendYPos=0.78
+LegendYPos=0.70
 UnderflowWidthFrac=0.0
 OverflowWidthFrac=0.06
 # RatioPlot=1
@@ -127,8 +132,6 @@ BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_n_Jet.*
 XLabel=$N_\text{jet}$
 #Number of jets
 YLabel=$\text{d}\sigma/\text{d}N_\text{jet}$ [events]
-LegendXPos=0.54
-LegendYPos=0.78
 UnderflowWidthFrac=0.0
 OverflowWidthFrac=0.06
 END PLOT
@@ -139,7 +142,7 @@ XLabel=$N_\text{jet}$
 #Number of jets
 YLabel=$\text{d}\sigma/\text{d}N_\text{jet}$ [events]
 LegendXPos=0.54
-LegendYPos=0.78
+LegendYPos=0.70
 UnderflowWidthFrac=0.0
 OverflowWidthFrac=0.06
 END PLOT
@@ -149,7 +152,7 @@ BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_dR_tautau
 XLabel=$\Delta R_{\tau\tau}$
 YLabel=$\text{d}\sigma/\text{d}\Delta R_{\tau\tau}$ [events]
 LegendXPos=0.54
-LegendYPos=0.78
+LegendYPos=0.70
 UnderflowWidthFrac=0.0
 OverflowWidthFrac=0.06
 END PLOT
@@ -158,8 +161,6 @@ BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_dR_bb
 # Title=Angular distance $\Delta R_{bb}$
 XLabel=$\Delta R_{bb}$
 YLabel=$\text{d}\sigma/\text{d}\Delta R_{bb}$ [events]
-LegendXPos=0.54
-LegendYPos=0.78
 UnderflowWidthFrac=0.0
 OverflowWidthFrac=0.06
 END PLOT
@@ -224,8 +225,9 @@ BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_pT_HH.*
 # Title=Transverse momentum of the Di-Higgs system
 XLabel=$p_{\text{T},HH}$ [GeV]
 YLabel=$\text{d}\sigma/\text{d}p_{\text{T},HH}$ [events/GeV]
-LegendXPos=0.22
-LegendYPos=0.97
+LegendAnchor=lower left
+LegendXPos=0.0
+LegendYPos=0.01
 UnderflowWidthFrac=0.0
 OverflowWidthFrac=0.06
 END PLOT
@@ -286,6 +288,9 @@ BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_cos_theta_star
 # # Title=Orientation of the Di-Higgs decay
 XLabel=$|cos(\theta^*)|$
 YLabel=$\text{d}\sigma/\text{d}|\cos(\theta^*)|$ [events]
+LeftMargin=1.2
+# YMax=1200000
+YMin=0
 IncludeOverflows=0
 END PLOT
 
@@ -382,7 +387,7 @@ XCustomMajorTicks=-40000	alibi1	0	label2	40000	label3
 BottomMargin=1.7
 XLabelSep=-0.44
 LegendXPos=0.54
-LegendYPos=0.78
+LegendYPos=0.70
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/weights_280_30_0p125
@@ -605,14 +610,14 @@ END PLOT
 
 BEGIN TEXT /MY_HHBBTT_ANALYSIS/* logo
 PlotText=Simulation
-XPos=0.63
+XPos=0.6
 YPos=0.85
 FontSize=17
 END TEXT
 
 BEGIN TEXT /MY_HHBBTT_ANALYSIS/* logo1
 PlotText=$\sqrt{s}$ = 13 TeV, 140 fb$^{-1}$
-XPos=0.63
+XPos=0.6
 YPos=0.77
 FontSize=11
 END TEXT

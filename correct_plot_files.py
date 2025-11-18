@@ -181,7 +181,10 @@ for histo_name in histo_names:
             for block in blocks_chi2:
                 text = text.replace(block, "")  # remove the old and broken chi2 labels
             text = text.replace(block_annotation, new_block_annotation)  # add the new chi2 annotation to the ATLAS logo text
-            text = text.replace('ax.text(0.63, 0.77', 'ax.text(0.63, 0.6876')  # adjust the ATLAS logo location to the new amount of text
+            # adjust the ATLAS logo location to the new amount of text
+            # text = text.replace('ax.text(0.63, 0.77', 'ax.text(0.63, 0.6876')
+            pattern = r"ax\.text\((0\.[0-9]+), (0\.[0-9]+), ('\$\\sqrt\{s\}\$ =)"
+            text = re.sub(pattern, lambda m: f"ax.text({m.group(1)}, {float(m.group(2))-0.0824}, {m.group(3)}", text)
         else:
             print("\nWarning: can only display the new chi2 value if the annotation text is present")
             # text = text.replace(blocks_chi2[0], ", $\\chi^2/\\mathrm{ndf} = " + "{:.2f}$".format(chi2_red))
@@ -271,17 +274,21 @@ for histo_name in histo_names:
 
     # Some extra additional corrections:
     # 1. extend the y-axis of e_cos_theta_star by 50%
-    if histo_name in ["e_cos_theta_star", "e_eta_HH", "e_n_Jet"] or (args.TeV == "13" and histo_name in ["e_dR_tautau", "e_dR_bb", "e_eta_Htautau", "e_eta_Hbb", "e_HT_Jets"]):
+    if histo_name in ["e_cos_theta_star", "e_eta_HH", "e_n_Jet"] or (args.TeV == "13" and histo_name in ["e_dR_tautau", "e_dR_bb", "e_eta_Htautau", "e_eta_Hbb", "e_HT_Jets",
+                                                                                                          "e_pT_HH", "e_pT_HH_3", "e_pT_HH_3nJet"]):
         # pattern = r"yLims = \(([0-9]+\.[0-9]+), ([0-9]+\.[0-9]+)\)"
+        # the (?: ... ) operates like group search, but is not counted as onw (cannot be accessed by match.group(n))
         pattern = r"yLims = \(([0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?), ([0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?)\)"
 
+        # the y-axis is extended by yMax + yLength * factor. Extended by 50 % by default
         factor = 0.5
         if histo_name == "e_n_Jet": factor = 0.3
         elif histo_name == "e_dR_tautau"   and args.TeV == "13": factor = 0.15
         elif histo_name == "e_dR_bb"       and args.TeV == "13": factor = 0.4
         elif histo_name == "e_eta_Htautau" and args.TeV == "13": factor = 0.2
         elif histo_name == "e_eta_Hbb"     and args.TeV == "13": factor = 0.2
-        elif histo_name == "e_HT_Jets"     and args.TeV == "13": factor = 5
+        elif histo_name == "e_HT_Jets"     and args.TeV == "13": factor = 5    # logarithmic plot
+        elif histo_name in ["e_pT_HH", "e_pT_HH_3", "e_pT_HH_3nJet"]     and args.TeV == "13": factor = 3  # logarithmic plot
 
         def replace_func(match):
             ymin = float(match.group(1))

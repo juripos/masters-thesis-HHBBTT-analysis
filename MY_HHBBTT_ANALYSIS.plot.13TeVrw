@@ -225,8 +225,9 @@ BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_pT_HH.*
 # Title=Transverse momentum of the Di-Higgs system
 XLabel=$p_{\text{T},HH}$ [GeV]
 YLabel=$\text{d}\sigma/\text{d}p_{\text{T},HH}$ [events/GeV]
-LegendXPos=0.22
-LegendYPos=0.97
+LegendAnchor=lower left
+LegendXPos=0.0
+LegendYPos=0.01
 UnderflowWidthFrac=0.0
 OverflowWidthFrac=0.06
 END PLOT
@@ -609,14 +610,14 @@ END PLOT
 
 BEGIN TEXT /MY_HHBBTT_ANALYSIS/* logo
 PlotText=Simulation
-XPos=0.63
+XPos=0.6
 YPos=0.85
 FontSize=17
 END TEXT
 
 BEGIN TEXT /MY_HHBBTT_ANALYSIS/* logo1
 PlotText=$\sqrt{s}$ = 13 TeV, 140 fb$^{-1}$
-XPos=0.63
+XPos=0.6
 YPos=0.77
 FontSize=11
 END TEXT

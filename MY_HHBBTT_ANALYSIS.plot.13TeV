@@ -605,14 +605,14 @@ END PLOT
 
 BEGIN TEXT /MY_HHBBTT_ANALYSIS/* logo
 PlotText=Simulation
-XPos=0.63
+XPos=0.60
 YPos=0.85
 FontSize=17
 END TEXT
 
 BEGIN TEXT /MY_HHBBTT_ANALYSIS/* logo1
 PlotText=$\sqrt{s}$ = 13 TeV, 140 fb$^{-1}$
-XPos=0.63
+XPos=0.60
 YPos=0.77
 FontSize=11
 END TEXT
