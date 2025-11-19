@@ -1,4 +1,4 @@
-theApp.EvtMax = -1
+theApp.EvtMax = 1
 _test = False
 
 import AthenaPoolCnvSvc.ReadAthenaPool
@@ -6,7 +6,8 @@ import subprocess
 # LxPlus: '/home/fr/fr_jp342'
 # NEMO2: '/eos/user/j/jpospiec'
 svcMgr.EventSelector.InputCollections = ['/home/fr/fr_jp342/events/mc15_13TeV.602747.PhPy8EG_PDF4LHC15_HHbbttHadHad_HEFT_ctthh0p5.evgen.EVNT.e8276/EVNT.35433726._000001.pool.root.1',
-                                         '/home/fr/fr_jp342/events/mc15_13TeV.602747.PhPy8EG_PDF4LHC15_HHbbttHadHad_HEFT_ctthh0p5.evgen.EVNT.e8276/EVNT.35433726._000002.pool.root.1']
+                                        #  '/home/fr/fr_jp342/events/mc15_13TeV.602747.PhPy8EG_PDF4LHC15_HHbbttHadHad_HEFT_ctthh0p5.evgen.EVNT.e8276/EVNT.35433726._000002.pool.root.1'
+                                         ]
 
 from AthenaCommon.AlgSequence import AlgSequence
 job = AlgSequence()
@@ -27,17 +28,19 @@ if _test:
     analysis_name += '_test'
 rivet.Analyses += [ analysis_name ]
 rivet.RunName = ''
-output_name = 'MyOutput_HHBBTT_602747_ctthh0p5_'
-output_name += "T" if  (analysis_name.find("INVISIBLES=TRUE") != -1) else "F"  # .find() returns -1 if the pattern was not found
-output_name += "T" if  (analysis_name.find("MUONS=TRUE") != -1) else "F"  # .find() returns -1 if the pattern was not found
-output_name += "T" if  (analysis_name.find("TRUEBH=TRUE") != -1) else "F"  # .find() returns -1 if the pattern was not found
-output_name += "T" if  (analysis_name.find("ANALYSISCUTS=TRUE") != -1) else "F"  # .find() returns -1 if the pattern was not found
-if _test:
-    output_name += "_test.yoda.gz"
-elif reweightingVars:
-    output_name += "__customRwBins.yoda.gz"
-else:
-    output_name += ".yoda.gz"
+# output_name = 'MyOutput_HHBBTT_602747_ctthh0p5_'
+# output_name += "T" if  (analysis_name.find("INVISIBLES=TRUE") != -1) else "F"  # .find() returns -1 if the pattern was not found
+# output_name += "T" if  (analysis_name.find("MUONS=TRUE") != -1) else "F"  # .find() returns -1 if the pattern was not found
+# output_name += "T" if  (analysis_name.find("TRUEBH=TRUE") != -1) else "F"  # .find() returns -1 if the pattern was not found
+# output_name += "T" if  (analysis_name.find("ANALYSISCUTS=TRUE") != -1) else "F"  # .find() returns -1 if the pattern was not found
+# if _test:
+#     output_name += "_test.yoda.gz"
+# elif reweightingVars:
+#     output_name += "__customRwBins.yoda.gz"
+# else:
+#     output_name += ".yoda.gz"
+
+output_name = 'small_run_602747.yoda.gz'
 # subprocess.run(["cp", output_name, output_name+".last"])
 rivet.HistoFile = output_name
 # rivet.CrossSection = 1.0  # ?

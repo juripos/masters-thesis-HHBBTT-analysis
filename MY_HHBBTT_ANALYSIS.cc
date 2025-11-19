@@ -752,6 +752,9 @@ namespace Rivet {
     void finalize() {
       if ( _validation14TeV ) _nominalWeight = false;
       
+      if (_nominalWeight) std::cout << "cross-section: " << crossSection() << " sample: " << _dataIdNr << std::endl;
+      if (_nominalWeight) std::cerr << "cross-section: " << crossSection() << " sample: " << _dataIdNr << std::endl;
+      
       // scale(_h, crossSection()/sumOfWeights());
       if ( _validation14TeV ) normalize(_h, 1.);
       else scale(_h, _luminosity*crossSection()/sumOfWeights());
@@ -759,7 +762,7 @@ namespace Rivet {
       normalize(_c, 1);
       normalize(_w, dbl(*_eventCount)/sumOfWeights()*(_eventCount->numEntries()));
       // normalize(_w3, dbl(*_eventCount)/sumOfWeights()*(_eventCount->numEntries()));
-      std::cout << YELLOW "Event count: " RESET << dbl(*_eventCount)/sumOfWeights()*(_eventCount->numEntries()) << std::endl;
+      if (_nominalWeight) std::cout << YELLOW "Event count: " RESET << dbl(*_eventCount)/sumOfWeights()*(_eventCount->numEntries()) << std::endl;
 
       if (_nominalWeight) {  // true
         doubles _xedges = _r["_3D__m_HH__pT_HH__cos_theta_star"]->xEdges();
