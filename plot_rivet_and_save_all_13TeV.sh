@@ -7,20 +7,20 @@ echo
 
 ### complete plotting: (13 TeV) ################
 
-./plot_rivet.sh 0
-./save_rivet_plots.sh -d "13TeV/TTTF/singleSamples/SM" "Plotting a single sample [SM]" "Overview: SM [TTTF]"
-./plot_rivet.sh 1
-./save_rivet_plots.sh -d "13TeV/TTTF/singleSamples/602744" "Plotting a single sample [cgghh0p5]" "Overview: cgghh0p5 [TTTF]"
-./plot_rivet.sh 2
-./save_rivet_plots.sh -d "13TeV/TTTF/singleSamples/602745" "Plotting a single sample [cgghh1p0]" "Overview: cgghh1p0 [TTTF]"
-./plot_rivet.sh 3
-./save_rivet_plots.sh -d "13TeV/TTTF/singleSamples/602746" "Plotting a single sample [cgghhm0p5]" "Overview: cgghhm0p5 [TTTF]"
-./plot_rivet.sh 4
-./save_rivet_plots.sh -d "13TeV/TTTF/singleSamples/602747" "Plotting a single sample [ctthh0p5]" "Overview: ctthh0p5 [TTTF]"
-./plot_rivet.sh 5
-./save_rivet_plots.sh -d "13TeV/TTTF/singleSamples/602748" "Plotting a single sample [ctthh1p0]" "Overview: ctthh1p0 [TTTF]"
-./plot_rivet.sh 6
-./save_rivet_plots.sh -d "13TeV/TTTF/singleSamples/602749" "Plotting a single sample [ctthhm0p5]" "Overview: ctthhm0p5 [TTTF]"
+# ./plot_rivet.sh 0
+# ./save_rivet_plots.sh -d "13TeV/TTTF/singleSamples/SM" "Plotting a single sample [SM]" "Overview: SM [TTTF]"
+# ./plot_rivet.sh 1
+# ./save_rivet_plots.sh -d "13TeV/TTTF/singleSamples/602744" "Plotting a single sample [cgghh0p5]" "Overview: cgghh0p5 [TTTF]"
+# ./plot_rivet.sh 2
+# ./save_rivet_plots.sh -d "13TeV/TTTF/singleSamples/602745" "Plotting a single sample [cgghh1p0]" "Overview: cgghh1p0 [TTTF]"
+# ./plot_rivet.sh 3
+# ./save_rivet_plots.sh -d "13TeV/TTTF/singleSamples/602746" "Plotting a single sample [cgghhm0p5]" "Overview: cgghhm0p5 [TTTF]"
+# ./plot_rivet.sh 4
+# ./save_rivet_plots.sh -d "13TeV/TTTF/singleSamples/602747" "Plotting a single sample [ctthh0p5]" "Overview: ctthh0p5 [TTTF]"
+# ./plot_rivet.sh 5
+# ./save_rivet_plots.sh -d "13TeV/TTTF/singleSamples/602748" "Plotting a single sample [ctthh1p0]" "Overview: ctthh1p0 [TTTF]"
+# ./plot_rivet.sh 6
+# ./save_rivet_plots.sh -d "13TeV/TTTF/singleSamples/602749" "Plotting a single sample [ctthhm0p5]" "Overview: ctthhm0p5 [TTTF]"
 
 
 ./plot_rivet.sh 0123
@@ -129,23 +129,23 @@ echo
 
 
 # add also 14 TeV validation plots
-cp MY_HHBBTT_ANALYSIS.plot.13TeVvalidation MY_HHBBTT_ANALYSIS.plot
-sleep 2
+# cp MY_HHBBTT_ANALYSIS.plot.13TeVvalidation MY_HHBBTT_ANALYSIS.plot
+# sleep 2
 
-rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_MCGen_14TeV_reduced_000459_TTTF14TeVvalidation.yoda.gz:"Title=SM (14 TeV)":"LineColor=${COLORS[0]}" MyOutput_HHBBTT_reduced_600459_cHHH01d0_TTTF_14TeVvalidation.yoda.gz:"Title=SM (13 TeV)":"LineColor=${COLORS[1]}"
-python correct_plot_files.py --TeV "13"
-./save_rivet_plots.sh -d "14TeV/validation/SM" "Sample generation validation from SM samples at 13 and 14 TeV" "Validation: SM"
+# rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_MCGen_14TeV_reduced_000459_TTTF14TeVvalidation.yoda.gz:"Title=SM (14 TeV)":"LineColor=${COLORS[0]}" MyOutput_HHBBTT_reduced_600459_cHHH01d0_TTTF_14TeVvalidation.yoda.gz:"Title=SM (13 TeV)":"LineColor=${COLORS[1]}"
+# python correct_plot_files.py --TeV "13"
+# ./save_rivet_plots.sh -d "14TeV/validation/SM" "Sample generation validation from SM samples at 13 and 14 TeV" "Validation: SM"
 
-rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_MCGen_14TeV_reduced_000044_TTTF14TeVvalidation.yoda.gz:"Title=\$c_{ggHH}=0.5\$ (14 TeV)":"LineColor=${COLORS[0]}" MyOutput_HHBBTT_reduced_602744_cgghh0p5_TTTF_14TeVvalidation.yoda.gz:"Title=\$c_{ggHH}=0.5\$ (13 TeV)":"LineColor=${COLORS[1]}"
-python correct_plot_files.py --TeV "13"
-./save_rivet_plots.sh -d "14TeV/validation/000044" "Sample generation validation from SM samples at 13 and 14 TeV" "Validation: EFT ggHH 0.5"
+# rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_MCGen_14TeV_reduced_000044_TTTF14TeVvalidation.yoda.gz:"Title=EFT \$ggHH\$ 0.5 (14 TeV)":"LineColor=${COLORS[0]}" MyOutput_HHBBTT_reduced_602744_cgghh0p5_TTTF_14TeVvalidation.yoda.gz:"Title=EFT \$ggHH\$ 0.5 (13 TeV)":"LineColor=${COLORS[1]}"
+# python correct_plot_files.py --TeV "13"
+# ./save_rivet_plots.sh -d "14TeV/validation/000044" "Sample generation validation from SM samples at 13 and 14 TeV" "Validation: EFT ggHH 0.5"
 
-rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_MCGen_14TeV_reduced_000045_TTTF14TeVvalidation.yoda.gz:"Title=\$c_{ggHH}=1.0\$ (14 TeV)":"LineColor=${COLORS[0]}" MyOutput_HHBBTT_reduced_602745_cgghh1p0_TTTF_14TeVvalidation.yoda.gz:"Title=\$c_{ggHH}=1.0\$ (13 TeV)":"LineColor=${COLORS[1]}"
-python correct_plot_files.py --TeV "13"
-./save_rivet_plots.sh -d "14TeV/validation/000045" "Sample generation validation from SM samples at 13 and 14 TeV" "Validation: EFT ggHH 1.0"
+# rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_MCGen_14TeV_reduced_000045_TTTF14TeVvalidation.yoda.gz:"Title=EFT \$ggHH\$ 1.0 (14 TeV)":"LineColor=${COLORS[0]}" MyOutput_HHBBTT_reduced_602745_cgghh1p0_TTTF_14TeVvalidation.yoda.gz:"Title=EFT \$ggHH\$ 1.0 (13 TeV)":"LineColor=${COLORS[1]}"
+# python correct_plot_files.py --TeV "13"
+# ./save_rivet_plots.sh -d "14TeV/validation/000045" "Sample generation validation from SM samples at 13 and 14 TeV" "Validation: EFT ggHH 1.0"
 
-rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_MCGen_14TeV_reduced_000048_TTTF14TeVvalidation.yoda.gz:"Title=\$c_{ttHH}=1.0\$ (14 TeV)":"LineColor=${COLORS[0]}" MyOutput_HHBBTT_reduced_602748_ctthh1p0_TTTF_14TeVvalidation.yoda.gz:"Title=\$c_{ttHH}=1.0\$ (13 TeV)":"LineColor=${COLORS[1]}"
-python correct_plot_files.py --TeV "13"
-./save_rivet_plots.sh -d "14TeV/validation/000048" "Sample generation validation from SM samples at 13 and 14 TeV" "Validation: EFT ttHH 1.0"
+# rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_MCGen_14TeV_reduced_000048_TTTF14TeVvalidation.yoda.gz:"Title=EFT \$ttHH\$ 1.0 (14 TeV)":"LineColor=${COLORS[0]}" MyOutput_HHBBTT_reduced_602748_ctthh1p0_TTTF_14TeVvalidation.yoda.gz:"Title=EFT \$ttHH\$ 1.0 (13 TeV)":"LineColor=${COLORS[1]}"
+# python correct_plot_files.py --TeV "13"
+# ./save_rivet_plots.sh -d "14TeV/validation/000048" "Sample generation validation from SM samples at 13 and 14 TeV" "Validation: EFT ttHH 1.0"
 
 #################################################

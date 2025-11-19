@@ -65,7 +65,7 @@ UnderflowLabelColor=none
 # the magic values Min=1.0 & Max=1.1 lets mpl autoscale the ratioPlot yaxis, if logarithimc
 RatioPlotYMin=1
 RatioPlotYMax=1.1
-RatioPlotLogY=1
+RatioPlotLogY=0
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_pT_.*
@@ -94,7 +94,7 @@ BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_m_HH
 XLabel=$m_{HH}$ [GeV]
 LogY=1
 YLabel=$\text{d}\sigma/\text{d}m_{HH}$ [events/GeV]
-LegendXPos=0.46
+LegendXPos=0.4
 LegendYPos=0.78
 UnderflowWidthFrac=0.0
 OverflowWidthFrac=0.06
@@ -108,7 +108,7 @@ BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_m_HH_normal
 XLabel=$m_{HH}$ [GeV]
 LogY=0
 YLabel=$\text{d}\sigma/\text{d}m_{HH}$ [events/GeV]
-LegendXPos=0.46
+LegendXPos=0.4
 LegendYPos=0.78
 UnderflowWidthFrac=0.0
 OverflowWidthFrac=0.06
@@ -127,7 +127,7 @@ BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_n_Jet.*
 XLabel=$N_\text{jet}$
 #Number of jets
 YLabel=$\text{d}\sigma/\text{d}N_\text{jet}$ [events]
-LegendXPos=0.46
+LegendXPos=0.4
 LegendYPos=0.78
 UnderflowWidthFrac=0.0
 OverflowWidthFrac=0.06
@@ -138,7 +138,7 @@ BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_n_Jet_normal
 XLabel=$N_\text{jet}$
 #Number of jets
 YLabel=$\text{d}\sigma/\text{d}N_\text{jet}$ [events]
-LegendXPos=0.46
+LegendXPos=0.4
 LegendYPos=0.78
 UnderflowWidthFrac=0.0
 OverflowWidthFrac=0.06
@@ -148,7 +148,7 @@ BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_dR_tautau
 # Title=Angular distance $\Delta R_{\tau\tau}$
 XLabel=$\Delta R_{\tau\tau}$
 YLabel=$\text{d}\sigma/\text{d}\Delta R_{\tau\tau}$ [events]
-LegendXPos=0.46
+LegendXPos=0.4
 LegendYPos=0.78
 UnderflowWidthFrac=0.0
 OverflowWidthFrac=0.06
@@ -158,7 +158,7 @@ BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_dR_bb
 # Title=Angular distance $\Delta R_{bb}$
 XLabel=$\Delta R_{bb}$
 YLabel=$\text{d}\sigma/\text{d}\Delta R_{bb}$ [events]
-LegendXPos=0.46
+LegendXPos=0.4
 LegendYPos=0.78
 UnderflowWidthFrac=0.0
 OverflowWidthFrac=0.06
@@ -224,7 +224,7 @@ BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_pT_HH.*
 # Title=Transverse momentum of the Di-Higgs system
 XLabel=$p_{\text{T},HH}$ [GeV]
 YLabel=$\text{d}\sigma/\text{d}p_{\text{T},HH}$ [events/GeV]
-LegendXPos=0.46
+LegendXPos=0.4
 LegendYPos=0.78
 UnderflowWidthFrac=0.0
 OverflowWidthFrac=0.06
@@ -381,7 +381,7 @@ XMajorTicksAngle=45
 XCustomMajorTicks=-40000	alibi1	0	label2	40000	label3
 BottomMargin=1.7
 XLabelSep=-0.44
-LegendXPos=0.46
+LegendXPos=0.4
 LegendYPos=0.78
 END PLOT
 
