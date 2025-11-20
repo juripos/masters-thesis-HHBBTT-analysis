@@ -162,6 +162,14 @@ last_bin = {"sigma_SM" : 0, "sigma_SM_wcuts" : 0, "sigma_SM_relErr" : 0, "sigma_
 for fname_wcuts in yoda_inputs_wcuts.keys():
     last_bin[fname_wcuts] = { n : 0 for n in ["sigma_c", "sigma_c_wcuts", "sigma_c_relErr", "sigma_c_wcuts_relErr"]}
 
+param_list = np.empty( (len(SM_histogram.zMids()), 
+                        len(SM_histogram.xMids()), 
+                        len(SM_histogram.yMids()),
+                        len(polynomial(0,0))) )
+param_wcuts_list = np.empty( (len(SM_histogram.zMids()), 
+                              len(SM_histogram.xMids()), 
+                              len(SM_histogram.yMids()),
+                              len(polynomial(0,0))) )
 p_vals = np.empty( (len(SM_histogram.zMids()), 
                     len(SM_histogram.xMids()), 
                     len(SM_histogram.yMids())) )
@@ -283,6 +291,10 @@ for bin_num, SM_bin in enumerate(SM_histogram.bins()):
         # store chi2 value
         p_vals[z(bin_num)][x(bin_num)][y(bin_num)] = p_val
         p_vals_wcuts[z(bin_num)][x(bin_num)][y(bin_num)] = p_val_wcuts
+
+        # store parameters
+        param_list[z(bin_num)][x(bin_num)][y(bin_num)] = np.array(params)
+        param_wcuts_list[z(bin_num)][x(bin_num)][y(bin_num)] = np.array(params_wcuts)
 
         # plot the results
         if total_bins in [1, 4, 23, 26, 58, 102, 481, 649, 797] or last_bin["bin_nr_correction"] or not np.allclose(vals_ordered[:,0],vals_ordered[:,1],atol=10,rtol=0.1):
@@ -432,7 +444,7 @@ for bin_num, SM_bin in enumerate(SM_histogram.bins()):
             # save the figure
             # ---------------------------------
 
-            fig.savefig(f"/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots_SM_ref/bin_{total_bins:03.0f}{last_bin['bin_nr_correction']}.pdf", bbox_inches="tight", pad_inches=0.05)
+            # fig.savefig(f"/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots_SM_ref/bin_{total_bins:03.0f}{last_bin['bin_nr_correction']}.pdf", bbox_inches="tight", pad_inches=0.05)
             plt.close()
 
         break # out of the loop trying to perform the fit with incerasing tolerance
@@ -466,6 +478,7 @@ hoehe = 8
 vmin = p_vals.min()
 vmax = p_vals.max()
 import atlas_mpl_style
+# iterate through cosThetaStar bins
 for h_num, h2 in enumerate(p_vals, 1):
     fig, ax1 = plt.subplots(1, 1, figsize=[hoehe/2.54*1.4, hoehe/2.54])
 
@@ -487,7 +500,7 @@ for h_num, h2 in enumerate(p_vals, 1):
     ax1.set_title("this histo does not really tell anything,\nas the uncertainties are correlated")
     plt.tight_layout()
     
-    fig.savefig(f"/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots_SM_ref/hist_{h_num}.pdf", pad_inches=0)
+    # fig.savefig(f"/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots_SM_ref/hist_{h_num}.pdf", pad_inches=0)
     plt.close()
 
 
@@ -501,7 +514,87 @@ ax1.set_aspect("auto")
 ax1.set_title("this histo does not really tell anything,\nas the uncertainties are correlated")
 ax1.legend()
 
-fig.savefig("/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots_SM_ref/hist.pdf", pad_inches=0)
+# fig.savefig("/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots_SM_ref/hist.pdf", pad_inches=0)
+plt.close()
+
+
+# -------------------------------
+# Discrapance w/ vs w/o cuts, overview plots
+# -------------------------------
+
+# param_list
+# param_wcuts_list
+
+histo_entries = (param_wcuts_list - param_list)/param_list
+
+# vmin_quadratic = min(quadratic_entries_tthh.min(), quadratic_entries_gghh.min())
+# vmax_quadratic = max(quadratic_entries_tthh.max(), quadratic_entries_gghh.max())
+# vmin_lin = np.array([linear_entries_tthh, linear_entries_gghh]).min()
+# vmax_lin = np.array([linear_entries_tthh, linear_entries_gghh]).max()
+# print("vmin, vmax (lin): ", vmin_lin, vmax_lin)
+vmin_quadratic_ggHH = -0.25
+vmax_quadratic_ggHH = 0.25
+vmin_quadratic_ttHH = -0.2
+vmax_quadratic_ttHH = 0.2
+vmin_lin_ggHH = -0.5
+vmax_lin_ggHH = 0.5
+vmin_lin_ttHH = -0.4
+vmax_lin_ttHH = 0.4
+
+
+# iterate through cosThetaStar bins
+for h_num, cos_slice in enumerate(histo_entries, 1):
+    # "[1, cgghh**2, ctthh**2, ctthh*cgghh, ctthh, cgghh]"
+    #  [0,        1,        2,           3,     4,     5]
+    #  ... = cos_slice[allInX,allInY,indexInParams]
+    quadratic_entries_gghh = cos_slice[:,:,1]
+    linear_entries_gghh = cos_slice[:,:,5]
+    quadratic_entries_tthh = cos_slice[:,:,2]
+    linear_entries_tthh = cos_slice[:,:,4]
+
+
+
+    for h2, h2_name in zip([quadratic_entries_gghh, quadratic_entries_tthh ],
+                           ["quadratic_ggHH", "quadratic_ttHH"]):
+        
+        fig, ax1 = plt.subplots(1, 1, figsize=[hoehe/2.54*1.4, hoehe/2.54])
+        mash, cbar = atlas_mpl_style.plot.plot_2d(SM_histogram.xEdges(), SM_histogram.yEdges(), h2, ax=ax1,
+                                                  vmin = vmin_quadratic_ggHH if h2_name[-4:] == "ggHH" else vmin_quadratic_ttHH,
+                                                  vmax = vmax_quadratic_ggHH if h2_name[-4:] == "ggHH" else vmax_quadratic_ttHH)
+
+        ax1.set_xlim((250,2000))
+        ax1.set_ylim((1,500))
+        ax1.set_aspect("auto")
+        ax1.set_xlabel(r"$m_{HH}$ [GeV]")
+        ax1.set_ylabel(r"$p_{\mathrm{T},HH}$ [GeV]")
+        # cbar.set_label(r"$A^\mathrm{"f"{h2_name[:-5]}"r"}_{"f"{h2_name[-4:]}"r"}$")
+        # cbar.set_label(r"$(A_\mathrm{w/ ~cuts} - A_\mathrm{w/o ~cuts}) / A_\mathrm{w/o ~cuts}~|^\mathrm{"f"{h2_name[:-5]}"r"}_{"f"{h2_name[-4:]}"r"}$")
+        cbar.set_label(r"relative difference of fit results $|^\mathrm{"f"{h2_name[:-5]}"r"}_{"f"{h2_name[-4:]}"r"}$")
+        plt.tight_layout()
+        
+        fig.savefig(f"/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots_SM_ref/hist_parab_diffs_{h2_name}_cosBin{h_num}.pdf", pad_inches=-1)
+        plt.close()
+
+    for h2, h2_name in zip([linear_entries_gghh, linear_entries_tthh ],
+                           ["linear_ggHH", "linear_ttHH"]):
+    
+        fig, ax1 = plt.subplots(1, 1, figsize=[hoehe/2.54*1.4, hoehe/2.54])
+        mash, cbar = atlas_mpl_style.plot.plot_2d(SM_histogram.xEdges(), SM_histogram.yEdges(), h2, ax=ax1,
+                                                  vmin = vmin_lin_ggHH if h2_name[-4:] == "ggHH" else vmin_lin_ttHH,
+                                                  vmax = vmax_lin_ggHH if h2_name[-4:] == "ggHH" else vmax_lin_ttHH)
+
+        ax1.set_xlim((250,2000))
+        ax1.set_ylim((1,500))
+        ax1.set_aspect("auto")
+        ax1.set_xlabel(r"$m_{HH}$ [GeV]")
+        ax1.set_ylabel(r"$p_{\mathrm{T},HH}$ [GeV]")
+        # cbar.set_label(r"$A^\mathrm{"f"{h2_name[:-5]}"r"}_{"f"{h2_name[-4:]}"r"}$")
+        # cbar.set_label(r"$(A_\mathrm{w/ ~cuts} - A_\mathrm{w/o ~cuts}) / A_\mathrm{w/o ~cuts}~|^\mathrm{"f"{h2_name[:-5]}"r"}_{"f"{h2_name[-4:]}"r"}$")
+        cbar.set_label(r"relative difference of fit results $|^\mathrm{"f"{h2_name[:-5]}"r"}_{"f"{h2_name[-4:]}"r"}$")
+        plt.tight_layout()
+        
+        fig.savefig(f"/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots_SM_ref/hist_parab_diffs_{h2_name}_cosBin{h_num}.pdf", pad_inches=-1)
+        plt.close()
 
 
 # -------------------------------
