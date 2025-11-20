@@ -350,7 +350,7 @@ for bin_num, SM_bin in enumerate(SM_histogram.bins()):
             # save the figure
             # ---------------------------------
 
-            fig.savefig(f"/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots/bin_{total_bins}.pdf", bbox_inches="tight", pad_inches=0.05)
+            # fig.savefig(f"/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots/bin_{total_bins}.pdf", bbox_inches="tight", pad_inches=0.05)
             plt.close()
 
         break
@@ -390,7 +390,7 @@ for h_num, h2 in enumerate(p_vals, 1):
     # ax1.set_title(r"$\chi^2/\mathrm{ndf}$ per bin")
     plt.tight_layout()
     
-    fig.savefig(f"/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots/hist_{h_num}.pdf", pad_inches=0)
+    # fig.savefig(f"/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots/hist_{h_num}.pdf", pad_inches=0)
     plt.close()
 
 
@@ -399,9 +399,10 @@ histo1d, *_ = plt.hist(p_vals.flatten(), [i/40 for i in range(41)])
 print('histo1d:',histo1d)
 
 fig, ax1 = plt.subplots(1, 1, figsize=[hoehe/2.54*1.4, hoehe/2.54])
-atlas_mpl_style.plot.plot_1d(r"p-values", np.array([i/40 for i in range(41)]), histo1d)
+atlas_mpl_style.plot.plot_1d(r"p-values", np.array([i/40 for i in range(41)]), histo1d, color='#3f90da')
 ax1.set_aspect("auto")
 ax1.legend()
+atlasify(False, axes=ax1, enlarge=1)
 
 fig.savefig("/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots/hist.pdf", pad_inches=0)
 

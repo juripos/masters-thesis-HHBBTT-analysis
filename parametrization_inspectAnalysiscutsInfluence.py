@@ -536,10 +536,10 @@ vmin_quadratic_ggHH = -0.25
 vmax_quadratic_ggHH = 0.25
 vmin_quadratic_ttHH = -0.2
 vmax_quadratic_ttHH = 0.2
-vmin_lin_ggHH = -0.5
-vmax_lin_ggHH = 0.5
-vmin_lin_ttHH = -0.4
-vmax_lin_ttHH = 0.4
+vmin_lin_ggHH = -0.8
+vmax_lin_ggHH = 0.8
+vmin_lin_ttHH = -0.6
+vmax_lin_ttHH = 0.6
 
 
 # iterate through cosThetaStar bins
@@ -558,7 +558,7 @@ for h_num, cos_slice in enumerate(histo_entries, 1):
                            ["quadratic_ggHH", "quadratic_ttHH"]):
         
         fig, ax1 = plt.subplots(1, 1, figsize=[hoehe/2.54*1.4, hoehe/2.54])
-        mash, cbar = atlas_mpl_style.plot.plot_2d(SM_histogram.xEdges(), SM_histogram.yEdges(), h2, ax=ax1,
+        mash, cbar = atlas_mpl_style.plot.plot_2d(SM_histogram.xEdges(), SM_histogram.yEdges(), h2, ax=ax1, cmap="coolwarm",
                                                   vmin = vmin_quadratic_ggHH if h2_name[-4:] == "ggHH" else vmin_quadratic_ttHH,
                                                   vmax = vmax_quadratic_ggHH if h2_name[-4:] == "ggHH" else vmax_quadratic_ttHH)
 
@@ -579,7 +579,7 @@ for h_num, cos_slice in enumerate(histo_entries, 1):
                            ["linear_ggHH", "linear_ttHH"]):
     
         fig, ax1 = plt.subplots(1, 1, figsize=[hoehe/2.54*1.4, hoehe/2.54])
-        mash, cbar = atlas_mpl_style.plot.plot_2d(SM_histogram.xEdges(), SM_histogram.yEdges(), h2, ax=ax1,
+        mash, cbar = atlas_mpl_style.plot.plot_2d(SM_histogram.xEdges(), SM_histogram.yEdges(), h2, ax=ax1, cmap="coolwarm",
                                                   vmin = vmin_lin_ggHH if h2_name[-4:] == "ggHH" else vmin_lin_ttHH,
                                                   vmax = vmax_lin_ggHH if h2_name[-4:] == "ggHH" else vmax_lin_ttHH)
 
