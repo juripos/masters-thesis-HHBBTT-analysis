@@ -61,18 +61,18 @@ def assemble_design_matrix_legend(expr_string):
 # -------------------------------
 # Map each YODA file to its Wilson coefficient values
 yoda_inputs = {
-    "MyOutput_HHBBTT_MCGen_14TeV_000459_TTTF.yoda.gz": {"cgghh":  0.0, "ctthh":  0.0},  # SM reference
-    "MyOutput_HHBBTT_MCGen_14TeV_000044_TTTF.yoda.gz": {"cgghh":  0.5, "ctthh":  0.0},
-    "MyOutput_HHBBTT_MCGen_14TeV_000045_TTTF.yoda.gz": {"cgghh":  1.0, "ctthh":  0.0},
-    "MyOutput_HHBBTT_MCGen_14TeV_000046_TTTF.yoda.gz": {"cgghh": -0.5, "ctthh":  0.0},
-    "MyOutput_HHBBTT_MCGen_14TeV_000047_TTTF.yoda.gz": {"cgghh":  0.0, "ctthh":  0.5},
-    "MyOutput_HHBBTT_MCGen_14TeV_000048_TTTF.yoda.gz": {"cgghh":  0.0, "ctthh":  1.0},
-    "MyOutput_HHBBTT_MCGen_14TeV_000049_TTTF.yoda.gz": {"cgghh":  0.0, "ctthh": -0.5},
-    "MyOutput_HHBBTT_MCGen_14TeV_000091_TTTF.yoda.gz": {"cgghh":  0.5, "ctthh": 0.5},
-    "MyOutput_HHBBTT_MCGen_14TeV_000093_TTTF.yoda.gz": {"cgghh":  0.5, "ctthh": -0.5},
+    "MyOutput_HHBBTT_MCGen_14TeV_000459_FTTT.yoda.gz": {"cgghh":  0.0, "ctthh":  0.0},  # SM reference
+    "MyOutput_HHBBTT_MCGen_14TeV_000044_FTTT.yoda.gz": {"cgghh":  0.5, "ctthh":  0.0},
+    "MyOutput_HHBBTT_MCGen_14TeV_000045_FTTT.yoda.gz": {"cgghh":  1.0, "ctthh":  0.0},
+    "MyOutput_HHBBTT_MCGen_14TeV_000046_FTTT.yoda.gz": {"cgghh": -0.5, "ctthh":  0.0},
+    "MyOutput_HHBBTT_MCGen_14TeV_000047_FTTT.yoda.gz": {"cgghh":  0.0, "ctthh":  0.5},
+    "MyOutput_HHBBTT_MCGen_14TeV_000048_FTTT.yoda.gz": {"cgghh":  0.0, "ctthh":  1.0},
+    "MyOutput_HHBBTT_MCGen_14TeV_000049_FTTT.yoda.gz": {"cgghh":  0.0, "ctthh": -0.5},
+    "MyOutput_HHBBTT_MCGen_14TeV_000091_FTTT.yoda.gz": {"cgghh":  0.5, "ctthh": 0.5},
+    "MyOutput_HHBBTT_MCGen_14TeV_000093_FTTT.yoda.gz": {"cgghh":  0.5, "ctthh": -0.5},
 }
 
-operator_names = [key for key in yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000459_TTTF.yoda.gz"].keys()]
+operator_names = [key for key in yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000459_FTTT.yoda.gz"].keys()]
 print("operator_names: ", operator_names, "")
 # ------- needs to be adjusted ---------------------------------------------
 polynomial = lambda cgghh, ctthh: [1, cgghh**2, ctthh**2, ctthh*cgghh, ctthh, cgghh]
@@ -97,7 +97,7 @@ tolerances = [0.2, 1.0, 5, 10, 100, 1000, 10000]
 # -------------------------------
 # Histogram path constructor
 IDS = ["000459", "000044", "000045", "000046", "000047", "000048", "000049", "000091", "000093"]  # must be ordered like the filenames in yoda_inputs above
-histoNames = [f"/MY_HHBBTT_ANALYSIS:ANALYSISCUTS=FALSE:IDNR={ID}:INVISIBLES=TRUE:MUONS=TRUE:REWEIGHTING=0:REWEIGHTINGVARS=3D_EFT_14TeV:TRUEBH=TRUE/_3D__m_HH__pT_HH__cos_theta_star" for ID in IDS]
+histoNames = [f"/MY_HHBBTT_ANALYSIS:ANALYSISCUTS=TRUE:IDNR={ID}:INVISIBLES=FALSE:MUONS=TRUE:REWEIGHTING=0:REWEIGHTINGVARS=3D_EFT_14TeV:TRUEBH=TRUE/_3D__m_HH__pT_HH__cos_theta_star" for ID in IDS]
 
 all_hists = {}
 for fname, histoName in zip(yoda_inputs.keys(), histoNames):
@@ -117,7 +117,7 @@ total_bins = 0
 # -------------------------------
 # Loop over bins and fit
 # -------------------------------
-SM_histogram = all_hists["MyOutput_HHBBTT_MCGen_14TeV_000459_TTTF.yoda.gz"]
+SM_histogram = all_hists["MyOutput_HHBBTT_MCGen_14TeV_000459_FTTT.yoda.gz"]
 
 # ----------- cannot loop over bins of only one hist, since the h.index() cannot be used to address bins in the other hisograms, for no reason.. ----------
 # # loop over bins of one histogram, address the others via index
@@ -159,10 +159,19 @@ for bin_num, SM_bin in enumerate(SM_histogram.bins()):
     data = []
     errs = []
 
+    empty_bin = False
     for fname, coeffs in yoda_inputs.items():
         Bin = all_hists[fname]._bin(SM_bin.index())
         sigma = Bin.val()
-        err = np.abs(Bin.err("stats")[-1])
+        try:
+            err = np.abs(Bin.err("stats")[-1])
+        except yoda.RangeError as e:
+            # if the same bin is empty in more than one histogram, it would need to be checked whether the fit can still be performed
+            if empty_bin:
+                raise ValueError("The same bin was empty in sevaral Histograms")
+            print(f"A known error occured: '{e}' , type: {type(e)}, stip to next datapoint")
+            empty_bin = True
+            continue
         print("Bin error: ", err)  # , Bin.err("stats")
         entry = {"wilson_data": coeffs, "xsec_relative": sigma}
         data.append(entry)
@@ -193,53 +202,28 @@ for bin_num, SM_bin in enumerate(SM_histogram.bins()):
         succeeded_at[tol] += 1
         succeeded = True
         poly_str = Parametrization.to_polynomial(param)
-        # tex_str = Parametrization.to_tex_string(param)
-        # if "Bin (400.0,170.0,0.875)" == f"Bin ({SM_bin.xMid()},{SM_bin.yMid()},{SM_bin.zMid()})":
-        #     print("total bins:: ", total_bins)
+
         print(f"Bin ({SM_bin.xMid()},{SM_bin.yMid()},{SM_bin.zMid()}) succeeded at tol={tol}")
         print(f"  Poly:  {poly_str}\n")
         # print(f"  LaTeX: {tex_str}")
 
         params = [coeff for (operator_content, coeff) in param]
 
-        # write results to Json file
-# [
-#     {
-#         "PtHH_bin":[
-#             0.0,
-#             20.0
-#         ],
-#         "CosThetaStar_bin":[
-#             0.0,
-#             0.25
-#         ],
-#         "mhh_bin":[
-#             250.0,
-#             270.0
-#         ],
-#         "A_coefficients":[
-#             0.000109922,
-#             0.0003763053,
-#             0.0000085579
-#         ]
-#     },
-# ]
-        json_bin = { "PtHH_bin":         [SM_bin.yMin(), SM_bin.yMax()] ,
-                     "CosThetaStar_bin": [SM_bin.zMin(), SM_bin.zMax()] ,
-                     "mhh_bin":          [SM_bin.xMin(), SM_bin.xMax()] , 
-                     "A_coefficients":   params
-                   }
-        results.append(json_bin)
-
-        # store chi2 value
+        # store p-value
         p_vals[z(bin_num)][x(bin_num)][y(bin_num)] = p_val
 
         # store parameters
         param_list[z(bin_num)][x(bin_num)][y(bin_num)] = np.array(params)
 
 
-        # plot the results
-        if chi2red < 0.1 or chi2red > 8 or total_bins in [2, 4, 6, 23, 58, 102, 219, 409, 481, 486, 649, 675, 797, 193, 409, 625, 745, 746, 841, 842, 843, 844]:  # or total_bins in [5, 16, 28,  249, 255, 269, 303, 307, 311, 312, 331, 347, 360, 384, 409, 425, 454, 458, 461, 476, 486, 489, 528, 550, 607, 612, 654, 671, 684, 696, 706, 772, 792, 816, 827, 838, 855]
+        # can currently not plot bins where data is not completely filled
+        try:
+            data[8]
+        except IndexError:
+            break
+
+        # plot the results  # chi2red < 0.1 or chi2red > 8 or 
+        if total_bins in [2, 4, 6, 23, 58, 102, 219, 409, 481, 486, 649, 675, 797, 193, 409, 625, 745, 746, 841, 842, 843, 844]:  # or total_bins in [5, 16, 28,  249, 255, 269, 303, 307, 311, 312, 331, 347, 360, 384, 409, 425, 454, 458, 461, 476, 486, 489, 528, 550, 607, 612, 654, 671, 684, 696, 706, 772, 792, 816, 827, 838, 855]
             xsteps = np.linspace(-0.7, 1.2)
             
             breite=18
@@ -251,20 +235,27 @@ for bin_num, SM_bin in enumerate(SM_histogram.bins()):
 
             fig.suptitle(r"Bin ($m_{HH}^\mathrm{mid}$ = "+f"{SM_bin.xMid()}"+r", $pT_{HH}^\mathrm{mid}$ = "+f"{SM_bin.yMid()}"+r", $|\cos(\theta*)|^\mathrm{mid}$ = "+f"{SM_bin.zMid()}"+r"), $\chi^2/$"+"dof = "+f"{chi2red:.2f}")
 
-            ax1.errorbar([ yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000459_TTTF.yoda.gz"]["cgghh"],
-                           yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000044_TTTF.yoda.gz"]["cgghh"], 
-                           yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000045_TTTF.yoda.gz"]["cgghh"], 
-                           yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000046_TTTF.yoda.gz"]["cgghh"] ],
+            # def get_data_point(data, idx):
+            #     '''doesn'n work this way, would need to know which index got lost'''
+            #     try:
+            #         return data[idx]
+            #     except IndexError:
+            #         return float('nan')
+
+            ax1.errorbar([ yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000459_FTTT.yoda.gz"]["cgghh"],
+                           yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000044_FTTT.yoda.gz"]["cgghh"], 
+                           yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000045_FTTT.yoda.gz"]["cgghh"], 
+                           yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000046_FTTT.yoda.gz"]["cgghh"] ],
                          [p["xsec_relative"] for p in [data[0], data[1], data[2], data[3]]] , 
                          yerr=[errs[0], errs[1], errs[2], errs[3]], fmt=".")
             ax1.plot(xsteps, [output_polynomial(params, x, 0) for x in xsteps])
             ax1.set_xlabel(r"$c_{ggHH}$")
             ax1.set_ylabel(r"$d\sigma/d\Omega$")
 
-            ax2.errorbar([ yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000459_TTTF.yoda.gz"]["ctthh"],
-                           yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000047_TTTF.yoda.gz"]["ctthh"], 
-                           yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000048_TTTF.yoda.gz"]["ctthh"], 
-                           yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000049_TTTF.yoda.gz"]["ctthh"] ],
+            ax2.errorbar([ yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000459_FTTT.yoda.gz"]["ctthh"],
+                           yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000047_FTTT.yoda.gz"]["ctthh"], 
+                           yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000048_FTTT.yoda.gz"]["ctthh"], 
+                           yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000049_FTTT.yoda.gz"]["ctthh"] ],
                          [p["xsec_relative"] for p in [data[0], data[4], data[5], data[6]]], 
                          yerr=[errs[0], errs[4], errs[5], errs[6]], fmt=".")
             ax2.plot(xsteps, [output_polynomial(params, 0, x) for x in xsteps])
@@ -359,7 +350,7 @@ for bin_num, SM_bin in enumerate(SM_histogram.bins()):
             # save the figure
             # ---------------------------------
 
-            # fig.savefig(f"/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots/bin_{total_bins}.pdf", bbox_inches="tight", pad_inches=0.05)
+            fig.savefig(f"/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots_wcuts/bin_{total_bins}.pdf", bbox_inches="tight", pad_inches=0.05)
             plt.close()
 
         break
@@ -367,7 +358,6 @@ for bin_num, SM_bin in enumerate(SM_histogram.bins()):
     if not succeeded:
         failed_all += 1
 
-    # raise IndexError("take a breake :)")
 
 # -------------------------------
 # Goodness of fit plots
@@ -399,7 +389,7 @@ for h_num, h2 in enumerate(p_vals, 1):
     # ax1.set_title(r"$\chi^2/\mathrm{ndf}$ per bin")
     plt.tight_layout()
     
-    # fig.savefig(f"/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots/hist_{h_num}.pdf", pad_inches=0)
+    # fig.savefig(f"/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots_wcuts/hist_{h_num}.pdf", pad_inches=0)
     plt.close()
 
 
@@ -413,7 +403,7 @@ ax1.set_aspect("auto")
 ax1.legend()
 atlasify(False, axes=ax1, enlarge=1)
 
-fig.savefig("/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots/hist.pdf", pad_inches=0)
+fig.savefig("/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots_wcuts/hist.pdf", pad_inches=0)
 
 
 # -------------------------------
@@ -423,7 +413,7 @@ from os import walk
 from os.path import join
 
 pdffiles = []
-for (dirpath, dirnames, filenames) in walk("/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots/"):
+for (dirpath, dirnames, filenames) in walk("/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots_wcuts/"):
     pdffiles.extend([join(dirpath, f) for f in filenames if f[-4:] == ".pdf" and f != "merged.pdf" and f[-6:] != "3D.pdf"])
     break
 
@@ -437,14 +427,7 @@ for pdf in pdffiles:
     with fitz.open(pdf) as mfile:
         result.insert_pdf(mfile)
     
-result.save("/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots/merged.pdf")
-
-
-# -------------------------------
-# Store results to ACoefs.json for the klambdareweighttool
-# -------------------------------
-with open("/home/fr/fr_jp342/klambdareweighttool/data/HEFTandSMEFTAcoefsmhhcospthh/ACoefs/HEFT/HLLHC/ACoefs.json", "w") as f:
-    json.dump(results, f, indent = 4)
+result.save("/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots_wcuts/merged.pdf")
 
 
 # -------------------------------

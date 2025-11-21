@@ -288,7 +288,7 @@ for bin_num, SM_bin in enumerate(SM_histogram.bins()):
         # all_in_tolerance = lambda atol, rtol: np.array([ (np.abs(a-b) <= (atol) if not atol == 0 else ) or np.abs(a-b) <= rtol * np.abs(a) for a,b in vals_ordered ]).all()
         # rdiff = vals_ordered[:,1]/vals_ordered[:,0]
 
-        # store chi2 value
+        # store p-value
         p_vals[z(bin_num)][x(bin_num)][y(bin_num)] = p_val
         p_vals_wcuts[z(bin_num)][x(bin_num)][y(bin_num)] = p_val_wcuts
 
@@ -556,6 +556,7 @@ for h_num, cos_slice in enumerate(histo_entries, 1):
 
     for h2, h2_name in zip([quadratic_entries_gghh, quadratic_entries_tthh ],
                            ["quadratic_ggHH", "quadratic_ttHH"]):
+        i = 2 if h2_name[-4:] == "ggHH" else 3
         
         fig, ax1 = plt.subplots(1, 1, figsize=[hoehe/2.54*1.4, hoehe/2.54])
         mash, cbar = atlas_mpl_style.plot.plot_2d(SM_histogram.xEdges(), SM_histogram.yEdges(), h2, ax=ax1, cmap="coolwarm",
@@ -564,12 +565,14 @@ for h_num, cos_slice in enumerate(histo_entries, 1):
 
         ax1.set_xlim((250,2000))
         ax1.set_ylim((1,500))
+        ax1.set_xscale('log')
         ax1.set_aspect("auto")
         ax1.set_xlabel(r"$m_{HH}$ [GeV]")
         ax1.set_ylabel(r"$p_{\mathrm{T},HH}$ [GeV]")
         # cbar.set_label(r"$A^\mathrm{"f"{h2_name[:-5]}"r"}_{"f"{h2_name[-4:]}"r"}$")
         # cbar.set_label(r"$(A_\mathrm{w/ ~cuts} - A_\mathrm{w/o ~cuts}) / A_\mathrm{w/o ~cuts}~|^\mathrm{"f"{h2_name[:-5]}"r"}_{"f"{h2_name[-4:]}"r"}$")
-        cbar.set_label(r"relative difference of fit results $|^\mathrm{"f"{h2_name[:-5]}"r"}_{"f"{h2_name[-4:]}"r"}$")
+        # cbar.set_label(r"relative difference of fit results $|^\mathrm{"f"{h2_name[:-5]}"r"}_{"f"{h2_name[-4:]}"r"}$")
+        cbar.set_label(r"$(A^\mathrm{w/}_{"f"{i}"r"} - A^\mathrm{w/o}_{"f"{i}"r"}) / A^\mathrm{w/o}_{"f"{i}"r"}$")
         plt.tight_layout()
         
         fig.savefig(f"/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots_SM_ref/hist_parab_diffs_{h2_name}_cosBin{h_num}.pdf", pad_inches=-1)
@@ -582,15 +585,18 @@ for h_num, cos_slice in enumerate(histo_entries, 1):
         mash, cbar = atlas_mpl_style.plot.plot_2d(SM_histogram.xEdges(), SM_histogram.yEdges(), h2, ax=ax1, cmap="coolwarm",
                                                   vmin = vmin_lin_ggHH if h2_name[-4:] == "ggHH" else vmin_lin_ttHH,
                                                   vmax = vmax_lin_ggHH if h2_name[-4:] == "ggHH" else vmax_lin_ttHH)
+        i = 6 if h2_name[-4:] == "ggHH" else 5
 
         ax1.set_xlim((250,2000))
         ax1.set_ylim((1,500))
+        ax1.set_xscale('log')
         ax1.set_aspect("auto")
         ax1.set_xlabel(r"$m_{HH}$ [GeV]")
         ax1.set_ylabel(r"$p_{\mathrm{T},HH}$ [GeV]")
         # cbar.set_label(r"$A^\mathrm{"f"{h2_name[:-5]}"r"}_{"f"{h2_name[-4:]}"r"}$")
         # cbar.set_label(r"$(A_\mathrm{w/ ~cuts} - A_\mathrm{w/o ~cuts}) / A_\mathrm{w/o ~cuts}~|^\mathrm{"f"{h2_name[:-5]}"r"}_{"f"{h2_name[-4:]}"r"}$")
-        cbar.set_label(r"relative difference of fit results $|^\mathrm{"f"{h2_name[:-5]}"r"}_{"f"{h2_name[-4:]}"r"}$")
+        # cbar.set_label(r"relative difference of fit results $|^\mathrm{"f"{h2_name[:-5]}"r"}_{"f"{h2_name[-4:]}"r"}$")
+        cbar.set_label(r"$(A^\mathrm{w/}_{"f"{i}"r"} - A^\mathrm{w/o}_{"f"{i}"r"}) / A^\mathrm{w/o}_{"f"{i}"r"}$")
         plt.tight_layout()
         
         fig.savefig(f"/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots_SM_ref/hist_parab_diffs_{h2_name}_cosBin{h_num}.pdf", pad_inches=-1)

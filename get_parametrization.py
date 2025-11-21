@@ -136,6 +136,12 @@ latest_success = []
 special_bins = []
 results = []
 
+# added for the 2D xsec differenc plots in 'parametrization_inspectAnalysiscutsInfluence.py'
+param_list = np.empty( (len(SM_histogram.zMids()), 
+                        len(SM_histogram.xMids()), 
+                        len(SM_histogram.yMids()),
+                        len(polynomial(0,0))) )
+
 p_vals = np.empty( (len(SM_histogram.zMids()), 
                     len(SM_histogram.xMids()), 
                     len(SM_histogram.yMids())) )
@@ -225,8 +231,11 @@ for bin_num, SM_bin in enumerate(SM_histogram.bins()):
                    }
         results.append(json_bin)
 
-        # store chi2 value
+        # store p-value
         p_vals[z(bin_num)][x(bin_num)][y(bin_num)] = p_val
+
+        # store parameters
+        param_list[z(bin_num)][x(bin_num)][y(bin_num)] = np.array(params)
 
 
         # plot the results
