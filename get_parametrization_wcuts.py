@@ -1,6 +1,6 @@
 import yoda
 import numpy as np
-from efttools.utils.Parametrization import Parametrization
+from my_efttools.Parametrization import Parametrization
 import matplotlib.pyplot as plt
 from matplotlib import cm
 import atlasify as atl
