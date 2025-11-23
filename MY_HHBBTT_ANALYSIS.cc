@@ -239,27 +239,27 @@ namespace Rivet {
         book(_h["m_HH"],                 "m_HH",  {250., 270., 290., 310., 330., 350., 370., 390., 410., 430., 450., 490., 530., 570., 610., 650., 700., 750., 800., 850., 900., 1000., 1200., 1400.});
         book(_h["pT_HH"],               "pT_HH",  {0., 20., 40., 70., 100., 140., 200., 290., 2500.});
       }
-      const doubles bins_3DmHH = {250., 270., 290., 310., 330., 350., 370., 390., 410., 430., 450., 490., 530., 570., 610., 650., 700., 750., 800., 850., 900., 1000., 1200., 1400., 8000.};
-      const doubles bins_3DpT = {0., 20., 40., 70., 100., 140., 200., 290., 420., 4000.};  // added the new binedge at 420.,
-      const doubles bins_3Dcos = {0., 0.25, 0.5, 0.75, 1.0};
-      book(_h["m_HH_3Dbinning"],                     "m_HH_3Dbinning",  bins_3DmHH);
-      book(_h["pT_HH_3Dbinning"],                   "pT_HH_3Dbinning",  bins_3DpT );
-      book(_h["pT_HH_3"],                                   "pT_HH_3",  doubles(bins_3DpT.begin(),bins_3DpT.end()-1) );
-      book(_h["cos_theta_star_3Dbinning"], "cos_theta_star_3Dbinning",  bins_3Dcos);
-      book(_r["_3D__m_HH__pT_HH__cos_theta_star"],  "_3D__m_HH__pT_HH__cos_theta_star", bins_3DmHH
-                                                                                      , bins_3DpT
-                                                                                      , bins_3Dcos);
+      const doubles bins3D_mHH = {250., 270., 290., 310., 330., 350., 370., 390., 410., 430., 450., 490., 530., 570., 610., 650., 700., 750., 800., 850., 900., 1000., 1200., 1400., 8000.};
+      const doubles bins3D_pT = {0., 20., 40., 70., 100., 140., 200., 290., 420., 4000.};  // added the new binedge at 420.,
+      const doubles bins3D_cos = {0., 0.25, 0.5, 0.75, 1.0};
+      book(_h["m_HH_3Dbinning"],                     "m_HH_3Dbinning",  bins3D_mHH);
+      book(_h["pT_HH_3Dbinning"],                   "pT_HH_3Dbinning",  bins3D_pT );
+      book(_h["pT_HH_3"],                                   "pT_HH_3",  doubles(bins3D_pT.begin(),bins3D_pT.end()-1) );
+      book(_h["cos_theta_star_3Dbinning"], "cos_theta_star_3Dbinning",  bins3D_cos);
+      book(_r["_3D__m_HH__pT_HH__cos_theta_star"],  "_3D__m_HH__pT_HH__cos_theta_star", bins3D_mHH
+                                                                                      , bins3D_pT
+                                                                                      , bins3D_cos);
       book(_h["cos_theta_star"],   "cos_theta_star",  {0., 0.25, 0.5, 0.75, 1.0});
 
-      const doubles bins_3DnJet = {-0.5, 3.5, 4.5, 5.5, 6.5, 7.5, 30.5};  // meged (0 & 1 &) 2 & 3 jets into one bin
-      const doubles bins_3DnJet_pT = {0., 20., 40., 70., 100., 140., 200., 290., 4000.};  // removed bin edge at 420.
-      book(_h["n_Jet_3Dbinning"],         "n_Jet_3Dbinning",  bins_3DnJet);
-      book(_h["n_Jet_3"],                         "n_Jet_3",  doubles(bins_3DnJet.begin()+1,bins_3DnJet.end()-1) );
-      book(_h["pT_HH_3DnJetbinning"], "pT_HH_3DnJetbinning",  bins_3DnJet_pT );
-      book(_h["pT_HH_3nJet"],                 "pT_HH_3nJet",  doubles(bins_3DnJet_pT.begin(),bins_3DnJet_pT.end()-1) );
-      book(_r["_3D__m_HH__pT_HH__n_Jet"],  "_3D__m_HH__pT_HH__n_Jet", bins_3DmHH
-                                                                    , bins_3DnJet_pT
-                                                                    , bins_3DnJet);
+      const doubles bins3D_nJet = {-0.5, 3.5, 4.5, 5.5, 6.5, 7.5, 30.5};  // meged (0 & 1 &) 2 & 3 jets into one bin
+      const doubles bins3D_pT_nJet = {0., 20., 40., 70., 100., 140., 200., 290., 4000.};  // removed bin edge at 420.
+      book(_h["n_Jet_3Dbinning"],         "n_Jet_3Dbinning",  bins3D_nJet);
+      book(_h["n_Jet_3"],                         "n_Jet_3",  doubles(bins3D_nJet.begin()+1,bins3D_nJet.end()-1) );
+      book(_h["pT_HH_3DnJetbinning"], "pT_HH_3DnJetbinning",  bins3D_pT_nJet );
+      book(_h["pT_HH_3nJet"],                 "pT_HH_3nJet",  doubles(bins3D_pT_nJet.begin(),bins3D_pT_nJet.end()-1) );
+      book(_r["_3D__m_HH__pT_HH__n_Jet"],  "_3D__m_HH__pT_HH__n_Jet", bins3D_mHH
+                                                                    , bins3D_pT_nJet
+                                                                    , bins3D_nJet);
 
 
       if (_R2 || _validation14TeV) {
@@ -715,9 +715,9 @@ namespace Rivet {
       // Fill weights histogram
       const Weight _weight = event.weights()[0];  // * _reweightingConst
       _w["weights1D"]->fill(_weight, 1 / _weight);
-      // const doubles bins_3DmHH = {250., 270., 290., 310., 330., 350., 370., 390., 410., 430., 450., 490., 530., 570., 610., 650., 700., 750., 800., 850., 900., 1000., 1200., 1400., 8000.};
-      // const doubles bins_3DpT = {0., 20., 40., 70., 100., 140., 200., 290., 420., 4000.};  // added the new binedge at 420.,
-      // const doubles bins_3Dcos = {0., 0.25, 0.5, 0.75, 1.0};
+      // mHH = {250., 270., 290., 310., 330., 350., 370., 390., 410., 430., 450., 490., 530., 570., 610., 650., 700., 750., 800., 850., 900., 1000., 1200., 1400., 8000.};
+      // pT = {0., 20., 40., 70., 100., 140., 200., 290., 420., 4000.};  // added the new binedge at 420.,
+      // cos = {0., 0.25, 0.5, 0.75, 1.0};
       if (m_HH >= 270. && m_HH < 290. && pT_HH >= 20. && pT_HH < 40. && cos_theta_star >= 0. && cos_theta_star < 0.25) {
         _w["weights_280_30_0p125"]->fill(_weight, 1 / _weight);
       }
@@ -806,7 +806,7 @@ namespace Rivet {
           // bin.errW
         }
         
-        // const doubles bins_3DnJet = {-0.5, 3.5, 4.5, 5.5, 6.5, 7.5, 30.5};  // 9,  1.5, 10.5
+        // Jet = {-0.5, 3.5, 4.5, 5.5, 6.5, 7.5, 30.5};  // 9,  1.5, 10.5
         book(_pr2_n_n_Jet["number_of_entries_n_Jet_2_3"], "number_of_entries_n_Jet_2_3", _xedges_n_Jet, _yedges_n_Jet);
         book(_pr2_n_n_Jet["number_of_entries_n_Jet_4"],     "number_of_entries_n_Jet_4", _xedges_n_Jet, _yedges_n_Jet);
         book(_pr2_n_n_Jet["number_of_entries_n_Jet_5"],     "number_of_entries_n_Jet_5", _xedges_n_Jet, _yedges_n_Jet);
