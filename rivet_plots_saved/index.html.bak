@@ -2081,6 +2081,38 @@
   The larger error in the SM histogram is because of lower stats (only 1/3rd of the SM sample was analyzed).
 </pre></p>
 
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-10-08_2/index.html" style="text-decoration:none;">Successful test of analysis cuts [000044]</a></h2>
+<a  href='MY_HHBBTT_ANALYSIS_2025-10-08_2/e_m_HH.pdf' ><img src='MY_HHBBTT_ANALYSIS_2025-10-08_2/e_m_HH.png' alt='e_m_HH' style='height:200px; float:right; margin-top:-55px; margin-left:15px;'/></a>
+<p></p>
+<p id="timestamp">Generated at Wednesday, 08. October 2025 05:57PM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_MCGen_14TeV_reduced_000044_FTFT.yoda.gz:Title=cgghh0p5:LineColor=#3f90da
+</pre></p><p id=command>Description: <pre>
+  Successful test of the analysis cuts!
+  Ran over 19*2000 events of the cgghh0p5 14TeV sample
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-11-25/index.html" style="text-decoration:none;">Try of 3D rw m_HH__pT_HH__dR_HH [ctthhm0p5]</a></h2>
+<a  href='MY_HHBBTT_ANALYSIS_2025-11-25/e_m_HH.pdf' ><img src='MY_HHBBTT_ANALYSIS_2025-11-25/e_m_HH.png' alt='e_m_HH' style='height:200px; float:right; margin-top:-55px; margin-left:15px;'/></a>
+<p></p>
+<p id="timestamp">Generated at Monday, 24. November 2025 01:00AM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_MCGen_14TeV_reduced_000049_TTTF.yoda.gz:Title=EFT $ttHH$ -0.5:LineColor=#3f90da
+</pre></p><p id=command>Description: <pre>
+  Trying out to include dR_HH as a reweighting variabel for 3D rw with mHH and pTHH
+  -> look at the number_entries_plots:
+  significant parts of the 3D histogram not filled; more complex binning shape needed to make it work.
+</pre></p>
+
+<h2><a href="MY_HHBBTT_ANALYSIS_2025-11-25_1/index.html" style="text-decoration:none;">Try of 3D rw m_HH__pT_HH__dR_HH [SM]</a></h2>
+<a  href='MY_HHBBTT_ANALYSIS_2025-11-25_1/e_m_HH.pdf' ><img src='MY_HHBBTT_ANALYSIS_2025-11-25_1/e_m_HH.png' alt='e_m_HH' style='height:200px; float:right; margin-top:-55px; margin-left:15px;'/></a>
+<p></p>
+<p id="timestamp">Generated at Tuesday, 25. November 2025 11:50PM</p>
+<p id="command">Created with command: <pre>rivet-mkhtml -o rivet_plots MyOutput_HHBBTT_MCGen_14TeV_reduced_000459_TTTF.yoda.gz:Title=SM:LineColor=#3f90da
+</pre></p><p id=command>Description: <pre>
+  Trying out to include dR_HH as a reweighting variabel for 3D rw with mHH and pTHH
+  -> look at the number_entries_plots:
+  significant parts of the 3D histogram not filled; more complex binning shape needed to make it work.
+</pre></p>
+
 <p></p>
 <footer>
 </footer>

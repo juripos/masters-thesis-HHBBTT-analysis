@@ -114,10 +114,14 @@ all_hists = {}
 for fname, histoName in zip(yoda_inputs.keys(), histoNames):
     ao = yoda.read(fname, patterns=".*_3D__m_HH__pT_HH__cos_theta_star.*")
     all_hists[fname] = ao[histoName]  # ao[histoName] returns the histogram, for nominal weights
+    # number of bins is as expected: no overlow bins are present
+    assert all_hists[fname].numBins() == 24*9*4
 all_hists_wcuts = {}
 for fname, histoName in zip(yoda_inputs_wcuts.keys(), histoNames_wcuts):
     ao = yoda.read(fname, patterns=".*_3D__m_HH__pT_HH__cos_theta_star.*")
     all_hists_wcuts[fname] = ao[histoName]  # ao[histoName] returns the histogram, for nominal weights
+    # number of bins is as expected: no overlow bins are present
+    assert all_hists_wcuts[fname].numBins() == 24*9*4
     
 # -------------------------------
 # Counters
@@ -135,16 +139,6 @@ total_bins = 0
 SM_histogram = all_hists["MyOutput_HHBBTT_MCGen_14TeV_000459_TTTF.yoda.gz"]
 SM_histogram_wcuts = all_hists_wcuts["MyOutput_HHBBTT_MCGen_14TeV_000459_FTTT.yoda.gz"]
 
-# ----------- cannot loop over bins of only one hist, since the h.index() cannot be used to address bins in the other hisograms, for no reason.. ----------
-# # loop over bins of one histogram, address the others via index
-# for SM_bin in SM_histogram.bins():
-# # helper function
-# _bins = lambda h: h.bins()
-# # get number of bins in x,y,z-direction, which must be the same for all histograms
-# nx = len(SM_histogram.xMids())
-# ny = len(SM_histogram.yMids())
-# nz = len(SM_histogram.zMids())
-# ---------------------------------------------------------------------------------------------------------------------------------------------------------
 
 # collect_midpoints = [()]
 late_success = []

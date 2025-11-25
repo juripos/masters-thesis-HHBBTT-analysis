@@ -119,16 +119,6 @@ total_bins = 0
 # -------------------------------
 SM_histogram = all_hists["MyOutput_HHBBTT_MCGen_14TeV_000459_FTTT.yoda.gz"]
 
-# ----------- cannot loop over bins of only one hist, since the h.index() cannot be used to address bins in the other hisograms, for no reason.. ----------
-# # loop over bins of one histogram, address the others via index
-# for SM_bin in SM_histogram.bins():
-# # helper function
-# _bins = lambda h: h.bins()
-# # get number of bins in x,y,z-direction, which must be the same for all histograms
-# nx = len(SM_histogram.xMids())
-# ny = len(SM_histogram.yMids())
-# nz = len(SM_histogram.zMids())
-# ---------------------------------------------------------------------------------------------------------------------------------------------------------
 
 # collect_midpoints = [()]
 late_success = []
@@ -168,7 +158,7 @@ for bin_num, SM_bin in enumerate(SM_histogram.bins()):
         except yoda.RangeError as e:
             # if the same bin is empty in more than one histogram, it would need to be checked whether the fit can still be performed
             if empty_bin:
-                raise ValueError("The same bin was empty in sevaral Histograms")
+                raise ValueError("The same bin was empty in several Histograms")
             print(f"A known error occured: '{e}' , type: {type(e)}, stip to next datapoint")
             empty_bin = True
             continue
