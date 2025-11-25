@@ -24,12 +24,16 @@ histo_names = ["e_m_bb","e_m_tautau","e_m_HH","e_pT_HH","e_pT_H_lead","e_pT_H_su
                "weights_0p0_0p25", "weights_0p25_0p5", "weights_0p5_0p75", "weights_0p75_1p0", "weights_rel_errors_0p0_0p25",
                "weights_rel_errors_0p25_0p5", "weights_rel_errors_0p5_0p75", "weights_rel_errors_0p75_1p0","weights_280_30_0p125",
                "e_n_Jet_3Dbinning", "e_pT_HH_3DnJetbinning", "number_of_entries_n_Jet_2_3", "number_of_entries_n_Jet_4", "number_of_entries_n_Jet_5",
-               "number_of_entries_n_Jet_6", "number_of_entries_n_Jet_15", "number_of_entries_n_Jet_7" ]
+               "number_of_entries_n_Jet_6", "number_of_entries_n_Jet_15", "number_of_entries_n_Jet_7",
+               "number_of_entries_dR_HH_0_2p2", "number_of_entries_dR_HH_2p2_2p8", "number_of_entries_dR_HH_2p8_3p4", "number_of_entries_dR_HH_3p4_4",
+               "number_of_entries_dR_HH_4_5", "number_of_entries_dR_HH_5_8"
+                ]
 
 profile_names2D = [ "number_of_entries_0p0_0p25",  "number_of_entries_0p25_0p5",  "number_of_entries_0p5_0p75",  "number_of_entries_0p75_1p0",
                               "weights_0p0_0p25",            "weights_0p25_0p5",            "weights_0p5_0p75",            "weights_0p75_1p0",
                    "weights_rel_errors_0p0_0p25", "weights_rel_errors_0p25_0p5", "weights_rel_errors_0p5_0p75", "weights_rel_errors_0p75_1p0",
                    "number_of_entries_n_Jet_2_3", "number_of_entries_n_Jet_4", "number_of_entries_n_Jet_5", "number_of_entries_n_Jet_6", "number_of_entries_n_Jet_15", "number_of_entries_n_Jet_7",
+                   "number_of_entries_dR_HH_0_2p2", "number_of_entries_dR_HH_2p2_2p8", "number_of_entries_dR_HH_2p8_3p4", "number_of_entries_dR_HH_3p4_4", "number_of_entries_dR_HH_4_5", "number_of_entries_dR_HH_5_8"
                    ]
 
 correction_2DPlots_filename_correct = "./correcting_plots/2DPlots_correct_pattern.txt"
