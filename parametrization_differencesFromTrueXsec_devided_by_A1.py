@@ -16,66 +16,72 @@ from get_parametrization_wcuts import param_list as param_wcuts_list
 # param_list
 # param_wcuts_list
 
-histo_entries = (param_wcuts_list - param_list)/param_list
+# histo_entries = (param_wcuts_list - param_list)/param_list
+histo_entries = []
 
-# vmin_quadratic_ggHH = -1
-# vmax_quadratic_ggHH = 1
-# vmin_quadratic_ttHH = -1
-# vmax_quadratic_ttHH = 1
-# vmin_lin_ggHH = -1
-# vmax_lin_ggHH = 1
-# vmin_lin_ttHH = -1
-# vmax_lin_ttHH = 1
+vmax_quadratic_ggHH = 0
+vmax_quadratic_ttHH = 0
+vmax_lin_ggHH = 0
+vmax_lin_ttHH = 0
+for h_num, (params_slice, params_slice_wcuts) in enumerate(zip(param_list, param_wcuts_list), 1):
+    # "[1, cgghh**2, ctthh**2, ctthh*cgghh, ctthh, cgghh]"
+    #  [0,        1,        2,           3,     4,     5]
+    #  ... = params_slice[allInX,allInY,indexInParams]
+    # w/o cuts
+    constant_entries = params_slice[:,:,0]
+    quadratic_entries_gghh_over_A1 = params_slice[:,:,1] / constant_entries
+    linear_entries_gghh_over_A1 = params_slice[:,:,5] / constant_entries
+    quadratic_entries_tthh_over_A1 = params_slice[:,:,2] / constant_entries
+    linear_entries_tthh_over_A1 = params_slice[:,:,4] / constant_entries
+    
+    # w/ cuts
+    constant_entries_wcuts = params_slice_wcuts[:,:,0]
+    quadratic_entries_gghh_over_A1_wcuts = params_slice_wcuts[:,:,1] / constant_entries_wcuts
+    linear_entries_gghh_over_A1_wcuts = params_slice_wcuts[:,:,5] / constant_entries_wcuts
+    quadratic_entries_tthh_over_A1_wcuts = params_slice_wcuts[:,:,2] / constant_entries_wcuts
+    linear_entries_tthh_over_A1_wcuts = params_slice_wcuts[:,:,4] / constant_entries_wcuts
 
+    # (w/ - w/o) / (w/o) for quadratic_gghh, linear_gghh, quadratic_tthh, linear_tthh 
+    entry = {
+        "quadratic_gghh" : (quadratic_entries_gghh_over_A1_wcuts - quadratic_entries_gghh_over_A1) / quadratic_entries_gghh_over_A1,
+        "linear_gghh" : (linear_entries_gghh_over_A1_wcuts - linear_entries_gghh_over_A1) / linear_entries_gghh_over_A1,
+        "quadratic_tthh" : (quadratic_entries_tthh_over_A1_wcuts - quadratic_entries_tthh_over_A1) / quadratic_entries_tthh_over_A1,
+        "linear_tthh" : (linear_entries_tthh_over_A1_wcuts - linear_entries_tthh_over_A1) / linear_entries_tthh_over_A1,
+    }
+    histo_entries.append(entry)
 
-(vmax_quadratic_ggHH, vmin_quadratic_ggHH) = (histo_entries[:,:,:,1].max(), histo_entries[:,:,:,1].min())
-(vmax_lin_ggHH, vmin_lin_ggHH)             = (histo_entries[:,:,:,5].max(), histo_entries[:,:,:,5].min())
-(vmax_quadratic_ttHH, vmin_quadratic_ttHH) = (histo_entries[:,:,:,2].max(), histo_entries[:,:,:,2].min())
-(vmax_lin_ttHH, vmin_lin_ttHH)             = (histo_entries[:,:,:,4].max(), histo_entries[:,:,:,4].min())
+    vmax_quadratic_ggHH = max(vmax_quadratic_ggHH, np.percentile(entry["quadratic_gghh"], 99))
+    vmax_lin_ggHH =       max(vmax_lin_ggHH,       np.percentile(entry["linear_gghh"], 99))
+    vmax_quadratic_ttHH = max(vmax_quadratic_ttHH, np.percentile(entry["quadratic_tthh"], 99))
+    vmax_lin_ttHH =       max(vmax_lin_ttHH,       np.percentile(entry["linear_tthh"], 99))
 
-print((param_list.max(), param_wcuts_list.max()), (param_list.min(),param_wcuts_list.min()))
-print("max/min relative differences: ",
-      "\nggHH^2: ", (vmax_quadratic_ggHH, vmin_quadratic_ggHH),
-      "\nggHH: ",   (vmax_lin_ggHH, vmin_lin_ggHH)            ,
-      "\nttHH^2: ", (vmax_quadratic_ttHH, vmin_quadratic_ttHH),
-      "\nttHH: ",   (vmax_lin_ttHH, vmin_lin_ttHH)            ,
-      )
-
-
-vmin_quadratic_ggHH, vmax_quadratic_ggHH = np.percentile(histo_entries[:, :, :, 1], 1), np.percentile(histo_entries[:, :, :, 1], 99)
-vmin_lin_ggHH, vmax_lin_ggHH             = np.percentile(histo_entries[:, :, :, 5], 1), np.percentile(histo_entries[:, :, :, 5], 99)
-vmin_quadratic_ttHH, vmax_quadratic_ttHH = np.percentile(histo_entries[:, :, :, 2], 1), np.percentile(histo_entries[:, :, :, 2], 99)
-vmin_lin_ttHH, vmax_lin_ttHH             = np.percentile(histo_entries[:, :, :, 4], 1), np.percentile(histo_entries[:, :, :, 4], 99)
-
-print("max/min relative differences: ",
-      "\nggHH^2: ", (vmax_quadratic_ggHH, vmin_quadratic_ggHH),
-      "\nggHH: ",   (vmax_lin_ggHH, vmin_lin_ggHH)            ,
-      "\nttHH^2: ", (vmax_quadratic_ttHH, vmin_quadratic_ttHH),
-      "\nttHH: ",   (vmax_lin_ttHH, vmin_lin_ttHH)            ,
-      )
+vmin_quadratic_ggHH = -vmax_quadratic_ggHH
+# vmin_quadratic_ttHH = -vmax_quadratic_ttHH
+vmax_quadratic_ttHH = 0.3
+vmin_quadratic_ttHH = -0.3
+vmin_lin_ggHH = -vmax_lin_ggHH
+vmin_lin_ttHH = -vmax_lin_ttHH
 
 hoehe = 8
 
 # iterate through cosThetaStar bins
 for h_num, cos_slice in enumerate(histo_entries, 1):
-    # "[1, cgghh**2, ctthh**2, ctthh*cgghh, ctthh, cgghh]"
-    #  [0,        1,        2,           3,     4,     5]
-    #  ... = cos_slice[allInX,allInY,indexInParams]
-    quadratic_entries_gghh = cos_slice[:,:,1]
-    linear_entries_gghh = cos_slice[:,:,5]
-    quadratic_entries_tthh = cos_slice[:,:,2]
-    linear_entries_tthh = cos_slice[:,:,4]
+
+    quadratic_gghh = cos_slice["quadratic_gghh"]
+    linear_gghh = cos_slice["linear_gghh"]
+    quadratic_tthh = cos_slice["quadratic_tthh"]
+    linear_tthh = cos_slice["linear_tthh"]
 
 
 
-    for h2, h2_name in zip([quadratic_entries_gghh, quadratic_entries_tthh ],
+    for h2, h2_name in zip([quadratic_gghh, quadratic_tthh ],
                            ["quadratic_ggHH", "quadratic_ttHH"]):
         i = 2 if h2_name[-4:] == "ggHH" else 3
         
         fig, ax1 = plt.subplots(1, 1, figsize=[hoehe/2.54*1.4, hoehe/2.54])
-        mash, cbar = atlas_mpl_style.plot.plot_2d(SM_histogram.xEdges(), SM_histogram.yEdges(), h2, ax=ax1,
-                                                #   vmin = vmin_quadratic_ggHH if h2_name[-4:] == "ggHH" else vmin_quadratic_ttHH,
-                                                #   vmax = vmax_quadratic_ggHH if h2_name[-4:] == "ggHH" else vmax_quadratic_ttHH
+        mash, cbar = atlas_mpl_style.plot.plot_2d(SM_histogram.xEdges(), SM_histogram.yEdges(), h2, ax=ax1, cmap="coolwarm",
+                                                  vmin = vmin_quadratic_ggHH if h2_name[-4:] == "ggHH" else vmin_quadratic_ttHH,
+                                                  vmax = vmax_quadratic_ggHH if h2_name[-4:] == "ggHH" else vmax_quadratic_ttHH
                                                   )
 
         ax1.set_xlim((250,2000))
@@ -88,18 +94,18 @@ for h_num, cos_slice in enumerate(histo_entries, 1):
         # cbar.set_label(r"$A^\mathrm{"f"{h2_name[:-5]}"r"}_{"f"{h2_name[-4:]}"r"}$")
         # cbar.set_label(r"$(A_\mathrm{w/ ~cuts} - A_\mathrm{w/o ~cuts}) / A_\mathrm{w/o ~cuts}~|^\mathrm{"f"{h2_name[:-5]}"r"}_{"f"{h2_name[-4:]}"r"}$")
         # cbar.set_label(r"relative difference of fit results $|^\mathrm{"f"{h2_name[:-5]}"r"}_{"f"{h2_name[-4:]}"r"}$")
-        cbar.set_label(r"$(A^\mathrm{w/}_{"f"{i}"r"} - A^\mathrm{w/o}_{"f"{i}"r"}) / A^\mathrm{w/o}_{"f"{i}"r"}$")
+        cbar.set_label(r"$((A^\mathrm{w/}_{"f"{i}"r"}/A_1^\mathrm{w/}) - (A^\mathrm{w/o}_{"f"{i}"r"}/A_1^\mathrm{w/o})) / (A^\mathrm{w/o}_{"f"{i}"r"}/A_1^\mathrm{w/o})$")
         plt.tight_layout()
         
-        fig.savefig(f"/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots_direct_differences/hist_parab_diffs_{h2_name}_cosBin{h_num}.pdf", pad_inches=-1)
+        fig.savefig(f"/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots_direct_differences_div_by_A1/hist_parab_diffs_{h2_name}_cosBin{h_num}.pdf", pad_inches=-1)
         plt.close()
 
-    for h2, h2_name in zip([linear_entries_gghh, linear_entries_tthh ],
+    for h2, h2_name in zip([linear_gghh, linear_tthh ],
                            ["linear_ggHH", "linear_ttHH"]):
         i = 6 if h2_name[-4:] == "ggHH" else 5
     
         fig, ax1 = plt.subplots(1, 1, figsize=[hoehe/2.54*1.4, hoehe/2.54])
-        mash, cbar = atlas_mpl_style.plot.plot_2d(SM_histogram.xEdges(), SM_histogram.yEdges(), h2, ax=ax1,
+        mash, cbar = atlas_mpl_style.plot.plot_2d(SM_histogram.xEdges(), SM_histogram.yEdges(), h2, ax=ax1, cmap="coolwarm",
                                                   vmin = vmin_lin_ggHH if h2_name[-4:] == "ggHH" else vmin_lin_ttHH,
                                                   vmax = vmax_lin_ggHH if h2_name[-4:] == "ggHH" else vmax_lin_ttHH
                                                   )
@@ -114,10 +120,10 @@ for h_num, cos_slice in enumerate(histo_entries, 1):
         # cbar.set_label(r"$A^\mathrm{"f"{h2_name[:-5]}"r"}_{"f"{h2_name[-4:]}"r"}$")
         # cbar.set_label(r"$(A_\mathrm{w/ ~cuts} - A_\mathrm{w/o ~cuts}) / A_\mathrm{w/o ~cuts}~|^\mathrm{"f"{h2_name[:-5]}"r"}_{"f"{h2_name[-4:]}"r"}$")
         # cbar.set_label(r"relative difference of fit results $|^\mathrm{"f"{h2_name[:-5]}"r"}_{"f"{h2_name[-4:]}"r"}$")
-        cbar.set_label(r"$(A^\mathrm{w/}_{"f"{i}"r"} - A^\mathrm{w/o}_{"f"{i}"r"}) / A^\mathrm{w/o}_{"f"{i}"r"}$")
+        cbar.set_label(r"$((A^\mathrm{w/}_{"f"{i}"r"}/A_1^\mathrm{w/}) - (A^\mathrm{w/o}_{"f"{i}"r"}/A_1^\mathrm{w/o})) / (A^\mathrm{w/o}_{"f"{i}"r"}/A_1^\mathrm{w/o})$")
         plt.tight_layout()
         
-        fig.savefig(f"/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots_direct_differences/hist_parab_diffs_{h2_name}_cosBin{h_num}.pdf", pad_inches=-1)
+        fig.savefig(f"/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots_direct_differences_div_by_A1/hist_parab_diffs_{h2_name}_cosBin{h_num}.pdf", pad_inches=-1)
         plt.close()
 
 
@@ -128,7 +134,7 @@ from os import walk
 from os.path import join
 
 pdffiles = []
-for (dirpath, dirnames, filenames) in walk("/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots_direct_differences/"):
+for (dirpath, dirnames, filenames) in walk("/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots_direct_differences_div_by_A1/"):
     pdffiles.extend([join(dirpath, f) for f in filenames if f[-4:] == ".pdf" and f != "merged.pdf" and f != "merged_hot_cold.pdf"])
     break
 
@@ -142,4 +148,4 @@ for pdf in pdffiles:
     with fitz.open(pdf) as mfile:
         result.insert_pdf(mfile)
     
-result.save("/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots_direct_differences/merged.pdf")
+result.save("/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots_direct_differences_div_by_A1/merged.pdf")

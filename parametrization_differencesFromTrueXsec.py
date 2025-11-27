@@ -42,6 +42,8 @@ print("max/min relative differences: ",
       )
 
 
+vmin_const, vmax_const = np.percentile(histo_entries[:, :, :, 0], 1), np.percentile(histo_entries[:, :, :, 0], 99)
+
 vmin_quadratic_ggHH, vmax_quadratic_ggHH = np.percentile(histo_entries[:, :, :, 1], 1), np.percentile(histo_entries[:, :, :, 1], 99)
 vmin_lin_ggHH, vmax_lin_ggHH             = np.percentile(histo_entries[:, :, :, 5], 1), np.percentile(histo_entries[:, :, :, 5], 99)
 vmin_quadratic_ttHH, vmax_quadratic_ttHH = np.percentile(histo_entries[:, :, :, 2], 1), np.percentile(histo_entries[:, :, :, 2], 99)
@@ -61,6 +63,7 @@ for h_num, cos_slice in enumerate(histo_entries, 1):
     # "[1, cgghh**2, ctthh**2, ctthh*cgghh, ctthh, cgghh]"
     #  [0,        1,        2,           3,     4,     5]
     #  ... = cos_slice[allInX,allInY,indexInParams]
+    constant_entries = cos_slice[:,:,0]
     quadratic_entries_gghh = cos_slice[:,:,1]
     linear_entries_gghh = cos_slice[:,:,5]
     quadratic_entries_tthh = cos_slice[:,:,2]
@@ -74,8 +77,8 @@ for h_num, cos_slice in enumerate(histo_entries, 1):
         
         fig, ax1 = plt.subplots(1, 1, figsize=[hoehe/2.54*1.4, hoehe/2.54])
         mash, cbar = atlas_mpl_style.plot.plot_2d(SM_histogram.xEdges(), SM_histogram.yEdges(), h2, ax=ax1,
-                                                #   vmin = vmin_quadratic_ggHH if h2_name[-4:] == "ggHH" else vmin_quadratic_ttHH,
-                                                #   vmax = vmax_quadratic_ggHH if h2_name[-4:] == "ggHH" else vmax_quadratic_ttHH
+                                                  vmin = vmin_quadratic_ggHH if h2_name[-4:] == "ggHH" else vmin_quadratic_ttHH,
+                                                  vmax = vmax_quadratic_ggHH if h2_name[-4:] == "ggHH" else vmax_quadratic_ttHH
                                                   )
 
         ax1.set_xlim((250,2000))
@@ -102,6 +105,32 @@ for h_num, cos_slice in enumerate(histo_entries, 1):
         mash, cbar = atlas_mpl_style.plot.plot_2d(SM_histogram.xEdges(), SM_histogram.yEdges(), h2, ax=ax1,
                                                   vmin = vmin_lin_ggHH if h2_name[-4:] == "ggHH" else vmin_lin_ttHH,
                                                   vmax = vmax_lin_ggHH if h2_name[-4:] == "ggHH" else vmax_lin_ttHH
+                                                  )
+
+        ax1.set_xlim((250,2000))
+        ax1.set_ylim((1,500))
+        ax1.set_xscale('log')
+        # ax1.set_yscale('log')
+        ax1.set_aspect("auto")
+        ax1.set_xlabel(r"$m_{HH}$ [GeV]")
+        ax1.set_ylabel(r"$p_{\mathrm{T},HH}$ [GeV]")
+        # cbar.set_label(r"$A^\mathrm{"f"{h2_name[:-5]}"r"}_{"f"{h2_name[-4:]}"r"}$")
+        # cbar.set_label(r"$(A_\mathrm{w/ ~cuts} - A_\mathrm{w/o ~cuts}) / A_\mathrm{w/o ~cuts}~|^\mathrm{"f"{h2_name[:-5]}"r"}_{"f"{h2_name[-4:]}"r"}$")
+        # cbar.set_label(r"relative difference of fit results $|^\mathrm{"f"{h2_name[:-5]}"r"}_{"f"{h2_name[-4:]}"r"}$")
+        cbar.set_label(r"$(A^\mathrm{w/}_{"f"{i}"r"} - A^\mathrm{w/o}_{"f"{i}"r"}) / A^\mathrm{w/o}_{"f"{i}"r"}$")
+        plt.tight_layout()
+        
+        fig.savefig(f"/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots_direct_differences/hist_parab_diffs_{h2_name}_cosBin{h_num}.pdf", pad_inches=-1)
+        plt.close()
+
+    for h2, h2_name in zip([constant_entries ],
+                           ["constant_entries"]):
+        i = 1
+    
+        fig, ax1 = plt.subplots(1, 1, figsize=[hoehe/2.54*1.4, hoehe/2.54])
+        mash, cbar = atlas_mpl_style.plot.plot_2d(SM_histogram.xEdges(), SM_histogram.yEdges(), h2, ax=ax1,
+                                                  vmin = vmin_const,
+                                                  vmax = vmax_const
                                                   )
 
         ax1.set_xlim((250,2000))
