@@ -445,8 +445,53 @@ namespace Rivet {
       
       // Find bjets:
       // Select jets ghost-associated to B-hadrons with a certain fiducial selection
-      Jets bjets = select(jets, hasBTag());
+      Jets bjets = select(jets, hasBTag(_analysisCuts ? Cuts::abseta < 2.5 : Cuts::NOCUT ));
       _cutflows->fillnext("Taus", taus.size() > 1 && bjets.size() > 1); // "finding bjets"
+
+
+      // preselection of events like legacy analysis (had-had channel)
+      if (_analysisCuts) {
+        Jets no_bjets = select(jets, !hasBTag(_analysisCuts ? Cuts::abseta < 2.5 : Cuts::NOCUT ));
+  
+        /// @todo check right in the start that exactly taus.size() == 2 ?
+        if (taus.size() < 2) vetoEvent;
+  
+        // ----------------------------------
+        // bjet selections:
+        // ----------------------------------
+        if ( !(bjets.size() == 2) ) vetoEvent;
+        if ( !(bjets[0].pT() > bjets[1].pT() && bjets[0].pT() > 45*GeV && bjets[1].pT() > 20*GeV) ) vetoEvent;
+        
+        // ----------------------------------
+        // tau_had tau_had selections:
+        // ----------------------------------
+        // veto if no two taus with opposite charge exist
+        bool _oppositeCharge = false;
+        size_t _i = 0;
+        for ( const Particle& tau : taus )  {
+          if ( oppCharge(taus[0], tau) ) {
+            _oppositeCharge = true;
+            break;
+          }
+          ++_i;
+        }
+        if (!_oppositeCharge) vetoEvent;
+        if (_i == 0) {
+          std::cerr << YELLOW "Error: " RESET "something went really wrong!" << std::endl;
+          std::exit(EXIT_FAILURE);
+        }
+  
+        bool _STT = false;
+        if (taus[0].pT() > 100*GeV && taus[_i].pT() > 25*GeV) _STT = true;
+        bool _DTT = false;
+        if ((taus[0].pT() > 40*GeV && taus[_i].pT() > 30*GeV) && (no_bjets.size() > 0 && ( (no_bjets[0].pT() > 80*GeV && deltaR(taus[0], taus[1]) < 2.5) || (no_bjets.size() >= 2 && no_bjets[1].pT() > 45*GeV) ) )) _DTT = true;
+
+        /// @todo what should i do with this? 
+        /// the analysis sais: for events satisfying both triggers, STT offline cuts are used, otherwise the respective one is used
+        /// but i don't know which trigger my event would pass
+
+        //
+      }
 
       // Make sure enough particles are present
       if (_analysisCuts) {
