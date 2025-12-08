@@ -29,6 +29,12 @@ def my_chi2(yvals1 : np.array, yerrs1 : np.array, yvals2 : np.array, yerrs2 : np
     s2i = yerrs2i
     """
 
+    # Used for testing
+    # Result: the definition of chi2 is sensitive to the normalization of only the data (yvals2 *= 2),
+    #         but not to a scaling of data+errors (yvals2 *= 2 & yerrs2 *= 2).
+    # yvals2 *= 2
+    # yerrs2 *= 2
+
     # Create mask to ignore bins with both errors = 0
     valid_bins = (yerrs1 > 0) | (yerrs2 > 0)
 
