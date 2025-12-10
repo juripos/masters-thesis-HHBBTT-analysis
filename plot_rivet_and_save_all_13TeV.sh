@@ -2,8 +2,10 @@
 
 echo "NOTE: for the validation plots, extra steps are neccesary: "\
 "_validation14TeV in the analysis.cc needs to be set to true manually,"\
-"such that the binning histo binning is comparible and histos are normalized"
-echo
+"such that the binning histo binning is comparible and histos are normalized"\
+"-> this is readily implemented in the 14TeV-sample-validation branch"
+echo OBS: the validation part needs to be executed by copying the commands. "(Not clear why)"
+echo ""
 
 ### complete plotting: (13 TeV) ################
 
