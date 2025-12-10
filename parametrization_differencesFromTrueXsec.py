@@ -33,13 +33,13 @@ histo_entries = (param_wcuts_list - param_list)/param_list
 (vmax_quadratic_ttHH, vmin_quadratic_ttHH) = (histo_entries[:,:,:,2].max(), histo_entries[:,:,:,2].min())
 (vmax_lin_ttHH, vmin_lin_ttHH)             = (histo_entries[:,:,:,4].max(), histo_entries[:,:,:,4].min())
 
-print((param_list.max(), param_wcuts_list.max()), (param_list.min(),param_wcuts_list.min()))
-print("max/min relative differences: ",
-      "\nggHH^2: ", (vmax_quadratic_ggHH, vmin_quadratic_ggHH),
-      "\nggHH: ",   (vmax_lin_ggHH, vmin_lin_ggHH)            ,
-      "\nttHH^2: ", (vmax_quadratic_ttHH, vmin_quadratic_ttHH),
-      "\nttHH: ",   (vmax_lin_ttHH, vmin_lin_ttHH)            ,
-      )
+# print((param_list.max(), param_wcuts_list.max()), (param_list.min(),param_wcuts_list.min()))
+# print("max/min relative differences: ",
+#       "\nggHH^2: ", (vmax_quadratic_ggHH, vmin_quadratic_ggHH),
+#       "\nggHH: ",   (vmax_lin_ggHH, vmin_lin_ggHH)            ,
+#       "\nttHH^2: ", (vmax_quadratic_ttHH, vmin_quadratic_ttHH),
+#       "\nttHH: ",   (vmax_lin_ttHH, vmin_lin_ttHH)            ,
+#       )
 
 
 vmin_const, vmax_const = np.percentile(histo_entries[:, :, :, 0], 1), np.percentile(histo_entries[:, :, :, 0], 99)
@@ -49,12 +49,23 @@ vmin_lin_ggHH, vmax_lin_ggHH             = np.percentile(histo_entries[:, :, :, 
 vmin_quadratic_ttHH, vmax_quadratic_ttHH = np.percentile(histo_entries[:, :, :, 2], 1), np.percentile(histo_entries[:, :, :, 2], 99)
 vmin_lin_ttHH, vmax_lin_ttHH             = np.percentile(histo_entries[:, :, :, 4], 1), np.percentile(histo_entries[:, :, :, 4], 99)
 
-print("max/min relative differences: ",
-      "\nggHH^2: ", (vmax_quadratic_ggHH, vmin_quadratic_ggHH),
-      "\nggHH: ",   (vmax_lin_ggHH, vmin_lin_ggHH)            ,
-      "\nttHH^2: ", (vmax_quadratic_ttHH, vmin_quadratic_ttHH),
-      "\nttHH: ",   (vmax_lin_ttHH, vmin_lin_ttHH)            ,
-      )
+# print("max/min relative differences: ",
+#       "\nggHH^2: ", (vmax_quadratic_ggHH, vmin_quadratic_ggHH),
+#       "\nggHH: ",   (vmax_lin_ggHH, vmin_lin_ggHH)            ,
+#       "\nttHH^2: ", (vmax_quadratic_ttHH, vmin_quadratic_ttHH),
+#       "\nttHH: ",   (vmax_lin_ttHH, vmin_lin_ttHH)            ,
+#       )
+
+vmin_quadratic_ggHH = -0.8
+vmax_quadratic_ggHH = -0.35
+vmin_lin_ggHH = -0.8
+vmax_lin_ggHH = -0.35
+vmin_quadratic_ttHH = -0.8
+vmax_quadratic_ttHH = -0.35
+vmin_lin_ttHH = -0.8
+vmax_lin_ttHH = -0.35
+vmin_const = -0.8
+vmax_const = -0.35
 
 hoehe = 8
 
@@ -70,9 +81,11 @@ for h_num, cos_slice in enumerate(histo_entries, 1):
     linear_entries_tthh = cos_slice[:,:,4]
 
 
+    # generic_label = ""
+    generic_label = "_generic_label"
 
     for h2, h2_name in zip([quadratic_entries_gghh, quadratic_entries_tthh ],
-                           ["quadratic_ggHH", "quadratic_ttHH"]):
+                           [f"quadratic{generic_label}_ggHH", f"quadratic{generic_label}_ttHH"]):
         i = 2 if h2_name[-4:] == "ggHH" else 3
         
         fig, ax1 = plt.subplots(1, 1, figsize=[hoehe/2.54*1.4, hoehe/2.54])
@@ -91,11 +104,16 @@ for h_num, cos_slice in enumerate(histo_entries, 1):
         # cbar.set_label(r"$A^\mathrm{"f"{h2_name[:-5]}"r"}_{"f"{h2_name[-4:]}"r"}$")
         # cbar.set_label(r"$(A_\mathrm{w/ ~cuts} - A_\mathrm{w/o ~cuts}) / A_\mathrm{w/o ~cuts}~|^\mathrm{"f"{h2_name[:-5]}"r"}_{"f"{h2_name[-4:]}"r"}$")
         # cbar.set_label(r"relative difference of fit results $|^\mathrm{"f"{h2_name[:-5]}"r"}_{"f"{h2_name[-4:]}"r"}$")
-        cbar.set_label(r"$(A^\mathrm{w/}_{"f"{i}"r"} - A^\mathrm{w/o}_{"f"{i}"r"}) / A^\mathrm{w/o}_{"f"{i}"r"}$")
+        # cbar.set_label(r"$(A^\mathrm{w/}_{"f"{i}"r"} - A^\mathrm{w/o}_{"f"{i}"r"}) / A^\mathrm{w/o}_{"f"{i}"r"}$")
+        # generic label:
+        cbar.set_label(r"$(A^\mathrm{w/}_i - A^\mathrm{w/o}_i) / A^\mathrm{w/o}_i$")
         plt.tight_layout()
         
         fig.savefig(f"/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots_direct_differences/hist_parab_diffs_{h2_name}_cosBin{h_num}.pdf", pad_inches=-1)
         plt.close()
+
+    print("Warning: generic_label is used")
+    continue
 
     for h2, h2_name in zip([linear_entries_gghh, linear_entries_tthh ],
                            ["linear_ggHH", "linear_ttHH"]):

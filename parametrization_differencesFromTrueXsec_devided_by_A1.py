@@ -55,11 +55,13 @@ for h_num, (params_slice, params_slice_wcuts) in enumerate(zip(param_list, param
     vmax_quadratic_ttHH = max(vmax_quadratic_ttHH, np.percentile(entry["quadratic_tthh"], 99))
     vmax_lin_ttHH =       max(vmax_lin_ttHH,       np.percentile(entry["linear_tthh"], 99))
 
+vmax_quadratic_ggHH = 0.25
 vmin_quadratic_ggHH = -vmax_quadratic_ggHH
-# vmin_quadratic_ttHH = -vmax_quadratic_ttHH
-vmax_quadratic_ttHH = 0.3
-vmin_quadratic_ttHH = -0.3
+vmax_quadratic_ttHH = 0.25
+vmin_quadratic_ttHH = -vmax_quadratic_ttHH
+vmax_lin_ggHH = 0.8
 vmin_lin_ggHH = -vmax_lin_ggHH
+vmax_lin_ttHH = 0.6
 vmin_lin_ttHH = -vmax_lin_ttHH
 
 hoehe = 8

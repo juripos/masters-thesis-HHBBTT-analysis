@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# for getting the *__customRwBins.yoda.gz files, simply put "m_HH" into reweightingVars
+# in the local_jO_600459_cHHH01d0.py (which is not the one used when reweighting, and since no rw sample is 
+# provided, nothing will happen). Same for all the wilson coeffs with local_jO_602744_c**.py
 echo 'WARNING: *__customRwBins.yoda.gz must exist already, make sure it is plotted (manually aktivating it in ./plot_rivet.sh)'
 echo 'WARNING: make sure, SM reweighted is plotted before the EFT sample (manually swapping positions in ./plot_rivet_reweighting.sh)'
 

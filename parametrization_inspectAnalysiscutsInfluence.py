@@ -546,10 +546,10 @@ for h_num, cos_slice in enumerate(histo_entries, 1):
     quadratic_entries_tthh = cos_slice[:,:,2]
     linear_entries_tthh = cos_slice[:,:,4]
 
-
+    generic_label = "_generic_label"
 
     for h2, h2_name in zip([quadratic_entries_gghh, quadratic_entries_tthh ],
-                           ["quadratic_ggHH", "quadratic_ttHH"]):
+                           [f"quadratic{generic_label}_ggHH", f"quadratic{generic_label}_ttHH"]):
         i = 2 if h2_name[-4:] == "ggHH" else 3
         
         fig, ax1 = plt.subplots(1, 1, figsize=[hoehe/2.54*1.4, hoehe/2.54])
@@ -566,11 +566,14 @@ for h_num, cos_slice in enumerate(histo_entries, 1):
         # cbar.set_label(r"$A^\mathrm{"f"{h2_name[:-5]}"r"}_{"f"{h2_name[-4:]}"r"}$")
         # cbar.set_label(r"$(A_\mathrm{w/ ~cuts} - A_\mathrm{w/o ~cuts}) / A_\mathrm{w/o ~cuts}~|^\mathrm{"f"{h2_name[:-5]}"r"}_{"f"{h2_name[-4:]}"r"}$")
         # cbar.set_label(r"relative difference of fit results $|^\mathrm{"f"{h2_name[:-5]}"r"}_{"f"{h2_name[-4:]}"r"}$")
-        cbar.set_label(r"$(A^\mathrm{w/}_{"f"{i}"r"} - A^\mathrm{w/o}_{"f"{i}"r"}) / A^\mathrm{w/o}_{"f"{i}"r"}$")
+        cbar.set_label(r"$(A^\mathrm{w/}_i - A^\mathrm{w/o}_i) / A^\mathrm{w/o}_i$")
         plt.tight_layout()
         
         fig.savefig(f"/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots_SM_ref/hist_parab_diffs_{h2_name}_cosBin{h_num}.pdf", pad_inches=-1)
         plt.close()
+
+    print("Warning: generic_label is used")
+    continue
 
     for h2, h2_name in zip([linear_entries_gghh, linear_entries_tthh ],
                            ["linear_ggHH", "linear_ttHH"]):
