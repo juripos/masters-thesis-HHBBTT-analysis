@@ -199,6 +199,35 @@ for bin_num, SM_bin in enumerate(SM_histogram.bins()):
 
         params = [coeff for (operator_content, coeff) in param]
 
+        # write results to Json file
+# [
+#     {
+#         "PtHH_bin":[
+#             0.0,
+#             20.0
+#         ],
+#         "CosThetaStar_bin":[
+#             0.0,
+#             0.25
+#         ],
+#         "mhh_bin":[
+#             250.0,
+#             270.0
+#         ],
+#         "A_coefficients":[
+#             0.000109922,
+#             0.0003763053,
+#             0.0000085579
+#         ]
+#     },
+# ]
+        json_bin = { "PtHH_bin":         [SM_bin.yMin(), SM_bin.yMax()] ,
+                     "CosThetaStar_bin": [SM_bin.zMin(), SM_bin.zMax()] ,
+                     "mhh_bin":          [SM_bin.xMin(), SM_bin.xMax()] , 
+                     "A_coefficients":   params
+                   }
+        results.append(json_bin)
+
         # store p-value
         p_vals[z(bin_num)][x(bin_num)][y(bin_num)] = p_val
 
@@ -340,7 +369,7 @@ for bin_num, SM_bin in enumerate(SM_histogram.bins()):
             # save the figure
             # ---------------------------------
 
-            fig.savefig(f"/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots_wcuts/bin_{total_bins}.pdf", bbox_inches="tight", pad_inches=0.05)
+            # fig.savefig(f"/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots_wcuts/bin_{total_bins}.pdf", bbox_inches="tight", pad_inches=0.05)
             plt.close()
 
         break
@@ -390,10 +419,12 @@ print('histo1d:',histo1d)
 fig, ax1 = plt.subplots(1, 1, figsize=[hoehe/2.54*1.4, hoehe/2.54])
 atlas_mpl_style.plot.plot_1d(r"p-values", np.array([i/40 for i in range(41)]), histo1d, color='#3f90da')
 ax1.set_aspect("auto")
-ax1.legend()
+# ax1.legend()
+ax1.set_xlabel(r"p-values", loc="right")
+ax1.set_ylabel("count", loc="top")
 atlasify(False, axes=ax1, enlarge=1)
 
-fig.savefig("/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots_wcuts/hist.pdf", pad_inches=0)
+fig.savefig("/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots_wcuts/hist.pdf", bbox_inches="tight", pad_inches=0.1)
 
 
 # -------------------------------
@@ -418,6 +449,13 @@ for pdf in pdffiles:
         result.insert_pdf(mfile)
     
 result.save("/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots_wcuts/merged.pdf")
+
+
+# -------------------------------
+# Store results to ACoefs.json for the klambdareweighttool
+# -------------------------------
+with open("/home/fr/fr_jp342/my-hhbbtt-analysis-project/reweighting_14TeV_wcuts/ACoefs/HEFT/HLLHC/ACoefs.json", "w") as f:
+    json.dump(results, f, indent = 4)
 
 
 # -------------------------------

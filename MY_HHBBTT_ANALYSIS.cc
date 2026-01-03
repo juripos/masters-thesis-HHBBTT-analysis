@@ -123,7 +123,7 @@ namespace Rivet {
           }
 
           // Reading the reweighting file to the std::vector<double> _reweightingInputValues
-          if (_variableName == "3D_EFT" || _variableName == "3D_EFT_14TeV" || _variableName == "3D_EFT_14TeV_nJet") {
+          if (_variableName == "3D_EFT" || _variableName == "3D_EFT_14TeV" || _variableName == "3D_EFT_14TeV_nJet" || _variableName == "3D_EFT_14TeV_wcuts") {
             string key;
             double value;
             while (_inputFile >> key >> value ) {
@@ -582,6 +582,10 @@ namespace Rivet {
       const double eta_Htautau = mom_tautau.eta();
       const double n_Jet = jets.size();
 
+      if (m_HH>1400.) {
+        vetoEvent;
+      }
+
 
       // LorentzTransform boost_to_HH_frame = LorentzTransform::mkFrameTransformFromBeta(mom_HH.betaVec());
       LorentzTransform boost_to_HH_COM = LorentzTransform::mkFrameTransform(mom_HH);
@@ -615,7 +619,7 @@ namespace Rivet {
           }
           ++_name;
         }
-        else if (*_name == "3D_EFT_14TeV") {
+        else if (*_name == "3D_EFT_14TeV"  || *_name == "3D_EFT_14TeV_wcuts") {
           _reweightingConst = getReweightingConst3D(m_HH, pT_HH, cos_theta_star, _reweightingInputPairs);  // _3DreweightingInput14TeV
           if (_reweightingConst == 9999.) {              
             std::cerr << YELLOW "Error: " RESET "some correct bin could not be found in event " << _tmpEventCount << ". m_HH = " << m_HH << " Sample: " << _dataIdNr;
@@ -1114,7 +1118,7 @@ namespace Rivet {
 
     /// @note renaming of the following functions is quite bad, but I will leave it for now:
     /// getReweightingConst: overloaded: 1) for 1D rw, 2) for 3D rw with "3D_EFT" (13 TeV)
-    /// getReweightingConst3D: for 3D rw with "3D_EFT_14TeV"
+    /// getReweightingConst3D: for 3D rw with "3D_EFT_14TeV"  || "3D_EFT_14TeV_wcuts"
     /// getReweightingConst3D_nJet: for 3D rw with "3D_EFT_14TeV_nJet"
     double getReweightingConst(const std::string& _variableName, const double& _variableValue, const doubles& _inputValues) {
       // _h[_variableName].binning().edges<0>();  // w/o overflow bins
@@ -1521,7 +1525,7 @@ namespace Rivet {
     // Analysis Option REWEIGHTINGVARS: names of all histograms in the correct order that are used for the reweighting,
     //                                  "__" should be used as delimiter (e.g. 3D_EFT__m_HH__pT_HH)
     ///                                 @note 3D_EFT or 3D_EFT_14TeV always need to be first, if applied
-    ///                                       Options: 3D_EFT, 3D_EFT_14TeV, 3D_EFT_14TeV_nJet, m_HH, pT_HH, cos_theta_star, n_Jet
+    ///                                       Options: 3D_EFT, 3D_EFT_14TeV, 3D_EFT_14TeV_wcuts, 3D_EFT_14TeV_nJet, m_HH, pT_HH, cos_theta_star, n_Jet
     strings _reweightingVariableNames;
     // Analysis Option IDNR: get the analyzed datasets identification number. 
     //                       Required for the output file naming: expect either "123456" or "123456_test"
