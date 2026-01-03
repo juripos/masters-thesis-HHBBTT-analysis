@@ -582,10 +582,6 @@ namespace Rivet {
       const double eta_Htautau = mom_tautau.eta();
       const double n_Jet = jets.size();
 
-      if (m_HH>1400.) {
-        vetoEvent;
-      }
-
 
       // LorentzTransform boost_to_HH_frame = LorentzTransform::mkFrameTransformFromBeta(mom_HH.betaVec());
       LorentzTransform boost_to_HH_COM = LorentzTransform::mkFrameTransform(mom_HH);
