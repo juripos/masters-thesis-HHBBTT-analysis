@@ -398,12 +398,14 @@ histo1d, *_ = plt.hist(p_vals.flatten(), [i/40 for i in range(41)])
 print('histo1d:',histo1d)
 
 fig, ax1 = plt.subplots(1, 1, figsize=[hoehe/2.54*1.4, hoehe/2.54])
-atlas_mpl_style.plot.plot_1d(r"p-values", np.array([i/40 for i in range(41)]), histo1d, color='#3f90da')
+atlas_mpl_style.plot.plot_1d(r"p-value", np.array([i/40 for i in range(41)]), histo1d, color='#3f90da')
 ax1.set_aspect("auto")
-ax1.legend()
+# ax1.legend()
+ax1.set_xlabel(r"p-value", loc="right")
+ax1.set_ylabel("count", loc="top")
 atlasify(False, axes=ax1, enlarge=1)
 
-fig.savefig("/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots/hist.pdf", pad_inches=0)
+fig.savefig("/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots/hist.pdf", bbox_inches="tight", pad_inches=0.1)
 
 
 # -------------------------------
