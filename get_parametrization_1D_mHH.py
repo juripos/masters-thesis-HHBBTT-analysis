@@ -97,11 +97,11 @@ tolerances = [0.2, 1.0, 5, 10, 100, 1000, 10000]
 # -------------------------------
 # Histogram path constructor
 IDS = ["000459", "000044", "000045", "000046", "000047", "000048", "000049", "000091", "000093"]  # must be ordered like the filenames in yoda_inputs above
-histoNames = [f"/MY_HHBBTT_ANALYSIS:ANALYSISCUTS=FALSE:IDNR={ID}:INVISIBLES=TRUE:MUONS=TRUE:REWEIGHTING=0:REWEIGHTINGVARS=3D_EFT_14TeV:TRUEBH=TRUE/_3D__m_HH__pT_HH__cos_theta_star" for ID in IDS]
+histoNames = [f"/MY_HHBBTT_ANALYSIS:ANALYSISCUTS=FALSE:IDNR={ID}:INVISIBLES=TRUE:MUONS=TRUE:REWEIGHTING=0:REWEIGHTINGVARS=m_HH:TRUEBH=TRUE/e_m_HH" for ID in IDS]
 
 all_hists = {}
 for fname, histoName in zip(yoda_inputs.keys(), histoNames):
-    ao = yoda.read(fname, patterns=".*_3D__m_HH__pT_HH__cos_theta_star.*")
+    ao = yoda.read(fname, patterns=".*e_m_HH.*")
     all_hists[fname] = ao[histoName]  # ao[histoName] returns the histogram, for nominal weights
     
 # -------------------------------
@@ -127,17 +127,11 @@ special_bins = []
 results = []
 
 # added for the 2D xsec differenc plots in 'parametrization_inspectAnalysiscutsInfluence.py'
-param_list = np.empty( (len(SM_histogram.zMids()), 
-                        len(SM_histogram.xMids()), 
-                        len(SM_histogram.yMids()),
+param_list = np.empty( (len(SM_histogram.xMids()), 
                         len(polynomial(0,0))) )
 
-p_vals = np.empty( (len(SM_histogram.zMids()), 
-                    len(SM_histogram.xMids()), 
-                    len(SM_histogram.yMids())) )
-x = lambda i: i  %  len(SM_histogram.xMids())
-y = lambda i: i // len(SM_histogram.xMids())  % len(SM_histogram.yMids())
-z = lambda i: i // (len(SM_histogram.yMids()) * len(SM_histogram.xMids()))  % len(SM_histogram.zMids())
+p_vals = np.empty( (len(SM_histogram.xMids())) )
+x = lambda i: i
 
 # Get the parametrization for each bin
 for bin_num, SM_bin in enumerate(SM_histogram.bins()):
@@ -214,18 +208,16 @@ for bin_num, SM_bin in enumerate(SM_histogram.bins()):
 #         ]
 #     },
 # ]
-        json_bin = { "PtHH_bin":         [SM_bin.yMin(), SM_bin.yMax()] ,
-                     "CosThetaStar_bin": [SM_bin.zMin(), SM_bin.zMax()] ,
-                     "mhh_bin":          [SM_bin.xMin(), SM_bin.xMax()] , 
+        json_bin = { "mhh_bin":          [SM_bin.xMin(), SM_bin.xMax()] , 
                      "A_coefficients":   params
                    }
         results.append(json_bin)
 
         # store p-value
-        p_vals[z(bin_num)][x(bin_num)][y(bin_num)] = p_val
+        p_vals[x(bin_num)] = p_val
 
         # store parameters
-        param_list[z(bin_num)][x(bin_num)][y(bin_num)] = np.array(params)
+        param_list[x(bin_num)] = np.array(params)
 
 
         # plot the results
@@ -349,7 +341,7 @@ for bin_num, SM_bin in enumerate(SM_histogram.bins()):
             # save the figure
             # ---------------------------------
 
-            # fig.savefig(f"/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots/bin_{total_bins}.pdf", bbox_inches="tight", pad_inches=0.05)
+            # fig.savefig(f"/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots_1D_mHH/bin_{total_bins}.pdf", bbox_inches="tight", pad_inches=0.05)
             plt.close()
 
         break
@@ -365,32 +357,7 @@ for bin_num, SM_bin in enumerate(SM_histogram.bins()):
 
 hoehe = 8
 
-vmin = p_vals.min()
-vmax = p_vals.max()
 import atlas_mpl_style
-for h_num, h2 in enumerate(p_vals, 1):
-    fig, ax1 = plt.subplots(1, 1, figsize=[hoehe/2.54*1.4, hoehe/2.54])
-
-    # XMin=250.
-    # XMax=2000.
-    # YMin=1.
-    # YMax=4000.
-    # ax1.set_xscale("log")
-    # ax1.set_yscale("log")
-    
-    mash, cbar = atlas_mpl_style.plot.plot_2d(SM_histogram.xEdges(), SM_histogram.yEdges(), h2, ax=ax1, vmin = vmin, vmax = vmax)
-
-    ax1.set_xlim((250,2000))
-    ax1.set_ylim((1,500))
-    ax1.set_aspect("auto")
-    ax1.set_xlabel(r"$m_{HH}$ [GeV]")
-    ax1.set_ylabel(r"$p^T_{HH}$ [GeV]")
-    cbar.set_label(r"p-value per bin")
-    # ax1.set_title(r"$\chi^2/\mathrm{ndf}$ per bin")
-    plt.tight_layout()
-    
-    # fig.savefig(f"/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots/hist_{h_num}.pdf", pad_inches=0)
-    plt.close()
 
 
 histo1d, *_ = plt.hist(p_vals.flatten(), [i/40 for i in range(41)])
@@ -405,7 +372,7 @@ ax1.set_xlabel(r"p-value", loc="right")
 ax1.set_ylabel("count", loc="top")
 atlasify(False, axes=ax1, enlarge=1)
 
-fig.savefig("/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots/hist.pdf", bbox_inches="tight", pad_inches=0.1)
+fig.savefig("/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots_1D_mHH/hist.pdf", bbox_inches="tight", pad_inches=0.1)
 
 
 # -------------------------------
@@ -415,7 +382,7 @@ from os import walk
 from os.path import join
 
 pdffiles = []
-for (dirpath, dirnames, filenames) in walk("/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots/"):
+for (dirpath, dirnames, filenames) in walk("/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots_1D_mHH/"):
     pdffiles.extend([join(dirpath, f) for f in filenames if f[-4:] == ".pdf" and f != "merged.pdf" and f[-6:] != "3D.pdf"])
     break
 
@@ -429,13 +396,13 @@ for pdf in pdffiles:
     with fitz.open(pdf) as mfile:
         result.insert_pdf(mfile)
     
-result.save("/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots/merged.pdf")
+result.save("/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots_1D_mHH/merged.pdf")
 
 
 # -------------------------------
 # Store results to ACoefs.json for the klambdareweighttool
 # -------------------------------
-with open("/home/fr/fr_jp342/klambdareweighttool/data/HEFTandSMEFTAcoefsmhhcospthh/ACoefs/HEFT/HLLHC/ACoefs.json", "w") as f:
+with open("/home/fr/fr_jp342/my-hhbbtt-analysis-project/reweighting_14TeV_1D_mHH/ACoefs/HEFT/HLLHC/ACoefs.json", "w") as f:
     json.dump(results, f, indent = 4)
 
 
