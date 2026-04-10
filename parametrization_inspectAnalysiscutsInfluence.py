@@ -361,7 +361,7 @@ for bin_num, SM_bin in enumerate(SM_histogram.bins()):
                          yerr=[errs_wcuts[1], errs_wcuts[7], errs_wcuts[8]],
                          fmt='^', markerfacecolor='none', markeredgecolor="black",ecolor="black", label="MC samples,\nw/ cuts")  # , markeredgewidth=1.5, markersize=6
             ax3.plot(xsteps, [output_polynomial_z(params_wcuts, z) for z in xsteps], c="tab:orange", label="Fit, w/ cuts", zorder=-10)
-            ax3.set_xlabel(r"$c_{ggHH}c_{cttHH}|_{c_{ggHH}=0.5}$")
+            ax3.set_xlabel(r"$c_{ggHH}c_{ttHH}|_{c_{ggHH}=0.5}$")
 
 
             # ----------------------------------
@@ -438,7 +438,7 @@ for bin_num, SM_bin in enumerate(SM_histogram.bins()):
             # save the figure
             # ---------------------------------
 
-            # fig.savefig(f"/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots_SM_ref/bin_{total_bins:03.0f}{last_bin['bin_nr_correction']}.pdf", bbox_inches="tight", pad_inches=0.05)
+            fig.savefig(f"/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots_SM_ref/bin_{total_bins:03.0f}{last_bin['bin_nr_correction']}.pdf", bbox_inches="tight", pad_inches=0.05)
             plt.close()
 
         break # out of the loop trying to perform the fit with incerasing tolerance
@@ -569,7 +569,7 @@ for h_num, cos_slice in enumerate(histo_entries, 1):
         cbar.set_label(r"$(A^\mathrm{w/}_i - A^\mathrm{w/o}_i) / A^\mathrm{w/o}_i$")
         plt.tight_layout()
         
-        fig.savefig(f"/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots_SM_ref/hist_parab_diffs_{h2_name}_cosBin{h_num}.pdf", pad_inches=-1)
+        # fig.savefig(f"/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots_SM_ref/hist_parab_diffs_{h2_name}_cosBin{h_num}.pdf", pad_inches=-1)
         plt.close()
 
     print("Warning: generic_label is used")

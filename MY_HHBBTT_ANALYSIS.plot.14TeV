@@ -131,6 +131,23 @@ LegendXPos=0.54
 LegendYPos=0.78
 UnderflowWidthFrac=0.0
 OverflowWidthFrac=0.06
+RatioPlotYMin=0.8
+RatioPlotYMax=5.2
+RatioPlotLogY=0
+END PLOT
+
+BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_n_Jet_3
+# Title=Jet multiplicity
+XLabel=$N_\text{jet}$
+#Number of jets
+YLabel=$\text{d}\sigma/\text{d}N_\text{jet}$ [events]
+LegendXPos=0.0
+LegendYPos=0.97
+UnderflowWidthFrac=0.06
+OverflowWidthFrac=0.06
+RatioPlotYMin=0.5
+RatioPlotYMax=5.0
+RatioPlotLogY=0
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_n_Jet_normal
@@ -287,6 +304,9 @@ BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_cos_theta_star
 XLabel=$|cos(\theta^*)|$
 YLabel=$\text{d}\sigma/\text{d}|\cos(\theta^*)|$ [events]
 IncludeOverflows=0
+RatioPlotYMin=0.8
+RatioPlotYMax=3.0
+RatioPlotLogY=0
 END PLOT
 
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_dR_HH

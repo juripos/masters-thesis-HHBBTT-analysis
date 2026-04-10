@@ -136,6 +136,17 @@ UnderflowWidthFrac=0.0
 OverflowWidthFrac=0.06
 END PLOT
 
+BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_n_Jet_3
+# Title=Jet multiplicity
+XLabel=$N_\text{jet}$
+#Number of jets
+YLabel=$\text{d}\sigma/\text{d}N_\text{jet}$ [events]
+LegendXPos=0.0
+LegendYPos=0.97
+UnderflowWidthFrac=0.06
+OverflowWidthFrac=0.06
+END PLOT
+
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_n_Jet_normal
 # Title=Jet multiplicity
 XLabel=$N_\text{jet}$
