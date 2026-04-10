@@ -21,8 +21,8 @@ sample_ids=("000044" "000045" "000046" "000047" "000048" "000049" "000091" "0000
 coefficients_list=("1 1 0 0 0.5" "1 1 0 0 1" "1 1 0 0 -0.5" "1 1 0.5 0 0" "1 1 1 0 0" "1 1 -0.5 0 0" "1 1 0.5 0 0.5" "1 1 -0.5 0 0.5")
 
 # Paths
-JSON_FILE="/home/fr/fr_jp342/my-hhbbtt-analysis-project/reweighting_14TeV_nJet/ACoefs/HEFT/HLLHC/ACoefs.json"
-SCRIPT="/home/fr/fr_jp342/my-hhbbtt-analysis-project/reweighting_14TeV_nJet/GetAcoefsFromJson.py"
+JSON_FILE="/home/fr/fr_jp342/my-hhbbtt-analysis-project/reweighting_14TeV_1D_mHH/ACoefs/HEFT/HLLHC/ACoefs.json"
+SCRIPT="/home/fr/fr_jp342/my-hhbbtt-analysis-project/reweighting_14TeV_1D_mHH/GetAcoefsFromJson.py"
 OUTDIR="/home/fr/fr_jp342/my-hhbbtt-analysis-project/reweighting_inputs"
 
 mkdir -p "$OUTDIR"
@@ -32,7 +32,7 @@ process_sample() {
     local id="$1"
     local coefficients="$2"
 
-    local outputname="${OUTDIR}/$((10#$id))_3D_EFT_14TeV_nJet.txt"
+    local outputname="${OUTDIR}/$((10#$id))_m_HH.txt"
     echo "[$id] Writing $outputname ..."
     : > "$outputname"
 
