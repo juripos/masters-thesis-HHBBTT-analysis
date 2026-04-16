@@ -97,11 +97,12 @@ tolerances = [0.2, 1.0, 5, 10, 100, 1000, 10000]
 # -------------------------------
 # Histogram path constructor
 IDS = ["000459", "000044", "000045", "000046", "000047", "000048", "000049", "000091", "000093"]  # must be ordered like the filenames in yoda_inputs above
-histoNames = [f"/MY_HHBBTT_ANALYSIS:ANALYSISCUTS=FALSE:IDNR={ID}:INVISIBLES=TRUE:MUONS=TRUE:REWEIGHTING=0:REWEIGHTINGVARS=m_HH:TRUEBH=TRUE/e_m_HH" for ID in IDS]
+histoNames = [f"/MY_HHBBTT_ANALYSIS:ANALYSISCUTS=FALSE:IDNR={ID}:INVISIBLES=TRUE:MUONS=TRUE:REWEIGHTING=0:REWEIGHTINGVARS=3D_EFT_14TeV:TRUEBH=TRUE/e_m_HH_3Dbinning" for ID in IDS]
 
 all_hists = {}
 for fname, histoName in zip(yoda_inputs.keys(), histoNames):
-    ao = yoda.read(fname, patterns=".*e_m_HH.*")
+    ao = yoda.read(fname, patterns=".*e_m_HH_3Dbinning.*")  # use the 1D histogram with the m_HH_3Dbinning, since that includes the overflowbin explicitely (bin boundary at 8000 GeV)
+    # print(ao.keys())
     all_hists[fname] = ao[histoName]  # ao[histoName] returns the histogram, for nominal weights
     
 # -------------------------------
@@ -180,7 +181,7 @@ for bin_num, SM_bin in enumerate(SM_histogram.bins()):
         # tex_str = Parametrization.to_tex_string(param)
         # if "Bin (400.0,170.0,0.875)" == f"Bin ({SM_bin.xMid()},{SM_bin.yMid()},{SM_bin.zMid()})":
         #     print("total bins:: ", total_bins)
-        print(f"Bin ({SM_bin.xMid()},{SM_bin.yMid()},{SM_bin.zMid()}) succeeded at tol={tol}")
+        print(f"Bin ({SM_bin.xMid()}) succeeded at tol={tol}")
         print(f"  Poly:  {poly_str}\n")
         # print(f"  LaTeX: {tex_str}")
 
@@ -231,7 +232,7 @@ for bin_num, SM_bin in enumerate(SM_histogram.bins()):
             fig.get_layout_engine().set(w_pad=0, wspace=0)
             atl.ATLAS = "Simulation"
 
-            fig.suptitle(r"Bin ($m_{HH}^\mathrm{mid}$ = "+f"{SM_bin.xMid()}"+r", $pT_{HH}^\mathrm{mid}$ = "+f"{SM_bin.yMid()}"+r", $|\cos(\theta*)|^\mathrm{mid}$ = "+f"{SM_bin.zMid()}"+r"), $\chi^2/$"+"dof = "+f"{chi2red:.2f}")
+            fig.suptitle(r"Bin ($m_{HH}^\mathrm{mid}$ = "+f"{SM_bin.xMid()}"+r"), $\chi^2/$"+"dof = "+f"{chi2red:.2f}")
 
             ax1.errorbar([ yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000459_TTTF.yoda.gz"]["cgghh"],
                            yoda_inputs["MyOutput_HHBBTT_MCGen_14TeV_000044_TTTF.yoda.gz"]["cgghh"], 
@@ -274,9 +275,7 @@ for bin_num, SM_bin in enumerate(SM_histogram.bins()):
                     in_layout=False
                     )
             ax2.text( 0.30, 0.94,                  # position (x, y) in axes fraction coordinates
-                    f"$= [{int(SM_bin.xMin())},{int(SM_bin.xMax())})$ [GeV]\n"
-                    f"$= [{int(SM_bin.yMin()) if SM_bin.yMin() else SM_bin.yMin()},{int(SM_bin.yMax())})$ [GeV]\n"
-                    f"$= [{SM_bin.zMin()},{SM_bin.zMax()})$",
+                    f"$= [{int(SM_bin.xMin())},{int(SM_bin.xMax())})$ [GeV]\n",
                     transform=ax2.transAxes,     # interpret coordinates as relative to axes
                     ha='left', va='top',        # align to top-right corner
                     in_layout=False
@@ -341,7 +340,7 @@ for bin_num, SM_bin in enumerate(SM_histogram.bins()):
             # save the figure
             # ---------------------------------
 
-            # fig.savefig(f"/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots_1D_mHH/bin_{total_bins}.pdf", bbox_inches="tight", pad_inches=0.05)
+            fig.savefig(f"/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots_1D_mHH/bin_{total_bins}.pdf", bbox_inches="tight", pad_inches=0.05)
             plt.close()
 
         break

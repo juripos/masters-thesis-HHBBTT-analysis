@@ -32,7 +32,7 @@ process_sample() {
     local id="$1"
     local coefficients="$2"
 
-    local outputname="${OUTDIR}/$((10#$id))_m_HH.txt"
+    local outputname="${OUTDIR}/$((10#$id))_m_HH_3Dbinning.txt"
     echo "[$id] Writing $outputname ..."
     : > "$outputname"
 
