@@ -52,22 +52,18 @@ class Parametrization:
         return tex_string
 
     @staticmethod
-    def from_orders(data, orders = [1], tolerance = 1e-10, operator_names = ["spaceHolder"], data_errs = None, polynomial : Callable[[float,float,], list[float]] = None, legend = None):  # operator_names = ParamConfig.top_config["operators_SMEFTsim"]
+    def from_polynomial(data, tolerance = 1e-10, operator_names = ["spaceHolder"], data_errs = None, polynomial : Callable[[float,float,], list[float]] = None, legend = None):  # operator_names = ParamConfig.top_config["operators_SMEFTsim"]
         """
-        Given data in a certain format (explained below), extract terms of the requested order.
+        Given data in a certain format (explained right below), extract terms of the requested polynomial.
         The data needs to be passed in the form {'wilson_data': ..., 'xsec_relative'}, where 'wilson_data'
         holds the numerical values of the subset of Wilson coefficients that is being fitted, and 
-        'xsec_relative' is the relative, SM-subtracted cross section (sigma - sigma_SM) / (sigma_SM) 
-        that corresponds to these parameters.
+        'xsec_relative' (depricated name) is the value (i.e. cross section or relative cross section 
+        (sigma - sigma_SM) / (sigma_SM) ) that corresponds to these parameters.
 
-        polynomial must take *xval as input where e.g. cgghh, ctthh = xval
+        polynomial must take *xval as input where e.g. xval = [cgghh, ctthh]
         """
         if polynomial is None or legend is None or data_errs is None:
             raise TypeError(f"The polynomial function and the legend and the data_errs have to be provided, but where {polynomial}, {legend}, {data_errs}.")
-        
-        if orders == [0]:
-            print("asked to produce trivial parametrisation, can do it right away")
-            return [(['one'], 1.0)]
 
         from scipy.linalg import lstsq
 
@@ -91,7 +87,7 @@ class Parametrization:
 
         # need to solve a linear least-squares problem to obtain an order-M parametrization
         # assemble the matrix that multiplies the vector (theta_1^M, theta_2^M, ..., theta_1^(M-1) * theta_2, ...)
-        def assemble_design_matrix_row(xval, orders=None, comb_lambda=None, startval=1.0, polynomial=polynomial):
+        def assemble_design_matrix_row(xval, polynomial=polynomial):
             """
             Assemble a single design-matrix row for the custom monomial basis.
             xval must be a list or array in fixed order:
@@ -112,7 +108,7 @@ class Parametrization:
         A = []
         b = []
         for xval, yval in zip(xvals, yvals):
-            row = np.array(assemble_design_matrix_row(xval, orders = orders))
+            row = np.array(assemble_design_matrix_row(xval))
             A.append(row)
             b.append(yval)
 

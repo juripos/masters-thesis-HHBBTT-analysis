@@ -70,6 +70,7 @@ namespace Rivet {
 
       // Determine the luminosity
       const strings _R2_IDS = {"600459", "602744", "602745", "602746", "602747", "602748", "602749"};
+      // whether run2 samples are considered or not
       bool _R2;
       const strings _HL_IDS = {"000459", "000044", "000045", "000046", "000047", "000048", "000049", "000091", "000093"};
       if (std::find(_R2_IDS.begin(), _R2_IDS.end(), _dataIdNr.substr(0, 6)) != _R2_IDS.end()) {
@@ -140,6 +141,15 @@ namespace Rivet {
               _reweightingInputPairs[key] = value;
             }
           } 
+          else if (!_R2) {
+            string key;  // is only used to match the format of the input file
+            double value;
+            doubles _inputValues;
+            while (_inputFile >> key >> value ) {
+              _inputValues.push_back(value);
+            }
+            _reweightingInputValues.push_back(_inputValues);
+          }
           else {
             double i;
             doubles _inputValues;
@@ -228,7 +238,7 @@ namespace Rivet {
         book(_h["m_bb"],                 "m_bb",  39,  0., 250.);
       }
 
-      if ((! _reweightingVariablesInput.empty() && _reweightingVariablesInput.substr(0, 6) != "3D_EFT") || _validation14TeV) {
+      if ((! _reweightingVariablesInput.empty() && _R2 && _reweightingVariablesInput.substr(0, 6) != "3D_EFT") || _validation14TeV) {
         // (This was the latest from my previous 1D-3D studies)
         book(_h["m_HH"],                 "m_HH",  {0., 240., 260., 290., 330., 360.0, 380.0, 400.0, 420., 440., 460., 480., 500., 530., 560., 600., 650., 710., 770., 850., 920., 970., 1060., 1150., 1250., 1350., 1450., 1575., 1700.});
         book(_h["pT_HH"],               "pT_HH",  {0.0, 3., 6., 9., 12., 15., 18., 21., 24., 27., 30.0, 35., 40.0, 50.0, 60.0, 70.0, 87.0, 110.0, 140.0, 170.0, 230.0, 300.0, 400.0, 500.0, 650.0});  // , 600.0,.. , 700.0, 800.0, 900.0, 1000.});
@@ -645,6 +655,7 @@ namespace Rivet {
           else if (*_name ==          "pT_HH") _reweightingConst *= getReweightingConst(*_name, pT_HH, *_values);
           else if (*_name ==          "n_Jet") _reweightingConst *= getReweightingConst(*_name, n_Jet, *_values);
           else if (*_name == "cos_theta_star") _reweightingConst *= getReweightingConst(*_name, cos_theta_star, *_values);
+          else if (*_name == "m_HH_3Dbinning") _reweightingConst *= getReweightingConst1D14TeV(*_name,  m_HH, *_values);
         }
       }
       
@@ -1112,8 +1123,9 @@ namespace Rivet {
       return photon_mom;
     }
 
-    /// @note renaming of the following functions is quite bad, but I will leave it for now:
+    /// @note naming of the following functions is quite bad, but I will leave it for now:
     /// getReweightingConst: overloaded: 1) for 1D rw, 2) for 3D rw with "3D_EFT" (13 TeV)
+    /// getReweightingConst1D14TeV: for 1D reweighting with the 14 TeV code setup (e.g. excluding overflow bins)
     /// getReweightingConst3D: for 3D rw with "3D_EFT_14TeV"  || "3D_EFT_14TeV_wcuts"
     /// getReweightingConst3D_nJet: for 3D rw with "3D_EFT_14TeV_nJet"
     double getReweightingConst(const std::string& _variableName, const double& _variableValue, const doubles& _inputValues) {
@@ -1124,6 +1136,31 @@ namespace Rivet {
       doubles _histogramEdges = _h[_variableName].binning().axis<0>().edges();
       // since underflow bins are not plotted anymore (because they are empty), so no rw-factor can be extracted
       _histogramEdges = doubles(_histogramEdges.begin()+1, _histogramEdges.end());
+
+      // Check if the dimensions are correct, and if not throw an error
+      if (_histogramEdges.size()-1 != _inputValues.size()) {
+        std::cerr << YELLOW "Error:" RESET " the dimension of the x axis and the number of reweighting values did not match!" << std::endl;
+        std::cerr << "_histogramEdges = " << _histogramEdges << " size: " << _histogramEdges.size() << std::endl;
+        std::cerr << "_inputValues = " << _inputValues << " size: " << _inputValues.size() << std::endl;
+        std::exit(EXIT_FAILURE); 
+      }
+      auto _it_edges = _histogramEdges.begin();
+      auto _it_values = _inputValues.begin();
+      for ( ; _it_edges+1 != _histogramEdges.end(); ++_it_edges, ++_it_values) {
+        if ((*_it_edges <= _variableValue) && (_variableValue <= *(_it_edges+1))) {
+          _reweightingConst = *_it_values;
+          break;
+        }
+      }
+      return _reweightingConst;
+    }
+
+    double getReweightingConst1D14TeV(const std::string& _variableName, const double& _variableValue, const doubles& _inputValues) {
+      // _h[_variableName].binning().edges<0>();  // w/o overflow bins
+      // _h[_variableName].binning().axis<0>().edges();  // w overflow bins
+      // Set the reweighting factor based on the _variableValue
+      double _reweightingConst = 1.;
+      doubles _histogramEdges = _h[_variableName].binning().edges<0>();
 
       // Check if the dimensions are correct, and if not throw an error
       if (_histogramEdges.size()-1 != _inputValues.size()) {

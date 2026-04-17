@@ -22,7 +22,8 @@
 #      Default: "TTTF" for TRUE TRUE TRUE FALSE
 # -o:   an option, that is passed to --smratio for correct_plot_files.py
 #       Defauls: "", if "remove" the SM is removed from the ratio panel
-# -x:  Default: "", can  be used to provide "_nJet" in combination with -r
+# -x:  Can be used to provide the rw. var. name
+#      Default: "3D_EFT_14TeV", can provide e.g. "3D_EFT_14TeV_nJet", see ANALYSIS.cc
 #############################################
 
 ### Inputs handling: #######################################################################
@@ -77,6 +78,9 @@ while getopts ":a:o:x:" opt; do
 done
 # shift the positional arguments by the number of options + option arguments
 shift $PositionCount
+
+# provide default values
+x=${x:-3D_EFT_14TeV}
 echo "done processing arguments: a=${a:-none}(Default = TTTF) o=${o:-none} x=${x:-none}, positional args = $@"
 ############################################################################################
 
@@ -131,7 +135,7 @@ for (( i=0; i<${#input1}; i++ )); do
     else
         FILES+=("MyOutput_HHBBTT_MCGen_14TeV_reduced_${!id%%_*}_${a:-TTTF}.yoda.gz")
         TITLES+=("${!nm}")
-        FILES+=("MyOutput_HHBBTT_MCGen_14TeV_reduced_${identifier0%%_*}_${a:-TTTF}_${!id%%_*}${x:-}.yoda.gz")
+        FILES+=("MyOutput_HHBBTT_MCGen_14TeV_reduced_${identifier0%%_*}_${a:-TTTF}_${!id%%_*}${x}.yoda.gz")
         TITLES+=("SM reweighted")
     fi
 done

@@ -192,7 +192,7 @@ for bin_num, SM_bin in enumerate(SM_histogram.bins()):
         attempted[tol] += 1
         attempts_per_bin += 1
         try:
-            param, p_val, chi2red = Parametrization.from_orders(data, orders=None, operator_names=operator_names, tolerance=tol, data_errs=errs, polynomial=polynomial, legend=legend)
+            param, p_val, chi2red = Parametrization.from_polynomial(data, operator_names=operator_names, tolerance=tol, data_errs=errs, polynomial=polynomial, legend=legend)
         except RuntimeError as e:
             failed_at[tol] += 1
             continue

@@ -58,7 +58,10 @@ while getopts ":n:r:a:x:" opt; do
 done
 # shift the positional arguments by the number of options + option arguments
 shift $PositionCount
-echo done processing arguments: n=${n:-none}, r=${r:-none}, a=${a:-none}, x=${x:-none} positional args = $@
+
+# provide default values
+x=${x:-3D_EFT_14TeV}
+echo done processing arguments: n=${n:-none}, r=${r:-none}, a=${a:-none}, x=${x:-none}, v=${v:-none} positional args = $@
 
 # x canot be set when r is not
 if [[ -n "$x" && -z "$r" ]]; then

@@ -2,7 +2,7 @@
 
 #SBATCH --partition=cpu
 #SBATCH --nodes=1
-#SBATCH --ntasks-per-node=38
+#SBATCH --ntasks-per-node=142
 #SBATCH --cpus-per-task=1
 #SBATCH --time=00:45:00
 #SBATCH --mem=700gb
@@ -66,7 +66,10 @@ while getopts ":n:r:a:x:" opt; do
 done
 # shift the positional arguments by the number of options + option arguments
 shift $PositionCount
-echo done processing arguments: n=${n:-none}, r=${r:-none}, a=${a:-none}, x=${x:-none} positional args = $@
+
+# provide default values
+x=${x:-3D_EFT_14TeV}
+echo done processing arguments: n=${n:-none}, r=${r:-none}, a=${a:-none}, x=${x:-none}, v=${v:-none} positional args = $@
 
 # x canot be set when r is not
 if [[ -n "$x" && -z "$r" ]]; then
@@ -110,5 +113,6 @@ fi
 # -r:  option for providing the reweightingNr.
 # -a:  Can be used to provide the Analysis Options in a string.
 #      Default: "TTTF" for TRUE TRUE TRUE FALSE
-# -x:  Default: "", can  be used to provide "_nJet" in combination with -r
+# -x:  Can be used to provide the rw. var. name (allways in combination with -r)
+#      Default: "3D_EFT_14TeV", can provide e.g. "3D_EFT_14TeV_nJet", see ANALYSIS.cc
 #############################################

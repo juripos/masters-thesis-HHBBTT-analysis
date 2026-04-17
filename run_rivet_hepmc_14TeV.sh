@@ -7,12 +7,14 @@
 ### Inputs: #################################
 # -n:  forces a user defined number of events to be processed for each file
 # -r:  option for providing the reweightingNr.
+#      options: "000044" "000045" "000046" "000047" "000048" "000049" "000091" "000093"
 # -a:  Can be used to provide the Analysis Options in a string.
 #      Default: "TTTF" for TRUE TRUE TRUE FALSE
-# -x:  Default: "", can  be used to provide "_nJet" in combination with -r
+# -x:  Can be used to provide the rw. var. name (allways in combination with -r)
+#      Default: "3D_EFT_14TeV", can provide e.g. "3D_EFT_14TeV_nJet", see ANALYSIS.cc
 # $1:  Reference number that should be executed (e.g. 0 for SM, or 5 for ctthh1p0)
 # $2:  ($NJobsMax) Can be used to provide max number of jobs (maximum is --tasks-per-node)
-# $3:  ($NJobsSkip) Can be used to provide a number of jobs to skip (skips the first $3 jobs)
+# $3:  ($NJobsSkip) Can be used to provide a number of jobs to skip (skips the first $3 jobs = the first 1.5 inputfiles)
 #############################################
 
 ### Handling: ###############################
@@ -89,7 +91,10 @@ while getopts ":n:r:a:x:" opt; do
 done
 # shift the positional arguments by the number of options + option arguments
 shift $PositionCount
-echo done processing arguments: n=${n:-none}, r=${r:-none}, a=${a:-none}, x=${x:-none} positional args = $@
+
+# provide default values
+x=${x:-3D_EFT_14TeV}
+echo done processing arguments: n=${n:-none}, r=${r:-none}, a=${a:-none}, x=${x:-none}, v=${v:-none} positional args = $@
 
 # x canot be set when r is not
 if [[ -n "$x" && -z "$r" ]]; then
@@ -206,7 +211,7 @@ for f in "${InputFiles[@]}"; do
         TRUEBH=${OptsArr[2]}
         ANALYSISCUTS=${OptsArr[3]}
         REWEIGHTING=${r:-0}
-        REWEIGHTINGVARS="3D_EFT_14TeV${x:-}"
+        REWEIGHTINGVARS=${x}
         IDNR=${id%%_*}
         #------------------------------------------------------------------------------------------------------------------#
 
@@ -219,7 +224,7 @@ for f in "${InputFiles[@]}"; do
                 exit 1
             fi
 
-            OutputFile=${OutputFile%.yoda.gz}_${REWEIGHTING}${x:-}.yoda.gz
+            OutputFile=${OutputFile%.yoda.gz}_${REWEIGHTING}${x}.yoda.gz
             echo $OutputFile
         fi
 

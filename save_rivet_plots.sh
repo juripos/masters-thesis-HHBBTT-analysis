@@ -1,7 +1,7 @@
 #!/bin/bash
 
 #############################################################
-# input:      -d: destination folder name (for inside the rivet_plots_latex folder). Usefull for updating plots in the tex document
+# input:      -d: destination folder name (for inside the ./rivet_plots_latex/ folder). Usefull for updating plots in the tex document
 #                 disclaimer: this option requires an argument, but also acts as switch meaning the plots are then ONLY stored to the latex folder. 
 #             -u: update: takes a string of (several space separated) histo names, that should be updated in an EXISTING folder inside the latex folder.
 #                 e.g.: "e_HT_Jets e_m_HH e_dR_b2tau2"
