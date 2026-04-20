@@ -96,11 +96,12 @@ shift $PositionCount
 x=${x:-3D_EFT_14TeV}
 echo done processing arguments: n=${n:-none}, r=${r:-none}, a=${a:-none}, x=${x:-none}, v=${v:-none} positional args = $@
 
-# x canot be set when r is not
-if [[ -n "$x" && -z "$r" ]]; then
-    echo "Error: option 'x' requires 'r'." >&2
-    exit 1
-fi
+# depricated:
+# # x canot be set when r is not
+# if [[ -n "$x" && -z "$r" ]]; then
+#     echo "Error: option 'x' requires 'r'." >&2
+#     exit 1
+# fi
 ############################################################################################
 
 # echo number of inuputs $#
