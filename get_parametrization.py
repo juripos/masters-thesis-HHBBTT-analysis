@@ -435,7 +435,7 @@ result.save("/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/para
 # -------------------------------
 # Store results to ACoefs.json for the klambdareweighttool
 # -------------------------------
-with open("/home/fr/fr_jp342/klambdareweighttool/data/HEFTandSMEFTAcoefsmhhcospthh/ACoefs/HEFT/HLLHC/ACoefs.json", "w") as f:
+with open("/home/fr/fr_jp342/my-hhbbtt-analysis-project/reweighting_14TeV/ACoefs/HEFT/HLLHC/ACoefs.json", "w") as f:
     json.dump(results, f, indent = 4)
 
 

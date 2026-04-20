@@ -25,8 +25,8 @@ sample_ids=("000044" "000045" "000046" "000047" "000048" "000049" "000091" "0000
 coefficients_list=("1 1 0 0 0.5" "1 1 0 0 1" "1 1 0 0 -0.5" "1 1 0.5 0 0" "1 1 1 0 0" "1 1 -0.5 0 0" "1 1 0.5 0 0.5" "1 1 -0.5 0 0.5")
 
 # Paths
-JSON_FILE="/home/fr/fr_jp342/klambdareweighttool/data/HEFTandSMEFTAcoefsmhhcospthh/ACoefs/HEFT/HLLHC/ACoefs.json"
-SCRIPT="/home/fr/fr_jp342/klambdareweighttool/data/HEFTandSMEFTAcoefsmhhcospthh/ACoefs/GetAcoefsFromJson.py"
+JSON_FILE="/home/fr/fr_jp342/my-hhbbtt-analysis-project/reweighting_14TeV/ACoefs/HEFT/HLLHC/ACoefs.json"
+SCRIPT="/home/fr/fr_jp342/my-hhbbtt-analysis-project/reweighting_14TeV/GetAcoefsFromJson.py"
 OUTDIR="/home/fr/fr_jp342/my-hhbbtt-analysis-project/reweighting_inputs"
 
 mkdir -p "$OUTDIR"

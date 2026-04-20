@@ -26,7 +26,7 @@ coefficients_list=("1 1 0 0 0.5" "1 1 0 0 1" "1 1 0 0 -0.5" "1 1 0.5 0 0" "1 1 1
 
 # Paths
 JSON_FILE="/home/fr/fr_jp342/my-hhbbtt-analysis-project/reweighting_14TeV_wcuts/ACoefs/HEFT/HLLHC/ACoefs.json"
-SCRIPT="/home/fr/fr_jp342/klambdareweighttool/data/HEFTandSMEFTAcoefsmhhcospthh/ACoefs/GetAcoefsFromJson.py"
+SCRIPT="/home/fr/fr_jp342/my-hhbbtt-analysis-project/reweighting_14TeV/GetAcoefsFromJson.py"
 OUTDIR="/home/fr/fr_jp342/my-hhbbtt-analysis-project/reweighting_inputs"
 
 mkdir -p "$OUTDIR"
