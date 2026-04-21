@@ -127,6 +127,24 @@ OverflowWidthFrac=0.06
 # RatioPlotLogY=1
 END PLOT
 
+BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_m_HH_3Dbinning
+# Title=Di-Higgs invariant mass spectrum
+XLabel=$m_{HH}$ [GeV]
+LogY=0
+YLabel=$\text{d}\sigma/\text{d}m_{HH}$ [events/GeV]
+LegendXPos=0.54
+LegendYPos=0.70
+UnderflowWidthFrac=0.0
+OverflowWidthFrac=0.0
+YLabelSep=-0.12
+XMax=2000
+XMin=250
+YMax=950
+YMin=0
+RatioPlotYMin=0.97
+RatioPlotYMax=1.195
+END PLOT
+
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_n_Jet.*
 # Title=Jet multiplicity
 XLabel=$N_\text{jet}$
