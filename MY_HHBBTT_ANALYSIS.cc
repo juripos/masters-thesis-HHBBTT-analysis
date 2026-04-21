@@ -238,6 +238,8 @@ namespace Rivet {
         book(_h["m_bb"],                 "m_bb",  39,  0., 250.);
       }
 
+      const doubles bins3D_mHH = {250., 270., 290., 310., 330., 350., 370., 390., 410., 430., 450., 490., 530., 570., 610., 650., 700., 750., 800., 850., 900., 1000., 1200., 1400., 1800., 8000.};
+
       if ((! _reweightingVariablesInput.empty() && _R2 && _reweightingVariablesInput.substr(0, 6) != "3D_EFT") || _validation14TeV) {
         // (This was the latest from my previous 1D-3D studies)
         book(_h["m_HH"],                 "m_HH",  {0., 240., 260., 290., 330., 360.0, 380.0, 400.0, 420., 440., 460., 480., 500., 530., 560., 600., 650., 710., 770., 850., 920., 970., 1060., 1150., 1250., 1350., 1450., 1575., 1700.});
@@ -246,10 +248,9 @@ namespace Rivet {
         // print a warning about this behavior
         std::cerr << YELLOW "Warning:" RESET " old Binning is used" << std::endl;
       } else {
-        book(_h["m_HH"],                 "m_HH",  {250., 270., 290., 310., 330., 350., 370., 390., 410., 430., 450., 490., 530., 570., 610., 650., 700., 750., 800., 850., 900., 1000., 1200., 1400.});
+        book(_h["m_HH"],                 "m_HH",  doubles(bins3D_mHH.begin(),bins3D_mHH.end()-1));
         book(_h["pT_HH"],               "pT_HH",  {0., 20., 40., 70., 100., 140., 200., 290., 2500.});
       }
-      const doubles bins3D_mHH = {250., 270., 290., 310., 330., 350., 370., 390., 410., 430., 450., 490., 530., 570., 610., 650., 700., 750., 800., 850., 900., 1000., 1200., 1400., 1800., 8000.};
       const doubles bins3D_pT = {0., 20., 40., 70., 100., 140., 200., 290., 420., 4000.};  // added the new binedge at 420.,
       const doubles bins3D_cos = {0., 0.25, 0.5, 0.75, 1.0};
       book(_h["m_HH_3Dbinning"],                     "m_HH_3Dbinning",  bins3D_mHH);
