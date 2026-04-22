@@ -13,6 +13,7 @@ rshell*.log
 hostnamelookup.tmp
 outputCutflow.txt
 _outputCutflow.txt
+backup_yoda_outputs/split_last_mHH_bin/info.file
 # !rivet_plots_saved/MY*ANALYSIS*/outputCutflow.txt
 *.so
 *__pycache__*
