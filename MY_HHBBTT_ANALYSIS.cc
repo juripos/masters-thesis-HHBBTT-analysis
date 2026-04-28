@@ -253,10 +253,12 @@ namespace Rivet {
       }
       const doubles bins3D_pT = {0., 20., 40., 70., 100., 140., 200., 290., 420., 4000.};  // added the new binedge at 420.,
       const doubles bins3D_cos = {0., 0.25, 0.5, 0.75, 1.0};
+      const doubles bins4D_HT = {0., 2200., 10000.};
       book(_h["m_HH_3Dbinning"],                     "m_HH_3Dbinning",  bins3D_mHH);
       book(_h["pT_HH_3Dbinning"],                   "pT_HH_3Dbinning",  bins3D_pT );
       book(_h["pT_HH_3"],                                   "pT_HH_3",  doubles(bins3D_pT.begin(),bins3D_pT.end()-1) );
       book(_h["cos_theta_star_3Dbinning"], "cos_theta_star_3Dbinning",  bins3D_cos);
+      book(_h["HT_Jets_4Dbinning"],               "HT_Jets_4Dbinning",  bins4D_HT );
       book(_r["_3D__m_HH__pT_HH__cos_theta_star"],  "_3D__m_HH__pT_HH__cos_theta_star", bins3D_mHH
                                                                                       , bins3D_pT
                                                                                       , bins3D_cos);
@@ -271,6 +273,13 @@ namespace Rivet {
       book(_r["_3D__m_HH__pT_HH__n_Jet"],  "_3D__m_HH__pT_HH__n_Jet", bins3D_mHH
                                                                     , bins3D_pT_nJet
                                                                     , bins3D_nJet);
+
+      book(_r["_3D__m_HH__pT_HH__cos_theta_star__HT_Jets__bin1"],  "_3D__m_HH__pT_HH__cos_theta_star__HT_Jets__bin1", bins3D_mHH
+                                                                                                                    , bins3D_pT
+                                                                                                                    , bins3D_cos);
+      book(_r["_3D__m_HH__pT_HH__cos_theta_star__HT_Jets__bin2"],  "_3D__m_HH__pT_HH__cos_theta_star__HT_Jets__bin2", bins3D_mHH
+                                                                                                                    , bins3D_pT
+                                                                                                                    , bins3D_cos);
 
 
       if (_R2 || _validation14TeV) {
@@ -646,6 +655,16 @@ namespace Rivet {
           }
           ++_name;
         }
+        else if (*_name == "4D_EFT_14TeV") {
+          _reweightingConst = getReweightingConst4D(m_HH, pT_HH, n_Jet, HT_Jets, _reweightingInputPairs);  // _3DreweightingInput14TeV
+          if (_reweightingConst == 9999.) {              
+            std::cerr << YELLOW "Error: " RESET "some correct bin could not be found in event " << _tmpEventCount << ". m_HH = " << m_HH << " Sample: " << _dataIdNr;
+            _reweightingConst = 1.;
+            std::cerr << YELLOW " The Event is vetoed!" RESET << std::endl;
+            vetoEvent;
+          }
+          ++_name;
+        }
         auto _values = _reweightingInputValues.begin();
         for ( ; _name != _reweightingVariableNames.end(); ++_name, ++_values) {
           if (_h.count(*_name) != 1) {
@@ -716,6 +735,7 @@ namespace Rivet {
       _h["pT_HH_3nJet"]->fill(pT_HH, _reweightingConst);
       _h["pT_HH_3"]->fill(pT_HH, _reweightingConst);
       _h["cos_theta_star_3Dbinning"]->fill(cos_theta_star, _reweightingConst);
+      _h["HT_Jets_4Dbinning"]->fill(HT_Jets, _reweightingConst);
       _h["n_Jet_3Dbinning"]->fill(n_Jet, _reweightingConst);
       _h["n_Jet_3"]->fill(n_Jet, _reweightingConst);
       _h["pT_HH_3DnJetbinning"]->fill(pT_HH, _reweightingConst);
@@ -723,6 +743,13 @@ namespace Rivet {
       // 3D reweighting histogram
       _r["_3D__m_HH__pT_HH__cos_theta_star"]->fill({m_HH, pT_HH, cos_theta_star}, _reweightingConst);
       _r["_3D__m_HH__pT_HH__n_Jet"]->fill({m_HH, pT_HH, n_Jet}, _reweightingConst);
+
+      // 4D reweighting histogram
+      if (HT_Jets < 2200.) {
+        _r["_3D__m_HH__pT_HH__cos_theta_star__HT_Jets__bin1"]->fill({m_HH, pT_HH, cos_theta_star}, _reweightingConst);
+      } else {
+        _r["_3D__m_HH__pT_HH__cos_theta_star__HT_Jets__bin2"]->fill({m_HH, pT_HH, cos_theta_star}, _reweightingConst);
+      }
       
       // Fill weights histogram
       const Weight _weight = event.weights()[0];  // * _reweightingConst
@@ -1129,6 +1156,7 @@ namespace Rivet {
     /// getReweightingConst1D14TeV: for 1D reweighting with the 14 TeV code setup (e.g. excluding overflow bins)
     /// getReweightingConst3D: for 3D rw with "3D_EFT_14TeV"  || "3D_EFT_14TeV_wcuts"
     /// getReweightingConst3D_nJet: for 3D rw with "3D_EFT_14TeV_nJet"
+    /// getReweightingConst4D: for 4D rw with "4D_EFT_14TeV"
     double getReweightingConst(const std::string& _variableName, const double& _variableValue, const doubles& _inputValues) {
       // _h[_variableName].binning().edges<0>();  // w/o overflow bins
       // _h[_variableName].binning().axis<0>().edges();  // w overflow bins
@@ -1405,6 +1433,88 @@ namespace Rivet {
 
       std::stringstream _key;
       _key << _midpoint_m_HH << "__" << _midpoint_pT_HH << "__" << _midpoint_n_Jet;
+      // Use this to be sure that no new elements are inserted into the map.
+      // It seemed like using 'const std::map<string,double>&' for the _inputValues is more complicated.
+      if (_inputValues.count(_key.str()) == 1) {
+        _reweightingConst = _inputValues[_key.str()];
+      } 
+      else {
+        std::cerr << "The key did not exist! key = " << _key.str() << "." << std::endl;
+        return 9999.;
+      }
+
+      return _reweightingConst;
+    }
+
+    /// Returns 9999. if unsuccessfull
+    /// used for the 4D reweighting, based on m_HH, pT_HH, cos_theta_star, HT_Jets
+    double getReweightingConst4D(double _m_HH_value, double _pT_HH_value, double _cos_theta_star_value, double _HT_Jets_value, std::map<string,double> _inputValues) {
+
+      string _HT_Jets_bin = (_HT_Jets_value < 2200.) ? "bin1" : "bin2";
+      
+      // _h[_variableName].binning().edges<0>();  // w/o overflow bins
+      // _h[_variableName].binning().axis<0>().edges();  // w overflow bins
+      // Set the reweighting factor based on the _variableValue
+      double _reweightingConst = 1.;
+      doubles _histogramEdges_m_HH = _r["_3D__m_HH__pT_HH__cos_theta_star__HT_Jets__"s+_HT_Jets_bin].binning().edges<0>();
+      doubles _histogramEdges_pT_HH = _r["_3D__m_HH__pT_HH__cos_theta_star__HT_Jets__"s+_HT_Jets_bin].binning().edges<1>();
+      doubles _histogramEdges_cos_theta_star = _r["_3D__m_HH__pT_HH__cos_theta_star__HT_Jets__"s+_HT_Jets_bin].binning().edges<2>();
+
+      // std::cout << "check bin edges m_HH" << _histogramEdges_m_HH << std::endl;
+      // std::cout << "check bin edges pT_HH" << _histogramEdges_pT_HH << std::endl;
+      // std::cout << "check bin edges cos_theta_star" << _histogramEdges_cos_theta_star << std::endl;
+
+      string _midpoint_m_HH;
+      string _midpoint_pT_HH;
+      string _midpoint_cos_theta_star;
+
+      auto _it_edges_m_HH = _histogramEdges_m_HH.begin();
+      if (_m_HH_value > _histogramEdges_m_HH.back()) {
+        _m_HH_value = _histogramEdges_m_HH.back();
+      }
+      for ( ; _it_edges_m_HH+1 != _histogramEdges_m_HH.end(); ++_it_edges_m_HH) {
+        if ((*_it_edges_m_HH <= _m_HH_value) && (_m_HH_value <= *(_it_edges_m_HH+1))) {
+          std::stringstream _midpoint_m_HH_stream;
+          _midpoint_m_HH_stream << std::fixed << std::setprecision(3) << (*_it_edges_m_HH + *(_it_edges_m_HH+1))/2;
+          _midpoint_m_HH = _midpoint_m_HH_stream.str();
+          break;
+        }
+      }
+
+      auto _it_edges_pT_HH = _histogramEdges_pT_HH.begin();
+      if (_pT_HH_value > _histogramEdges_pT_HH.back()) {
+        _pT_HH_value = _histogramEdges_pT_HH.back();
+      }
+      for ( ; _it_edges_pT_HH+1 != _histogramEdges_pT_HH.end(); ++_it_edges_pT_HH) {
+        if ((*_it_edges_pT_HH <= _pT_HH_value) && (_pT_HH_value <= *(_it_edges_pT_HH+1))) {
+          std::stringstream _midpoint_pT_HH_stream;
+          _midpoint_pT_HH_stream << std::fixed << std::setprecision(3) << (*_it_edges_pT_HH + *(_it_edges_pT_HH+1))/2;
+          _midpoint_pT_HH = _midpoint_pT_HH_stream.str();
+          break;
+        }
+      }
+
+      auto _it_edges_cos_theta_star = _histogramEdges_cos_theta_star.begin();
+      if (_cos_theta_star_value > _histogramEdges_cos_theta_star.back()) {
+        _cos_theta_star_value = _histogramEdges_cos_theta_star.back();
+      }
+      for ( ; _it_edges_cos_theta_star+1 != _histogramEdges_cos_theta_star.end(); ++_it_edges_cos_theta_star) {
+        if ((*_it_edges_cos_theta_star <= _cos_theta_star_value) && (_cos_theta_star_value <= *(_it_edges_cos_theta_star+1))) {
+          std::stringstream _midpoint_cos_theta_star_stream;
+          _midpoint_cos_theta_star_stream << std::fixed << std::setprecision(3) << (*_it_edges_cos_theta_star + *(_it_edges_cos_theta_star+1))/2;
+          _midpoint_cos_theta_star = _midpoint_cos_theta_star_stream.str();
+          break;
+        }
+      }
+
+      if (_midpoint_m_HH.empty() || _midpoint_pT_HH.empty() || _midpoint_cos_theta_star.empty()) {
+        std::cerr << "variable values: m_HH " << _m_HH_value << " pthh " << _pT_HH_value << " costhetastar " << _cos_theta_star_value << " HTJets bin: " << _HT_Jets_bin << std::endl;
+        std::cerr << "midpoints: m_HH " << _midpoint_m_HH << " pthh " << _midpoint_pT_HH << " costhetastar " << _midpoint_cos_theta_star << " HTJets bin: " << _HT_Jets_bin << std::endl;
+        return 9999.;
+      }
+
+      std::stringstream _key;
+      _key << _midpoint_m_HH << "__" << _midpoint_pT_HH << "__" << _midpoint_cos_theta_star << "__" << _HT_Jets_bin;
       // Use this to be sure that no new elements are inserted into the map.
       // It seemed like using 'const std::map<string,double>&' for the _inputValues is more complicated.
       if (_inputValues.count(_key.str()) == 1) {
