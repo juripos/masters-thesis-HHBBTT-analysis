@@ -124,7 +124,12 @@ namespace Rivet {
           }
 
           // Reading the reweighting file to the std::vector<double> _reweightingInputValues
-          if (_variableName == "3D_EFT" || _variableName == "3D_EFT_14TeV" || _variableName == "3D_EFT_14TeV_nJet" || _variableName == "3D_EFT_14TeV_wcuts") {
+          if ( _variableName == "3D_EFT" || 
+               _variableName == "3D_EFT_14TeV" || 
+               _variableName == "3D_EFT_14TeV_nJet" || 
+               _variableName == "3D_EFT_14TeV_wcuts" || 
+               _variableName == "4D_EFT_14TeV"
+            ) {
             string key;
             double value;
             while (_inputFile >> key >> value ) {
@@ -280,6 +285,9 @@ namespace Rivet {
       book(_r["_3D__m_HH__pT_HH__cos_theta_star__HT_Jets__bin2"],  "_3D__m_HH__pT_HH__cos_theta_star__HT_Jets__bin2", bins3D_mHH
                                                                                                                     , bins3D_pT
                                                                                                                     , bins3D_cos);
+      book(_h["m_HH_highHTCut"],                       "m_HH_highHTCut",  doubles(bins3D_mHH.begin(), bins3D_mHH.end()-1) );
+      book(_h["pT_HH_highHTCut"],                     "pT_HH_highHTCut",  doubles(bins3D_pT.begin(),  bins3D_pT.end() -1) );
+      book(_h["cos_theta_star_highHTCut"],   "cos_theta_star_highHTCut",  bins3D_cos );
 
 
       if (_R2 || _validation14TeV) {
@@ -749,6 +757,9 @@ namespace Rivet {
         _r["_3D__m_HH__pT_HH__cos_theta_star__HT_Jets__bin1"]->fill({m_HH, pT_HH, cos_theta_star}, _reweightingConst);
       } else {
         _r["_3D__m_HH__pT_HH__cos_theta_star__HT_Jets__bin2"]->fill({m_HH, pT_HH, cos_theta_star}, _reweightingConst);
+        _h["m_HH_highHTCut"]->fill(m_HH, _reweightingConst);
+        _h["pT_HH_highHTCut"]->fill(pT_HH, _reweightingConst);
+        _h["cos_theta_star_highHTCut"]->fill(cos_theta_star, _reweightingConst);
       }
       
       // Fill weights histogram

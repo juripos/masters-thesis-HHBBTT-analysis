@@ -56,6 +56,53 @@ def assemble_design_matrix_legend(expr_string):
     return legend
 
 
+class WilsonDataset:
+    COEFF_MAP = {
+        "MyOutput_HHBBTT_MCGen_14TeV_000459_TTTF.yoda.gz": {"cgghh":  0.0, "ctthh":  0.0},
+        "MyOutput_HHBBTT_MCGen_14TeV_000044_TTTF.yoda.gz": {"cgghh":  0.5, "ctthh":  0.0},
+        "MyOutput_HHBBTT_MCGen_14TeV_000045_TTTF.yoda.gz": {"cgghh":  1.0, "ctthh":  0.0},
+        "MyOutput_HHBBTT_MCGen_14TeV_000046_TTTF.yoda.gz": {"cgghh": -0.5, "ctthh":  0.0},
+        "MyOutput_HHBBTT_MCGen_14TeV_000047_TTTF.yoda.gz": {"cgghh":  0.0, "ctthh":  0.5},
+        "MyOutput_HHBBTT_MCGen_14TeV_000048_TTTF.yoda.gz": {"cgghh":  0.0, "ctthh":  1.0},
+        "MyOutput_HHBBTT_MCGen_14TeV_000049_TTTF.yoda.gz": {"cgghh":  0.0, "ctthh": -0.5},
+        "MyOutput_HHBBTT_MCGen_14TeV_000091_TTTF.yoda.gz": {"cgghh":  0.5, "ctthh":  0.5},
+        "MyOutput_HHBBTT_MCGen_14TeV_000093_TTTF.yoda.gz": {"cgghh":  0.5, "ctthh": -0.5},
+    }
+
+    def __init__(self):
+        self._available = set(self.COEFF_MAP.keys())
+
+    def unavailable(self, coeff):
+        if coeff not in self._available:
+            raise ValueError(f"{coeff} ist nicht (mehr) verfügbar oder unbekannt.")
+
+        self._available.remove(coeff)
+        print(f"Nicht verfügbar: {coeff}")
+        self._check_fit_possible()
+
+    def _check_fit_possible(self):
+        points = [self.COEFF_MAP[k] for k in self._available]
+
+        cgghh_vals = {p["cgghh"] for p in points}
+        ctthh_vals = {p["ctthh"] for p in points}
+
+        # Bedingung 1: mindestens 3 verschiedene Werte
+        if len(cgghh_vals) < 3:
+            raise RuntimeError("Fit nicht möglich: zu wenige verschiedene cgghh-Werte")
+
+        if len(ctthh_vals) < 3:
+            raise RuntimeError("Fit nicht möglich: zu wenige verschiedene ctthh-Werte")
+
+        # Bedingung 2: mindestens einen Punkt, bei denen BEIDE Parameter variieren
+        mixed_points = [
+            p for p in points
+            if p["cgghh"] != 0.0 and p["ctthh"] != 0.0
+        ]
+
+        if len(mixed_points) < 1:
+            raise RuntimeError("Fit nicht möglich: zu wenige Kreuzterme")
+
+
 # -------------------------------
 # Settings
 # -------------------------------
@@ -117,17 +164,39 @@ failed_unexpected = 0                     # how many faild with other error thea
 total_bins = 0
 
 # -------------------------------
+# Rebin
+# -------------------------------
+rebinning = {"bin1": {"x" : [250., 270., 290., 310., 330., 350., 370., 390., 410., 430., 450., 490., 530., 570., 610., 650., 700., 750., 800., 850., 900., 1000., 1200., 1400., 8000.],
+                      "y" : [],
+                      "z" : [] },
+             "bin2": {"x" : [],
+                      "y" : [0., 4000.],
+                      "z" : [0., 1.0] } }
+for key, h in all_hists.items():
+    for HT_bin in ["bin1", "bin2"]:
+        if key[-4:] == HT_bin:
+            if rebinning[HT_bin]["x"]:
+                h.rebinX(rebinning[HT_bin]["x"])
+            if rebinning[HT_bin]["y"]:
+                h.rebinY(rebinning[HT_bin]["y"])
+            if rebinning[HT_bin]["z"]:
+                h.rebinZ(rebinning[HT_bin]["z"])
+    # elif key[-4:] == "bin2":
+        # h.rebinX([250., 1000., 1200., 1400., 1800., 8000.])
+        # h.rebinY([0., 420., 4000.])
+        # h.rebinZ([0., 0.5, 1.0])
+
+# -------------------------------
 # Loop over bins and fit
 # -------------------------------
+late_success = []
+latest_success = []
+special_bins = []
+results = []
+p_vals = []
+
 for HT_bin in ["bin1", "bin2"]:
     SM_histogram = all_hists["MyOutput_HHBBTT_MCGen_14TeV_000459_TTTF.yoda.gz_"+HT_bin]
-
-    late_success = []
-    latest_success = []
-    special_bins = []
-    results = []
-
-    p_vals = []
 
     # Get the parametrization for each bin
     for SM_bin in SM_histogram.bins():
@@ -139,25 +208,29 @@ for HT_bin in ["bin1", "bin2"]:
         data = []
         errs = []
 
-        empty_bin = False
+        ds = WilsonDataset()
         for fname, coeffs in yoda_inputs.items():
             Bin = all_hists[fname+f"_{HT_bin}"]._bin(SM_bin.index())
             sigma = Bin.val()
             try:
                 err = np.abs(Bin.err("stats")[-1])
             except yoda.RangeError as e:
-                # if the same bin is empty in more than one histogram, it would need to be checked whether the fit can still be performed
-                if empty_bin:
-                    raise ValueError("The same bin was empty in several Histograms")
-                print(f"A known error occured: '{e}' , type: {type(e)}, stip to next datapoint")
-                empty_bin = True
+                print(f"A known error occured: '{e}', type: {type(e)}, bin: (xmid: {SM_bin.xMid()}, ymid: {SM_bin.yMid()}, zmid: {SM_bin.zMid()}, HT: {HT_bin}), skip to next datapoint")
+                # if the same bin is empty in more than one histogram, WilsonDataset tracks whether the fit can still be performed
+                ds.unavailable(fname)
                 continue
-            print("Bin error: ", err)  # , Bin.err("stats")
+            # print("Bin error: ", err)  # , Bin.err("stats")
             entry = {"wilson_data": coeffs, "xsec_relative": sigma}
             data.append(entry)
             errs.append(err)
             if err/sigma > 0.2:
                 special_bins.append(total_bins)
+
+        # print(f"Bin: HT: {HT_bin})\nX: ({SM_bin.xMin()}, {SM_bin.xMax()}), mid: {SM_bin.xMid()}  "
+        #       f"Y: ({SM_bin.yMin()}, {SM_bin.yMax()}), mid: {SM_bin.yMid()}  "
+        #       f"Z: ({SM_bin.zMin()}, {SM_bin.zMax()}), mid: {SM_bin.zMid()}\n\n")
+        # continue
+
 
 
         # try tolerances in sequence
@@ -219,12 +292,12 @@ for HT_bin in ["bin1", "bin2"]:
             elif HT_bin == "bin2":
                 HT_bounds = [2200., 10000.]
             
-            json_bin = { "PtHH_bin":        [SM_bin.yMin(), SM_bin.yMax()] ,
-                        "CosThetaStar_bin": [SM_bin.zMin(), SM_bin.zMax()] ,
-                        "mhh_bin":          [SM_bin.xMin(), SM_bin.xMax()] , 
+            json_bin = { "PtHH_bin":        [SM_bin.yMin(), SM_bin.yMax() if not rebinning[HT_bin]["y"] else rebinning[HT_bin]["y"][rebinning[HT_bin]["y"].index(SM_bin.yMin()) + 1]] ,
+                        "CosThetaStar_bin": [SM_bin.zMin(), SM_bin.zMax() if not rebinning[HT_bin]["z"] else rebinning[HT_bin]["z"][rebinning[HT_bin]["z"].index(SM_bin.zMin()) + 1]] ,
+                        "mhh_bin":          [SM_bin.xMin(), SM_bin.xMax() if not rebinning[HT_bin]["x"] else rebinning[HT_bin]["x"][rebinning[HT_bin]["x"].index(SM_bin.xMin()) + 1]] , 
                         "HTJets_bin":       HT_bounds  , 
                         "A_coefficients":   params
-                    }
+                        }
             results.append(json_bin)
 
             # store p-value
@@ -291,8 +364,8 @@ for HT_bin in ["bin1", "bin2"]:
                 ax2.text( 0.30, 0.94,                  # position (x, y) in axes fraction coordinates
                         r"$m_{HH}$" + "\n" +
                         r"$p_{\mathrm{T},HH}$" + "\n" +
-                        r"$|\cos\theta^*|$",
-                        r"$H_{\mathrm{T}}",
+                        r"$|\cos\theta^*|$" + "\n" +
+                        r"$H_{\mathrm{T}}$",
                         transform=ax2.transAxes,     # interpret coordinates as relative to axes
                         ha='right', va='top',        # align to top-right corner
                         in_layout=False
@@ -300,7 +373,7 @@ for HT_bin in ["bin1", "bin2"]:
                 ax2.text( 0.30, 0.94,                  # position (x, y) in axes fraction coordinates
                         f"$= [{int(SM_bin.xMin())},{int(SM_bin.xMax())})$ [GeV]\n"
                         f"$= [{int(SM_bin.yMin()) if SM_bin.yMin() else SM_bin.yMin()},{int(SM_bin.yMax())})$ [GeV]\n"
-                        f"$= [{SM_bin.zMin()},{SM_bin.zMax()})$",
+                        f"$= [{SM_bin.zMin()},{SM_bin.zMax()})$\n"
                         f"$= [{HT_bounds[0]},{HT_bounds[-1]})$",
                         transform=ax2.transAxes,     # interpret coordinates as relative to axes
                         ha='left', va='top',        # align to top-right corner
@@ -366,7 +439,7 @@ for HT_bin in ["bin1", "bin2"]:
                 # save the figure
                 # ---------------------------------
 
-                # fig.savefig(f"/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots_4D/bin_{total_bins}.pdf", bbox_inches="tight", pad_inches=0.05)
+                fig.savefig(f"/home/fr/fr_jp342/my-hhbbtt-analysis-project/rivet_plots_latex/param_plots_4D/bin_{total_bins}.pdf", bbox_inches="tight", pad_inches=0.05)
                 plt.close()
 
             break
