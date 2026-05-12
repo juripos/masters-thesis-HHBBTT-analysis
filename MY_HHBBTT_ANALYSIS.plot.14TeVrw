@@ -127,6 +127,36 @@ OverflowWidthFrac=0.06
 # RatioPlotLogY=1
 END PLOT
 
+BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_m_HH_3Dbinning
+# Title=Di-Higgs invariant mass spectrum
+XLabel=$m_{HH}$ [GeV]
+LogY=0
+YLabel=$\text{d}\sigma/\text{d}m_{HH}$ [events/GeV]
+LegendXPos=0.54
+LegendYPos=0.70
+UnderflowWidthFrac=0.0
+OverflowWidthFrac=0.0
+YLabelSep=-0.12
+# XMax=2000
+# XMin=250
+# YMax=950
+# YMin=0
+RatioPlotYMin=0.97
+RatioPlotYMax=1.195
+END PLOT
+
+BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_m_HH_highHTCut
+# Title=Di-Higgs invariant mass spectrum
+XLabel=$m_{HH}$ [GeV]
+LogY=1
+YLabel=$\text{d}\sigma/\text{d}m_{HH}$ [events/GeV]
+LegendXPos=0.54
+LegendYPos=0.70
+UnderflowWidthFrac=0.0
+OverflowWidthFrac=0.06
+YLabelSep=-0.12
+END PLOT
+
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_n_Jet.*
 # Title=Jet multiplicity
 XLabel=$N_\text{jet}$
@@ -203,6 +233,19 @@ UnderflowWidthFrac=0.0
 OverflowWidthFrac=0.06
 END PLOT
 
+BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_HT_Jets_4Dbinning
+# Title=Scalar sum of jet-$p_\text{T}$
+#  > 30 GeV
+XLabel=$H_\text{T}$ [GeV]
+YLabel=$\text{d}\sigma/\text{d}H_\text{T}$ [events / GeV]
+LogY=1
+LegendAnchor=lower left
+LegendXPos=0.0
+LegendYPos=0.01
+UnderflowWidthFrac=0.0
+OverflowWidthFrac=0.06
+END PLOT
+
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_pT_H.*
 LegendXPos=0.05
 LegendYPos=0.58
@@ -262,6 +305,16 @@ LegendXPos=0.0
 LegendYPos=0.01
 END PLOT
 
+BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_pT_HH_highHTCut
+# Title=Transverse momentum of the Di-Higgs system
+XLabel=$p_{\text{T},HH}$ [GeV]
+YLabel=$\text{d}\sigma/\text{d}p_{\text{T},HH}$ [events/GeV]
+LegendXPos=0.22
+LegendYPos=0.50
+UnderflowWidthFrac=0.0
+OverflowWidthFrac=0.06
+END PLOT
+
 BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_pT_Jet.*
 LegendXPos=0.1
 LegendYPos=0.58
@@ -303,6 +356,15 @@ YLabel=$\text{d}\sigma/\text{d}|\cos(\theta^*)|$ [events]
 LeftMargin=1.2
 # YMax=1200000
 YMin=0
+IncludeOverflows=0
+END PLOT
+
+BEGIN PLOT /MY_HHBBTT_ANALYSIS/e_cos_theta_star_highHTCut
+XLabel=$|cos(\theta^*)|$
+YLabel=$\text{d}\sigma/\text{d}|\cos(\theta^*)|$ [events]
+LeftMargin=1.2
+LogY=1
+# YMin=0
 IncludeOverflows=0
 END PLOT
 

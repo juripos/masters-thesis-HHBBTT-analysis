@@ -55,6 +55,24 @@ python correct_plot_files.py
 save_rivet_plots "Overview 14TeV samples, new m_HH binning [000049]" "Overview: 14 TeV ctthhm0p5"
 
 
+./plot_rivet_14TeV_reweighting.sh -o remove -x 4D_EFT_14TeV 10
+./save_rivet_plots.sh -d "14TeV/TTTF/4Drw/withSM/000044" "4D reweighting: build up on 3D (mHH, pTHH, cos) including two extra bins in HT_Jets. Due to bad stats in the high HT bin, all bins are fully merged in pTHH and cos, such that only the mHH x HT_Jets bins remain." "Reweighting to cgghh0p5 [TTTF]"
+./plot_rivet_14TeV_reweighting.sh -o remove -x 4D_EFT_14TeV 20
+./save_rivet_plots.sh -d "14TeV/TTTF/4Drw/withSM/000045" "4D reweighting: build up on 3D (mHH, pTHH, cos) including two extra bins in HT_Jets. Due to bad stats in the high HT bin, all bins are fully merged in pTHH and cos, such that only the mHH x HT_Jets bins remain." "Reweighting to cgghh1p0 [TTTF]"
+./plot_rivet_14TeV_reweighting.sh -o remove -x 4D_EFT_14TeV 30
+./save_rivet_plots.sh -d "14TeV/TTTF/4Drw/withSM/000046" "4D reweighting: build up on 3D (mHH, pTHH, cos) including two extra bins in HT_Jets. Due to bad stats in the high HT bin, all bins are fully merged in pTHH and cos, such that only the mHH x HT_Jets bins remain." "Reweighting to cgghhm0p5 [TTTF]"
+./plot_rivet_14TeV_reweighting.sh -o remove -x 4D_EFT_14TeV 40
+./save_rivet_plots.sh -d "14TeV/TTTF/4Drw/withSM/000047" "4D reweighting: build up on 3D (mHH, pTHH, cos) including two extra bins in HT_Jets. Due to bad stats in the high HT bin, all bins are fully merged in pTHH and cos, such that only the mHH x HT_Jets bins remain." "Reweighting to ctthh0p5 [TTTF]"
+./plot_rivet_14TeV_reweighting.sh -o remove -x 4D_EFT_14TeV 50
+./save_rivet_plots.sh -d "14TeV/TTTF/4Drw/withSM/000048" "4D reweighting: build up on 3D (mHH, pTHH, cos) including two extra bins in HT_Jets. Due to bad stats in the high HT bin, all bins are fully merged in pTHH and cos, such that only the mHH x HT_Jets bins remain." "Reweighting to ctthh1p0 [TTTF]"
+./plot_rivet_14TeV_reweighting.sh -o remove -x 4D_EFT_14TeV 60
+./save_rivet_plots.sh -d "14TeV/TTTF/4Drw/withSM/000049" "4D reweighting: build up on 3D (mHH, pTHH, cos) including two extra bins in HT_Jets. Due to bad stats in the high HT bin, all bins are fully merged in pTHH and cos, such that only the mHH x HT_Jets bins remain." "Reweighting to ctthhm0p5 [TTTF]"
+./plot_rivet_14TeV_reweighting.sh -o remove -x 4D_EFT_14TeV 70
+./save_rivet_plots.sh -d "14TeV/TTTF/4Drw/withSM/000091" "4D reweighting: build up on 3D (mHH, pTHH, cos) including two extra bins in HT_Jets. Due to bad stats in the high HT bin, all bins are fully merged in pTHH and cos, such that only the mHH x HT_Jets bins remain." "Reweighting to xterm 1 [TTTF]"
+./plot_rivet_14TeV_reweighting.sh -o remove -x 4D_EFT_14TeV 80
+./save_rivet_plots.sh -d "14TeV/TTTF/4Drw/withSM/000093" "4D reweighting: build up on 3D (mHH, pTHH, cos) including two extra bins in HT_Jets. Due to bad stats in the high HT bin, all bins are fully merged in pTHH and cos, such that only the mHH x HT_Jets bins remain." "Reweighting to xterm 2 [TTTF]"
+
+
 for i in $(seq 10 21); do
   {
     echo $i > rshell$i.log
