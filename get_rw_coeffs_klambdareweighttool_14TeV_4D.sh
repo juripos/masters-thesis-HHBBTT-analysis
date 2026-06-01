@@ -1,9 +1,11 @@
 #!/bin/bash
 
 # Arrays
-mhh_bin_arr=(250 270 290 310 330 350 370 390 410 430 450 490 530 570 610 650 700 750 800 850 900 1000 1200 1400 1800 8000)
+mhh_bin_arr=(250 270 290 310 330 350 370 390 410 430 450 490 530 570 610 650 700 750 800 850 900 1000 1200 1400 8000)
 PtHHSyst_bin_arr=(0 20 40 70 100 140 200 290 420 4000)
+PtHHSyst_bin_arr_bin2=(0 4000)
 CosStar_bin_arr=(0 0.25 0.5 0.75 1.0)
+CosStar_bin_arr_bin2=(0 1.0)
 HTJets_bin_arr=(0 2200 10000)
 
 # Function to compute midpoints
@@ -19,7 +21,9 @@ get_midpoints() {
 # Midpoints
 mhh_bin_midpoints=($(get_midpoints mhh_bin_arr))
 PtHHSyst_bin_midpoints=($(get_midpoints PtHHSyst_bin_arr))
+PtHHSyst_bin_midpoints_bin2=($(get_midpoints PtHHSyst_bin_arr_bin2))
 CosStar_bin_midpoints=($(get_midpoints CosStar_bin_arr))
+CosStar_bin_midpoints_bin2=($(get_midpoints CosStar_bin_arr_bin2))
 HTJets_bin_midpoints=($(get_midpoints HTJets_bin_arr))
 
 # Sample IDs and coefficients
@@ -42,35 +46,69 @@ process_sample() {
     echo "[$id] Writing $outputname ..."
     : > "$outputname"
 
+    # HT bin 1
+    ht="${HTJets_bin_midpoints[0]}"
     for mhh in "${mhh_bin_midpoints[@]}"; do
         for pt in "${PtHHSyst_bin_midpoints[@]}"; do
             for cos in "${CosStar_bin_midpoints[@]}"; do
-                for ht in "${HTJets_bin_midpoints[@]}"; do
-                    if (( $(echo "$ht < 2200" | bc -l) )); then
-                        key=$(printf "%.3f__%.3f__%.3f__bin1" "$mhh" "$pt" "$cos")
-                    else
-                        key=$(printf "%.3f__%.3f__%.3f__bin2" "$mhh" "$pt" "$cos")
-                    fi
+                if (( $(echo "$ht < 2200" | bc -l) )); then
+                    key=$(printf "%.3f__%.3f__%.3f__bin1" "$mhh" "$pt" "$cos")
+                else
+                    key=$(printf "%.3f__%.3f__%.3f__bin2" "$mhh" "$pt" "$cos")
+                fi
 
 
-                    result=$(python3 "$SCRIPT" \
-                        --json "$JSON_FILE" \
-                        --mhh "$mhh" \
-                        --cos_star "$cos" \
-                        --pthh "$pt" \
-                        --ht_jets "$ht" \
-                        --poly chhh_ctth_ctthh_cggh_cgghh_NLO_14TeV \
-                        --EFT HEFT \
-                        --coefficients $coefficients \
-                        --coefficients_ref 1 1 0 0 0 \
-                        | grep 'EFT weight' | awk '{print substr($0, 14)}')
+                result=$(python3 "$SCRIPT" \
+                    --json "$JSON_FILE" \
+                    --mhh "$mhh" \
+                    --cos_star "$cos" \
+                    --pthh "$pt" \
+                    --ht_jets "$ht" \
+                    --poly chhh_ctth_ctthh_cggh_cgghh_NLO_14TeV \
+                    --EFT HEFT \
+                    --coefficients $coefficients \
+                    --coefficients_ref 1 1 0 0 0 \
+                    | grep 'EFT weight' | awk '{print substr($0, 14)}')
 
-                    if [ $? -ne 0 ] || [ -z "$result" ]; then
-                        result="ERROR"
-                    fi
+                if [ $? -ne 0 ] || [ -z "$result" ]; then
+                    result="ERROR"
+                fi
 
-                    echo "$key $result" >> "$outputname"
-                done
+                echo "$key $result" >> "$outputname"
+            done
+        done
+    done
+
+
+    # HT bin2
+    ht="${HTJets_bin_midpoints[1]}"
+    for mhh in "${mhh_bin_midpoints[@]}"; do
+        for pt in "${PtHHSyst_bin_midpoints_bin2[@]}"; do
+            for cos in "${CosStar_bin_midpoints_bin2[@]}"; do
+                if (( $(echo "$ht < 2200" | bc -l) )); then
+                    key=$(printf "%.3f__%.3f__%.3f__bin1" "$mhh" "$pt" "$cos")
+                else
+                    key=$(printf "%.3f__%.3f__%.3f__bin2" "$mhh" "$pt" "$cos")
+                fi
+
+
+                result=$(python3 "$SCRIPT" \
+                    --json "$JSON_FILE" \
+                    --mhh "$mhh" \
+                    --cos_star "$cos" \
+                    --pthh "$pt" \
+                    --ht_jets "$ht" \
+                    --poly chhh_ctth_ctthh_cggh_cgghh_NLO_14TeV \
+                    --EFT HEFT \
+                    --coefficients $coefficients \
+                    --coefficients_ref 1 1 0 0 0 \
+                    | grep 'EFT weight' | awk '{print substr($0, 14)}')
+
+                if [ $? -ne 0 ] || [ -z "$result" ]; then
+                    result="ERROR"
+                fi
+
+                echo "$key $result" >> "$outputname"
             done
         done
     done
