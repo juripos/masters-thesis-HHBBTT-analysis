@@ -243,7 +243,7 @@ namespace Rivet {
         book(_h["m_bb"],                 "m_bb",  39,  0., 250.);
       }
 
-      const doubles bins3D_mHH = {250., 270., 290., 310., 330., 350., 370., 390., 410., 430., 450., 490., 530., 570., 610., 650., 700., 750., 800., 850., 900., 1000., 1200., 1400., 1800., 8000.};
+      const doubles bins3D_mHH = {250., 270., 290., 310., 330., 350., 370., 390., 410., 430., 450., 490., 530., 570., 610., 650., 700., 750., 800., 850., 900., 1000., 1200., 1400., 8000.};
 
       if ((! _reweightingVariablesInput.empty() && _R2 && _reweightingVariablesInput.substr(0, 6) != "3D_EFT") || _validation14TeV) {
         // (This was the latest from my previous 1D-3D studies)
@@ -283,8 +283,8 @@ namespace Rivet {
                                                                                                                     , bins3D_pT
                                                                                                                     , bins3D_cos);
       book(_r["_3D__m_HH__pT_HH__cos_theta_star__HT_Jets__bin2"],  "_3D__m_HH__pT_HH__cos_theta_star__HT_Jets__bin2", bins3D_mHH
-                                                                                                                    , bins3D_pT
-                                                                                                                    , bins3D_cos);
+                                                                                                                    , {0., 4000.}
+                                                                                                                    , {0., 1.0});
       book(_h["m_HH_highHTCut"],                       "m_HH_highHTCut",  doubles(bins3D_mHH.begin(), bins3D_mHH.end()-1) );
       book(_h["pT_HH_highHTCut"],                     "pT_HH_highHTCut",  doubles(bins3D_pT.begin(),  bins3D_pT.end() -1) );
       book(_h["cos_theta_star_highHTCut"],   "cos_theta_star_highHTCut",  bins3D_cos );
@@ -306,8 +306,8 @@ namespace Rivet {
         book(_h["dR_bb"],                "dR_bb",  18,   0., 4.5);
         book(_h["dR_tautau"],        "dR_tautau",  18,   0., 4.5);
         
-        std::cout <<         "HT_Jets bins: " << makeBinsExp(1., 2500., 12, 0.5) << " exponent: 0.5" << std::endl;
-        book(_h["HT_Jets"],          "HT_Jets",  makeBinsExp(1., 2500., 12, 0.5));
+        // std::cout <<         "HT_Jets bins: " << makeBinsExp(1., 2500., 12, 0.5) << " exponent: 0.5" << std::endl;
+        book(_h["HT_Jets"],          "HT_Jets",  {0., 30., 90., 180., 310., 470., 670., 900., 1170., 1470., 1810., 2200., 2580., 3020., 3490., 4000. });
         
         std::cout <<             "MET bins: " << makeBinsExp(1.,  500., 10, 0.5) << " exponent: 0.5" << std::endl;
         book(_h["MET"],                  "MET",  makeBinsExp(1.,  500., 10, 0.5));

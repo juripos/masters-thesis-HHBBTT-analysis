@@ -166,25 +166,22 @@ total_bins = 0
 # -------------------------------
 # Rebin
 # -------------------------------
-rebinning = {"bin1": {"x" : [250., 270., 290., 310., 330., 350., 370., 390., 410., 430., 450., 490., 530., 570., 610., 650., 700., 750., 800., 850., 900., 1000., 1200., 1400., 8000.],
-                      "y" : [],
-                      "z" : [] },
-             "bin2": {"x" : [],
-                      "y" : [0., 4000.],
-                      "z" : [0., 1.0] } }
-for key, h in all_hists.items():
-    for HT_bin in ["bin1", "bin2"]:
-        if key[-4:] == HT_bin:
-            if rebinning[HT_bin]["x"]:
-                h.rebinX(rebinning[HT_bin]["x"])
-            if rebinning[HT_bin]["y"]:
-                h.rebinY(rebinning[HT_bin]["y"])
-            if rebinning[HT_bin]["z"]:
-                h.rebinZ(rebinning[HT_bin]["z"])
-    # elif key[-4:] == "bin2":
-        # h.rebinX([250., 1000., 1200., 1400., 1800., 8000.])
-        # h.rebinY([0., 420., 4000.])
-        # h.rebinZ([0., 0.5, 1.0])
+# rebinning = {"bin1": {"x" : [],
+#                     #   "x" : [250., 270., 290., 310., 330., 350., 370., 390., 410., 430., 450., 490., 530., 570., 610., 650., 700., 750., 800., 850., 900., 1000., 1200., 1400., 8000.],
+#                       "y" : [],
+#                       "z" : [] },
+#              "bin2": {"x" : [],
+#                       "y" : [0., 4000.],
+#                       "z" : [0., 1.0] } }
+# for key, h in all_hists.items():
+#     for HT_bin in ["bin1", "bin2"]:
+#         if key[-4:] == HT_bin:
+#             if rebinning[HT_bin]["x"]:
+#                 h.rebinX(rebinning[HT_bin]["x"])
+#             if rebinning[HT_bin]["y"]:
+#                 h.rebinY(rebinning[HT_bin]["y"])
+#             if rebinning[HT_bin]["z"]:
+#                 h.rebinZ(rebinning[HT_bin]["z"])
 
 # -------------------------------
 # Loop over bins and fit
@@ -292,9 +289,9 @@ for HT_bin in ["bin1", "bin2"]:
             elif HT_bin == "bin2":
                 HT_bounds = [2200., 10000.]
             
-            json_bin = { "PtHH_bin":        [SM_bin.yMin(), SM_bin.yMax() if not rebinning[HT_bin]["y"] else rebinning[HT_bin]["y"][rebinning[HT_bin]["y"].index(SM_bin.yMin()) + 1]] ,
-                        "CosThetaStar_bin": [SM_bin.zMin(), SM_bin.zMax() if not rebinning[HT_bin]["z"] else rebinning[HT_bin]["z"][rebinning[HT_bin]["z"].index(SM_bin.zMin()) + 1]] ,
-                        "mhh_bin":          [SM_bin.xMin(), SM_bin.xMax() if not rebinning[HT_bin]["x"] else rebinning[HT_bin]["x"][rebinning[HT_bin]["x"].index(SM_bin.xMin()) + 1]] , 
+            json_bin = { "PtHH_bin":        [SM_bin.yMin(), SM_bin.yMax()] ,
+                        "CosThetaStar_bin": [SM_bin.zMin(), SM_bin.zMax()] ,
+                        "mhh_bin":          [SM_bin.xMin(), SM_bin.xMax()] , 
                         "HTJets_bin":       HT_bounds  , 
                         "A_coefficients":   params
                         }
