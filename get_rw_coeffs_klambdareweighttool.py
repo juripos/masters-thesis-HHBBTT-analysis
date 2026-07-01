@@ -13,16 +13,16 @@ mhh_bin_midpoints = get_arr_midpoints(mhh_bin_arr)
 PtHHSyst_bin_midpoints = get_arr_midpoints(PtHHSyst_bin_arr)
 CosStar_bin_midpoints = get_arr_midpoints(CosStar_bin_arr)
 
-# Struktur: id → Dict[key: output]
+# Struktur: klambda_val → Dict[key: output]
 results_by_id = defaultdict(dict)
-# Struktur: id → Liste[(key, output)]
+# Struktur: klambda_val → Liste[(key, output)]
 # results_by_id = defaultdict(list)
 
-sample_ids = ["602744", "602745", "602746", "602747", "602748", "602749"]
-coefficients_list = ["1 1 0 0 0.5", "1 1 0 0 1", "1 1 0 0 -0.5", "1 1 0.5 0 0", "1 1 1 0 0", "1 1 -0.5 0 0"]
+klambda_vals = ["1", "0", "5", "10"]
+coefficients_list = ["1 1 0 0 0", "0 1 0 0 0", "5 1 0 0 0", "10 1 0 0 0"]
 
 processes = []
-for id, coefficients in zip(sample_ids, coefficients_list):
+for klambda_val, coefficients in zip(klambda_vals, coefficients_list):
     for mhh in mhh_bin_midpoints:
         for pt in PtHHSyst_bin_midpoints:
             for cos in CosStar_bin_midpoints:
@@ -37,33 +37,33 @@ for id, coefficients in zip(sample_ids, coefficients_list):
 
                 # Start asynchronen Prozess mit Ausgabe in PIPE
                 p = subprocess.Popen(cmd, shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
-                processes.append((id, key, p))
+                processes.append((klambda_val, key, p))
 
-for id, key, p in processes:
+for klambda_val, key, p in processes:
     p.wait()
 print("Processing done. Writing files...")
 
 # Sammle Ausgaben synchron
-for id, key, proc in processes:
+for klambda_val, key, proc in processes:
     stdout, stderr = proc.communicate()
     if proc.returncode != 0:
-        print(f"Fehler für {key} in ID {id}: {stderr.strip()}")
+        print(f"Fehler für {key} in kappa lambda = {klambda_val}: {stderr.strip()}")
         result = "ERROR"
     else:
         result = stdout.strip()
-    results_by_id[id][key] = result
-    # results_by_id[id].append((key, result))
+    results_by_id[klambda_val][key] = result
+    # results_by_id[klambda_val].append((key, result))
 
 # Sortiere und schreibe in Dateien
-for id in sample_ids:
-    outputname = f"/home/fr/fr_jp342/my-hhbbtt-analysis-project/reweighting_inputs/{id}_3D_EFT.txt"
+for klambda_val in klambda_vals:
+    outputname = f"/home/fr/fr_jp342/my-hhbbtt-analysis-project/reweighting_inputs/klambda{klambda_val}_3D_EFT.txt"
     with open(outputname, "w") as f_out:
         for mhh in mhh_bin_midpoints:
             for pt in PtHHSyst_bin_midpoints:
                 for cos in CosStar_bin_midpoints:
                     key = "{:.3f}__{:.3f}__{:.3f}".format(mhh, pt, cos)
-                    value = results_by_id[id][key]
-                    # value = next(v for k, v in results_by_id[id] if k == key)
+                    value = results_by_id[klambda_val][key]
+                    # value = next(v for k, v in results_by_id[klambda_val] if k == key)
                     f_out.write(f"{key} {value}\n")
 
 # Order of HEFT coefficients: chhh ctth ctthh cggh cgghh

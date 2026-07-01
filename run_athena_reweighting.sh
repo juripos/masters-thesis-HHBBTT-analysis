@@ -27,12 +27,11 @@
 # kill -TERM %1   to kill the 1st job
 #############################################
 
-identifier1="602744_cgghh0p5"
-identifier2="602745_cgghh1p0"
-identifier3="602746_cgghhm0p5"
-identifier4="602747_ctthh0p5"
-identifier5="602748_ctthh1p0"
-identifier6="602749_ctthhm0p5"
+# the identifier0 is the SM
+identifier1="klambda1"
+identifier0="klambda0"
+identifier2="klambda5"
+identifier3="klambda10"
 
 if [ "$#" -ne 2 ]; then
     echo "Error: Exactly two argument required!"
@@ -48,7 +47,7 @@ else
         char="${input1:$i:1}"
         id="identifier"$char
 
-        current_jO_file="local_jO_600459_cHHH01d0_${!id%%_*}.py"
+        current_jO_file="local_jO_600459_cHHH01d0_${!id}.py"
 
         # deleting line 23
         sed -i "23d" $current_jO_file
@@ -56,7 +55,7 @@ else
         sed -i "23ireweightingVars = '$2'  # pT_HH__m_HH or n_Jet" $current_jO_file
 
         JOBS+=($current_jO_file)
-        OUTPUTS+=("athena_output/terminal_out_600459_${!id%%_*}__$2.log")
+        OUTPUTS+=("athena_output/terminal_out_600459_${!id}__$2.log")
     done
     echo "${JOBS[@]}"
     echo "${OUTPUTS[@]}"
@@ -79,8 +78,12 @@ else
         wait
 
         for i in $(ls -1t MyOutput_HHBBTT_60* | head -n "${#JOBS[@]}"); do
-            yoda2yoda --unmatch "(.*/_.*|.*\[.*\].*|.*/n_Jet.*|.*/m_.*|.*/eta_HH|.*/dR.*|.*/cos.*|.*/HT_Jets|.*/MET.*)" $i ${i%%_60*}_reduced_${i#MyOutput_HHBBTT_}
+            echo reducing output $i
+            yoda2yoda --match "(.*/Bjets|.*/e_m_HH_3Dbinning|.*/e_pT_b0|.*/e_pT_b1|.*/e_pT_tau0|.*/e_pT_tau1)" $i ${i%%_60*}_reduced_${i#MyOutput_HHBBTT_} &
         done
+
+        echo Waiting for all reduce processes to finish
+        wait
     # else
     #     echo Exiting the run skript.
     # fi

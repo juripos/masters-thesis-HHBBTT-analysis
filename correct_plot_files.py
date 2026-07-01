@@ -25,7 +25,8 @@ histo_names = ["e_m_bb","e_m_tautau","e_m_HH","e_pT_HH","e_pT_H_lead","e_pT_H_su
                "weights_0p0_0p25", "weights_0p25_0p5", "weights_0p5_0p75", "weights_0p75_1p0", "weights_rel_errors_0p0_0p25",
                "weights_rel_errors_0p25_0p5", "weights_rel_errors_0p5_0p75", "weights_rel_errors_0p75_1p0","weights_280_30_0p125",
                "e_n_Jet_3Dbinning", "e_pT_HH_3DnJetbinning", "number_of_entries_n_Jet_2_3", "number_of_entries_n_Jet_4", "number_of_entries_n_Jet_5",
-               "number_of_entries_n_Jet_6", "number_of_entries_n_Jet_15", "number_of_entries_n_Jet_7" ]
+               "number_of_entries_n_Jet_6", "number_of_entries_n_Jet_15", "number_of_entries_n_Jet_7",
+               "e_pT_b0", "e_pT_b1", "e_pT_tau0", "e_pT_tau1" ]
 
 profile_names2D = [ "number_of_entries_0p0_0p25",  "number_of_entries_0p25_0p5",  "number_of_entries_0p5_0p75",  "number_of_entries_0p75_1p0",
                               "weights_0p0_0p25",            "weights_0p25_0p5",            "weights_0p5_0p75",            "weights_0p75_1p0",
@@ -229,7 +230,7 @@ for histo_name in histo_names:
                       "e_cos_theta_star","weights1D","e_m_HH_3Dbinning","e_eta_Htautau","e_eta_Hbb",
                       "e_HT_Jets_4Dbinning", "e_cos_theta_star_highHTCut", "e_pT_HH_highHTCut", "e_m_HH_highHTCut",
                       "e_cos_theta_star_3Dbinning","e_pT_HH_3Dbinning", "weights_280_30_0p125", "e_n_Jet_3Dbinning", "e_pT_HH_3DnJetbinning",
-                      "e_pT_HH_3nJet","e_n_Jet_3","e_pT_HH_3"] :
+                      "e_pT_HH_3nJet","e_n_Jet_3","e_pT_HH_3", "e_pT_b0", "e_pT_b1", "e_pT_tau0", "e_pT_tau1"] :
         with open(correction_yticks_filename_correct, "r") as f:
             correction_yticks_text_correct = f.read()
         with open(correction_yticks_filename_wrong, "r") as f:

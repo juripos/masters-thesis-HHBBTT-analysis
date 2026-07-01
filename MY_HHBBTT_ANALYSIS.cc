@@ -42,8 +42,8 @@ namespace Rivet {
       _includeInvisibles = getOption("INVISIBLES",!_analysisCuts);
       _includeMuonsInJets = getOption("MUONS",true);
       _trueH = getOption("TRUEBH",true);
-      _reweightingNr = getOption<size_t>("REWEIGHTING",0);
-      _reweighting = _reweightingNr;
+      _reweightingNr = getOption<std::string>("REWEIGHTING","");
+      _reweighting = !_reweightingNr.empty();
       std::string _reweightingVariablesInput;
       _reweightingVariablesInput = getOption<std::string>("REWEIGHTINGVARS","");
       _dataIdNr = getOption("IDNR");
@@ -226,7 +226,7 @@ namespace Rivet {
       const strings cfnames_Taus = {"large weight removal", "tau cuts", "overlap removal 1", "overlap removal 2", "overlap removal 3", "overlap removal 4", 
                                     "overlap removal 5", "overlap removal 6", "finding bjets", "containing bbtautau", "containing prompt e or mu"};
       // const strings cfnames_Bjets_trueH = {"Taus and Jets", "Bjets", "bb$\\tau\\tau$", "Basic cuts (JHEP07(2023)040)", "110 GeV $\\leq m_\\text{bb} \\leq 140$ GeV"};  // "Higgs Boson from Bjet",
-      const strings cfnames_Bjets = {"large weight removal", "found two Higgs bosons"};
+      const strings cfnames_Bjets = {"large weight removal", "reweighting factor available"};
       book(_cutflows, cfheaders, {cfnames_Taus, cfnames_Bjets});  // _trueH ? cfnames_Bjets_trueH : cfnames_Bjets
 
       // Book histograms
@@ -249,9 +249,14 @@ namespace Rivet {
         book(_h["m_HH"],                 "m_HH",  {250., 270., 290., 310., 330., 350., 370., 390., 410., 430., 450., 490., 530., 570., 610., 650., 700., 750., 800., 850., 900., 1000., 1200., 1400.});
         book(_h["pT_HH"],               "pT_HH",  {0., 20., 40., 70., 100., 140., 200., 290., 2500.});
       }
-      const doubles bins3D_mHH = {250., 270., 290., 310., 330., 350., 370., 390., 410., 430., 450., 490., 530., 570., 610., 650., 700., 750., 800., 850., 900., 1000., 1200., 1400., 8000.};
-      const doubles bins3D_pT = {0., 20., 40., 70., 100., 140., 200., 290., 420., 4000.};  // added the new binedge at 420.,
-      const doubles bins3D_cos = {0., 0.25, 0.5, 0.75, 1.0};
+
+      // mhh_bin_arr =[250.0, 270.0, 290.0, 310.0, 330.0, 350.0, 370.0, 390.0, 410.0, 430.0, 450.0, 490.0, 530.0, 570.0, 610.0, 650.0,700.0, 750.0, 800.0, 850.0, 900.0, 1000.0, 1200, 1400]
+      // PtHHSyst_bin_vec = [0, 20, 40, 70, 100, 140, 200, 290, 2500]
+      // CosStar_bin_vec = [0, 0.25, 0.5, 0.75, 1.0]
+      const doubles bins3D_mHH = {250.0, 270.0, 290.0, 310.0, 330.0, 350.0, 370.0, 390.0, 410.0, 430.0, 450.0, 490.0, 530.0, 570.0, 610.0, 650.0,700.0, 750.0, 800.0, 850.0, 900.0, 1000.0, 1200, 1400};
+      const doubles bins3D_pT = {0, 20, 40, 70, 100, 140, 200, 290, 2500};
+      const doubles bins3D_cos = {0, 0.25, 0.5, 0.75, 1.0};
+
       book(_h["m_HH_3Dbinning"],                     "m_HH_3Dbinning",  bins3D_mHH);
       book(_h["pT_HH_3Dbinning"],                   "pT_HH_3Dbinning",  bins3D_pT );
       book(_h["pT_HH_3"],                                   "pT_HH_3",  doubles(bins3D_pT.begin(),bins3D_pT.end()-1) );
@@ -270,6 +275,15 @@ namespace Rivet {
       book(_r["_3D__m_HH__pT_HH__n_Jet"],  "_3D__m_HH__pT_HH__n_Jet", bins3D_mHH
                                                                     , bins3D_pT_nJet
                                                                     , bins3D_nJet);
+
+                                                                                      
+      std::cout << "bins for pT_b0 and pT_tau0 : " << makeBinsExp(1.,  600., 13, 0.3) << " exponent: 0.3" << std::endl;
+      std::cout << "bins for pT_b1 and pT_tau1: " << makeBinsExp(1.,  400., 13, 0.3) << " exponent: 0.3" << std::endl;
+      book(_h["pT_b0"],   "pT_b0",  makeBinsExp(1.,  600., 13, 0.3));
+      book(_h["pT_b1"],   "pT_b1",  makeBinsExp(1.,  400., 13, 0.3));
+      book(_h["pT_tau0"],   "pT_tau0",  makeBinsExp(1.,  600., 13, 0.3));
+      book(_h["pT_tau1"],   "pT_tau1",  makeBinsExp(1.,  400., 13, 0.3));
+
 
 
       if (_R2 || _validation14TeV) {
@@ -615,22 +629,22 @@ namespace Rivet {
       double _reweightingConst = 1.;
       if (_reweighting) {
         auto _name = _reweightingVariableNames.begin();
-        if (*_name == "3D_EFT") {
+        if (*_name == "3D_EFT" && _reweightingNr.substr(0,7) != "klambda" ) {
           _reweightingConst = getReweightingConst(m_HH, pT_HH, cos_theta_star, _reweightingInputPairs);
           if (_reweightingConst == 9999.) {              
             std::cerr << YELLOW "Error: " RESET "some correct bin could not be found in event " << _tmpEventCount << ". m_HH = " << m_HH << " Sample: " << _dataIdNr;
             _reweightingConst = 1.;
-            std::cerr << YELLOW " The Event is vetoed!" RESET << std::endl;
+            std::cerr << YELLOW " The Event is vetoed! (clause 1)" RESET << std::endl;
             vetoEvent;
           }
           ++_name;
         }
-        else if (*_name == "3D_EFT_14TeV"  || *_name == "3D_EFT_14TeV_wcuts") {
+        else if (*_name == "3D_EFT_14TeV"  || *_name == "3D_EFT_14TeV_wcuts" || (*_name == "3D_EFT" && _reweightingNr.substr(0,7) == "klambda")) {
           _reweightingConst = getReweightingConst3D(m_HH, pT_HH, cos_theta_star, _reweightingInputPairs);  // _3DreweightingInput14TeV
           if (_reweightingConst == 9999.) {              
             std::cerr << YELLOW "Error: " RESET "some correct bin could not be found in event " << _tmpEventCount << ". m_HH = " << m_HH << " Sample: " << _dataIdNr;
             _reweightingConst = 1.;
-            std::cerr << YELLOW " The Event is vetoed!" RESET << std::endl;
+            std::cerr << YELLOW " The Event is vetoed! (clause 2)" RESET << std::endl;
             vetoEvent;
           }
           ++_name;
@@ -640,7 +654,7 @@ namespace Rivet {
           if (_reweightingConst == 9999.) {              
             std::cerr << YELLOW "Error: " RESET "some correct bin could not be found in event " << _tmpEventCount << ". m_HH = " << m_HH << " Sample: " << _dataIdNr;
             _reweightingConst = 1.;
-            std::cerr << YELLOW " The Event is vetoed!" RESET << std::endl;
+            std::cerr << YELLOW " The Event is vetoed! (clause 3)" RESET << std::endl;
             vetoEvent;
           }
           ++_name;
@@ -658,7 +672,7 @@ namespace Rivet {
           else if (*_name == "m_HH_3Dbinning") _reweightingConst *= getReweightingConst1D14TeV(*_name,  m_HH, *_values);
         }
       }
-      
+
       
       // Fill the histograms with the two single Higgs boson masses and the mass of the dihiggs system; in GeV
       _h["m_bb"]->fill(m_bb/GeV, _reweightingConst);
@@ -718,6 +732,12 @@ namespace Rivet {
       _h["n_Jet_3Dbinning"]->fill(n_Jet, _reweightingConst);
       _h["n_Jet_3"]->fill(n_Jet, _reweightingConst);
       _h["pT_HH_3DnJetbinning"]->fill(pT_HH, _reweightingConst);
+
+
+      _h["pT_b0"]->fill(b_momenta[0].pT()/GeV, _reweightingConst);  // pT_b0
+      _h["pT_b1"]->fill(b_momenta[1].pT()/GeV, _reweightingConst);  // pT_b1
+      _h["pT_tau0"]->fill(tau_momenta[0].pT()/GeV, _reweightingConst);  // pT_tau0
+      _h["pT_tau1"]->fill(tau_momenta[1].pT()/GeV, _reweightingConst);  // pT_tau1
       
       // 3D reweighting histogram
       _r["_3D__m_HH__pT_HH__cos_theta_star"]->fill({m_HH, pT_HH, cos_theta_star}, _reweightingConst);
@@ -754,7 +774,7 @@ namespace Rivet {
       // Fill the eventCount for later normalizing the weight histograms
       _eventCount->fill();
 
-      _cutflows->fillnext("Bjets", mom_both_higgses_by_pT.size() == 2);  // "large weight removal"
+      _cutflows->fillnext("Bjets", mom_both_higgses_by_pT.size() == 2);  // "reweighting factor available"
 
     }
 
@@ -1554,7 +1574,7 @@ namespace Rivet {
     bool _analysisCuts = false;
     // Analysis Option REWEIGHTING: whether  to apply weights (bool) and to which sample (size_t). 
     //                              Designed for a reweighting of the SM sample to some EFT sample w.r.t. some kinematic variable for which a histogram exists.
-    size_t _reweightingNr;
+    std::string _reweightingNr;
     // Analysis Option REWEIGHTINGVARS: names of all histograms in the correct order that are used for the reweighting,
     //                                  "__" should be used as delimiter (e.g. 3D_EFT__m_HH__pT_HH)
     ///                                 @note 3D_EFT or 3D_EFT_14TeV always need to be first, if applied
